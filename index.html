@@ -4,43 +4,163 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BMED - Pronostics Sportifs</title>
+    <!-- Importation d'une police Google Font pour un look pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; }
-        h1 { text-align: center; color: #2c3e50; }
-        .container { max-width: 800px; margin: auto; }
-        .match-card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .match-title { font-size: 1.2em; font-weight: bold; color: #34495e; }
-        .prediction { color: #27ae60; font-weight: bold; font-size: 1.1em; margin-top: 10px; }
-        .reliability { color: #e67e22; font-weight: bold; }
-        .details { font-size: 0.9em; color: #7f8c8d; margin-top: 5px; }
-        .sport-tag { background: #ecf0f1; padding: 3px 8px; border-radius: 12px; font-size: 0.8em; color: #2c3e50; }
+        :root {
+            --bg-color: #E8F5E9; /* Vert très pâle (Menthe) */
+            --card-bg: #FFFFFF;  /* Blanc pur */
+            --text-main: #1B5E20; /* Vert forêt foncé pour les titres */
+            --text-secondary: #4E5D4E; /* Gris-vert pour le texte normal */
+            --accent-green: #2E7D32; /* Vert émeraude pour les pronostics */
+            --accent-orange: #E65100; /* Orange doux pour la fiabilité */
+            --border-color: #C8E6C9; /* Vert clair pour les bordures */
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-secondary); 
+            margin: 0; 
+            padding: 40px 20px; 
+        }
+
+        .container { 
+            max-width: 800px; 
+            margin: auto; 
+        }
+
+        h1 { 
+            text-align: center; 
+            color: var(--text-main); 
+            font-weight: 700;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+
+        .match-card { 
+            background: var(--card-bg); 
+            border-radius: 16px; 
+            padding: 24px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 4px 20px rgba(46, 125, 50, 0.08); /* Ombre douce teintée de vert */
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .match-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(46, 125, 50, 0.12);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .match-title { 
+            font-size: 1.25em; 
+            font-weight: 600; 
+            color: var(--text-main); 
+        }
+
+        .sport-tag { 
+            background: #F1F8E9; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 0.75em; 
+            font-weight: 600;
+            color: #558B2F;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .competition {
+            font-size: 0.9em;
+            color: #78909C;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .prediction-box {
+            background: #F8FBF8;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .prediction-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .prediction-row:last-child {
+            border-bottom: none;
+        }
+
+        .prediction-label {
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .prediction-value { 
+            color: var(--accent-green); 
+            font-weight: 700; 
+            font-size: 1.05em;
+        }
+
+        .reliability { 
+            color: var(--accent-orange); 
+            font-weight: 600;
+            background: #FFF3E0;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.85em;
+        }
+
+        .details { 
+            font-size: 0.85em; 
+            color: #90A4AE; 
+            margin-top: 16px;
+            text-align: center;
+            background: #F1F8E9;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        
+        .loading {
+            text-align: center;
+            font-weight: 500;
+            color: var(--text-main);
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🏆 BMED - Pronostics en Direct</h1>
-        <div id="predictions">Chargement des données...</div>
+        <div id="predictions" class="loading">Analyse des données en cours...</div>
     </div>
 
     <script>
-        // ATTENTION : Vérifie bien cette URL !
         const API_URL = 'https://bmed-5ish.onrender.com/predictions';
 
         async function fetchPredictions() {
             try {
                 const response = await fetch(API_URL);
+                if (!response.ok) throw new Error(`Erreur serveur : ${response.status}`);
                 
-                // Si le serveur renvoie une erreur (500, 404, etc.)
-                if (!response.ok) {
-                    throw new Error(`Erreur serveur : ${response.status}`);
-                }
-
                 const data = await response.json();
                 const container = document.getElementById('predictions');
                 container.innerHTML = '';
+                container.classList.remove('loading');
 
                 if (data.error) {
-                    container.innerHTML = `<p style="color:red;">Erreur de l'API : ${data.error}</p>`;
+                    container.innerHTML = `<p style="color:red; text-align:center;">Erreur : ${data.error}</p>`;
                     return;
                 }
 
@@ -48,25 +168,58 @@
                     const card = document.createElement('div');
                     card.className = 'match-card';
                     
-                    let title = '';
+                    let title = match.sport === 'football' ? `${match.home} vs ${match.away}` : `${match.player1} vs ${match.player2}`;
+                    
+                    // Bloc spécifique au Football
+                    let extraPrediction = '';
                     if (match.sport === 'football') {
-                        title = `${match.home} vs ${match.away}`;
-                    } else {
-                        title = `${match.player1} vs ${match.player2}`;
+                        extraPrediction = `
+                            <div class="prediction-row">
+                                <span class="prediction-label">Nombre de buts</span>
+                                <span class="prediction-value">${match.goals_prediction}</span>
+                                <span class="reliability">${match.goals_reliability}%</span>
+                            </div>
+                        `;
+                    } 
+                    // Bloc spécifique au Tennis
+                    else if (match.sport === 'tennis') {
+                        extraPrediction = `
+                            <div class="prediction-row">
+                                <span class="prediction-label">Nombre de sets</span>
+                                <span class="prediction-value">${match.sets_prediction}</span>
+                                <span class="reliability">${match.sets_reliability}%</span>
+                            </div>
+                        `;
+                    }
+
+                    // Affichage des détails 1X2 pour le foot
+                    let detailsHtml = '';
+                    if (match.details) {
+                        detailsHtml = `<div class="details">Proba 1X2 : Domicile ${match.details.home_win}% | Nul ${match.details.draw}% | Extérieur ${match.details.away_win}%</div>`;
                     }
 
                     card.innerHTML = `
-                        <div class="match-title">${title} <span class="sport-tag">${match.sport}</span></div>
-                        <div class="details">${match.competition}</div>
-                        <div class="prediction">Pronostic : ${match.prediction}</div>
-                        <div class="reliability">Fiabilité estimée : ${match.reliability}%</div>
-                        ${match.details ? `<div class="details">Détails : 1 (${match.details.home_win}%) | N (${match.details.draw}%) | 2 (${match.details.away_win}%)</div>` : ''}
+                        <div class="match-header">
+                            <div class="match-title">${title}</div>
+                            <span class="sport-tag">${match.sport}</span>
+                        </div>
+                        <div class="competition">${match.competition}</div>
+                        
+                        <div class="prediction-box">
+                            <div class="prediction-row">
+                                <span class="prediction-label">Vainqueur du match</span>
+                                <span class="prediction-value">${match.prediction}</span>
+                                <span class="reliability">${match.reliability}%</span>
+                            </div>
+                            ${extraPrediction}
+                        </div>
+                        ${detailsHtml}
                     `;
                     container.appendChild(card);
                 });
             } catch (error) {
-                console.error("Erreur de chargement:", error);
-                document.getElementById('predictions').innerHTML = `<p style="color:red;">Impossible de charger les pronostics : ${error.message}</p>`;
+                console.error("Erreur:", error);
+                document.getElementById('predictions').innerHTML = `<p style="color:#D32F2F; text-align:center;">Impossible de charger les pronostics. Le serveur Render est peut-être en train de se réveiller. Rafraîchis dans 30 secondes.</p>`;
             }
         }
 
