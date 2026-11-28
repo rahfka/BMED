@@ -1,5 +1,23 @@
 [
     {
+        "id": 999,
+        "home": "Paris SG",
+        "away": "Marseille",
+        "sport": "football",
+        "competition": "Ligue 1 (Simulé)",
+        "prediction": "Victoire Paris SG",
+        "reliability": 55.5,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 60.0,
+        "details": {
+            "home_win": 55.5,
+            "draw": 25.0,
+            "away_win": 19.5,
+            "xg_home": 1.8,
+            "xg_away": 1.1
+        }
+    },
+    {
         "id": "t1",
         "player1": "C. Alcaraz",
         "player2": "J. Sinner",
