@@ -1,20 +1,272 @@
 [
     {
-        "id": 999,
-        "home": "Paris SG",
-        "away": "Marseille",
+        "id": "401876394",
+        "home": "Angers",
+        "away": "Lens",
         "sport": "football",
-        "competition": "Ligue 1 (Secours)",
-        "prediction": "Victoire Paris SG",
-        "reliability": 55.5,
+        "competition": "Ligue 1",
+        "prediction": "Victoire Lens",
+        "reliability": 64.5,
         "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 60.0,
+        "goals_reliability": 61.0,
         "details": {
-            "home_win": 55.5,
-            "draw": 25.0,
-            "away_win": 19.5,
-            "xg_home": 1.8,
-            "xg_away": 1.1
+            "home_win": 14.1,
+            "draw": 18.1,
+            "away_win": 64.5,
+            "xg_home": 0.97,
+            "xg_away": 2.34
+        }
+    },
+    {
+        "id": "401876391",
+        "home": "Le Havre AC",
+        "away": "Strasbourg",
+        "sport": "football",
+        "competition": "Ligue 1",
+        "prediction": "Victoire Strasbourg",
+        "reliability": 54.5,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 72.6,
+        "details": {
+            "home_win": 22.1,
+            "draw": 18.4,
+            "away_win": 54.5,
+            "xg_home": 1.56,
+            "xg_away": 2.54
+        }
+    },
+    {
+        "id": "401876390",
+        "home": "Le Mans",
+        "away": "Lille",
+        "sport": "football",
+        "competition": "Ligue 1",
+        "prediction": "Victoire Lille",
+        "reliability": 56.8,
+        "goals_prediction": "Moins de 2.5 buts",
+        "goals_reliability": 55.9,
+        "details": {
+            "home_win": 18.2,
+            "draw": 24.3,
+            "away_win": 56.8,
+            "xg_home": 0.81,
+            "xg_away": 1.66
+        }
+    },
+    {
+        "id": "401879227",
+        "home": "Leeds United",
+        "away": "Coventry City",
+        "sport": "football",
+        "competition": "Premier League",
+        "prediction": "Victoire Leeds United",
+        "reliability": 67.9,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 51.0,
+        "details": {
+            "home_win": 67.9,
+            "draw": 18.9,
+            "away_win": 11.1,
+            "xg_home": 2.1,
+            "xg_away": 0.7
+        }
+    },
+    {
+        "id": "401879226",
+        "home": "Manchester United",
+        "away": "Brentford",
+        "sport": "football",
+        "competition": "Premier League",
+        "prediction": "Victoire Brentford",
+        "reliability": 65.8,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 67.7,
+        "details": {
+            "home_win": 12.6,
+            "draw": 15.5,
+            "away_win": 65.8,
+            "xg_home": 1.1,
+            "xg_away": 2.74
+        }
+    },
+    {
+        "id": "401878752",
+        "home": "Ipswich Town",
+        "away": "Aston Villa",
+        "sport": "football",
+        "competition": "Premier League",
+        "prediction": "Victoire Aston Villa",
+        "reliability": 38.2,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 68.5,
+        "details": {
+            "home_win": 37.8,
+            "draw": 21.7,
+            "away_win": 38.2,
+            "xg_home": 1.82,
+            "xg_away": 1.83
+        }
+    },
+    {
+        "id": "401882796",
+        "home": "Real Betis",
+        "away": "Rayo Vallecano",
+        "sport": "football",
+        "competition": "La Liga",
+        "prediction": "Victoire Real Betis",
+        "reliability": 64.0,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 64.4,
+        "details": {
+            "home_win": 64.0,
+            "draw": 17.4,
+            "away_win": 14.5,
+            "xg_home": 2.46,
+            "xg_away": 1.07
+        }
+    },
+    {
+        "id": "401882790",
+        "home": "Málaga",
+        "away": "Athletic Club",
+        "sport": "football",
+        "competition": "La Liga",
+        "prediction": "Victoire Athletic Club",
+        "reliability": 61.8,
+        "goals_prediction": "Moins de 2.5 buts",
+        "goals_reliability": 63.5,
+        "details": {
+            "home_win": 13.1,
+            "draw": 24.5,
+            "away_win": 61.8,
+            "xg_home": 0.58,
+            "xg_away": 1.6
+        }
+    },
+    {
+        "id": "401882793",
+        "home": "Elche",
+        "away": "Atlético Madrid",
+        "sport": "football",
+        "competition": "La Liga",
+        "prediction": "Victoire Atlético Madrid",
+        "reliability": 68.8,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 54.5,
+        "details": {
+            "home_win": 10.8,
+            "draw": 17.7,
+            "away_win": 68.8,
+            "xg_home": 0.74,
+            "xg_away": 2.24
+        }
+    },
+    {
+        "id": "401875081",
+        "home": "Frosinone",
+        "away": "Parma",
+        "sport": "football",
+        "competition": "Serie A",
+        "prediction": "Victoire Frosinone",
+        "reliability": 71.1,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 65.6,
+        "details": {
+            "home_win": 71.1,
+            "draw": 12.9,
+            "away_win": 8.3,
+            "xg_home": 2.93,
+            "xg_away": 0.89
+        }
+    },
+    {
+        "id": "401874826",
+        "home": "Torino",
+        "away": "Lazio",
+        "sport": "football",
+        "competition": "Serie A",
+        "prediction": "Victoire Lazio",
+        "reliability": 69.2,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 54.0,
+        "details": {
+            "home_win": 10.5,
+            "draw": 17.6,
+            "away_win": 69.2,
+            "xg_home": 0.72,
+            "xg_away": 2.23
+        }
+    },
+    {
+        "id": "401874977",
+        "home": "Internazionale",
+        "away": "Genoa",
+        "sport": "football",
+        "competition": "Serie A",
+        "prediction": "Victoire Internazionale",
+        "reliability": 68.2,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 65.6,
+        "details": {
+            "home_win": 68.2,
+            "draw": 15.0,
+            "away_win": 11.0,
+            "xg_home": 2.72,
+            "xg_away": 0.98
+        }
+    },
+    {
+        "id": "401884721",
+        "home": "FC Cologne",
+        "away": "SV Elversberg",
+        "sport": "football",
+        "competition": "Bundesliga",
+        "prediction": "Victoire SV Elversberg",
+        "reliability": 37.9,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 55.9,
+        "details": {
+            "home_win": 36.8,
+            "draw": 24.5,
+            "away_win": 37.9,
+            "xg_home": 1.47,
+            "xg_away": 1.49
+        }
+    },
+    {
+        "id": "401884722",
+        "home": "Hamburg SV",
+        "away": "Bayern Munich",
+        "sport": "football",
+        "competition": "Bundesliga",
+        "prediction": "Victoire Bayern Munich",
+        "reliability": 67.7,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 61.9,
+        "details": {
+            "home_win": 2.3,
+            "draw": 5.1,
+            "away_win": 67.7,
+            "xg_home": 0.7,
+            "xg_away": 4.21
+        }
+    },
+    {
+        "id": "401884723",
+        "home": "Mainz",
+        "away": "1. FC Union Berlin",
+        "sport": "football",
+        "competition": "Bundesliga",
+        "prediction": "Victoire Mainz",
+        "reliability": 68.6,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 68.7,
+        "details": {
+            "home_win": 68.6,
+            "draw": 10.4,
+            "away_win": 7.1,
+            "xg_home": 3.47,
+            "xg_away": 1.03
         }
     },
     {
