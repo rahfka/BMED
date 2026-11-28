@@ -37,14 +37,11 @@ def get_upcoming_matches(league_code, days_ahead=7):
             
             data = response.json()
             for event in data.get("events", []):
-                # Filtre 1 : Le match ne doit pas être commencé
                 state = event.get("status", {}).get("type", {}).get("state")
                 if state != "pre": continue
                 
-                # Filtre 2 : Vérifier l'année de la saison (éviter les archives)
                 season_year = event.get("season", {}).get("year")
-                if season_year and season_year < current_year:
-                    continue
+                if season_year and season_year < current_year: continue
                 
                 competitions = event.get("competitions", [])
                 if not competitions: continue
@@ -191,36 +188,55 @@ def predict_tennis(p1_name, p2_name, elo1, elo2):
     }
 
 # ==========================================
-# EXECUTION PRINCIPALE
+# EXECUTION PRINCIPALE (Avec filtre strict)
 # ==========================================
 def main():
     all_predictions = []
     found_football = False
     
     for league_name, league_code in LEAGUES.items():
-        matches = get_upcoming_matches(league_code)
-        if matches:
-            standings = get_standings(league_code)
-            teams_stats, league_avg = calculate_strengths(standings)
+        print(f"\n--- Analyse de {league_name} ---")
+        
+        standings = get_standings(league_code)
+        if not standings:
+            print(f"⚠️ Impossible de récupérer le classement de {league_name}")
+            continue
             
-            for match in matches[:2]: 
-                home_stats = teams_stats.get(match["home"])
-                away_stats = teams_stats.get(match["away"])
-                if home_stats and away_stats:
-                    pred = predict_football(home_stats, away_stats, league_avg)
-                    all_predictions.append({
-                        "id": match["id"], "home": match["home"], "away": match["away"],
-                        "sport": "football", "competition": league_name, **pred
-                    })
-                    found_football = True
+        teams_stats, league_avg = calculate_strengths(standings)
+        
+        matches = get_upcoming_matches(league_code)
+        if not matches:
+            print(f"⚠️ Aucun match à venir pour {league_name}")
+            continue
+            
+        valid_matches = []
+        for match in matches:
+            # C'EST ICI LE FILTRE MAGIQUE
+            if match["home"] in teams_stats and match["away"] in teams_stats:
+                valid_matches.append(match)
+            else:
+                print(f"❌ Match ignoré (division inférieure ou archive) : {match['home']} vs {match['away']}")
+                
+        for match in valid_matches[:2]: 
+            home_stats = teams_stats[match["home"]]
+            away_stats = teams_stats[match["away"]]
+            
+            pred = predict_football(home_stats, away_stats, league_avg)
+            all_predictions.append({
+                "id": match["id"], "home": match["home"], "away": match["away"],
+                "sport": "football", "competition": league_name, **pred
+            })
+            found_football = True
 
     if not found_football:
+        print("\n⚠️ AUCUN MATCH DE FOOTBALL VALIDE RÉCUPÉRÉ. Ajout de données de secours.")
         all_predictions.append({
             "id": "f_fallback", "home": "Paris SG", "away": "Marseille", "sport": "football", "competition": "Ligue 1 (Secours)",
             "prediction": "Victoire Paris SG", "reliability": 55.5, "goals_prediction": "Plus de 2.5 buts", "goals_reliability": 60.0,
             "details": {"home_win": 55.5, "draw": 25.0, "away_win": 19.5, "xg_home": 1.8, "xg_away": 1.1}
         })
 
+    print("\n--- Analyse du Tennis ---")
     tennis_matches = get_tennis_matches()
     if tennis_matches:
         for match in tennis_matches:
