@@ -16,7 +16,7 @@ LEAGUES = {
     "Bundesliga": "ger.1"
 }
 
-# --- CONFIGURATION TENNIS (Live Tennis API) ---
+# --- CONFIGURATION TENNIS ---
 TENNIS_API_KEY = os.environ.get("LIVE_TENNIS_API_KEY")
 TENNIS_HEADERS = {"X-API-Key": TENNIS_API_KEY}
 TENNIS_BASE = "https://api.livetennisapi.com/api/public/v1"
@@ -24,36 +24,45 @@ TENNIS_BASE = "https://api.livetennisapi.com/api/public/v1"
 # ==========================================
 # FONCTIONS FOOTBALL
 # ==========================================
-def get_upcoming_matches(league_code, days_ahead=2):
+def get_upcoming_matches(league_code, days_ahead=7):
     all_matches = []
+    current_year = datetime.now().year
+    
     for i in range(days_ahead + 1):
         date_str = (datetime.now() + timedelta(days=i)).strftime("%Y%m%d")
         try:
             url = f"{ESPN_SOCCER_URL}/{league_code}/scoreboard?dates={date_str}"
             response = requests.get(url, timeout=10)
-            response.raise_for_status()
-            data = response.json()
+            if response.status_code != 200: continue
             
+            data = response.json()
             for event in data.get("events", []):
+                # Filtre 1 : Le match ne doit pas être commencé
                 state = event.get("status", {}).get("type", {}).get("state")
-                if state == "pre":
-                    competitions = event.get("competitions", [])
-                    if not competitions: continue
-                    competitors = competitions[0].get("competitors", [])
-                    if len(competitors) < 2: continue
-                    
-                    home = next((c for c in competitors if c.get("homeAway") == "home"), {})
-                    away = next((c for c in competitors if c.get("homeAway") == "away"), {})
-                    
-                    home_name = home.get("team", {}).get("displayName")
-                    away_name = away.get("team", {}).get("displayName")
-                    
-                    if home_name and away_name:
-                        all_matches.append({
-                            "id": event.get("id"),
-                            "home": home_name,
-                            "away": away_name
-                        })
+                if state != "pre": continue
+                
+                # Filtre 2 : Vérifier l'année de la saison (éviter les archives)
+                season_year = event.get("season", {}).get("year")
+                if season_year and season_year < current_year:
+                    continue
+                
+                competitions = event.get("competitions", [])
+                if not competitions: continue
+                competitors = competitions[0].get("competitors", [])
+                if len(competitors) < 2: continue
+                
+                home = next((c for c in competitors if c.get("homeAway") == "home"), {})
+                away = next((c for c in competitors if c.get("homeAway") == "away"), {})
+                
+                home_name = home.get("team", {}).get("displayName")
+                away_name = away.get("team", {}).get("displayName")
+                
+                if home_name and away_name:
+                    all_matches.append({
+                        "id": event.get("id"),
+                        "home": home_name,
+                        "away": away_name
+                    })
         except Exception:
             pass
             
@@ -64,9 +73,9 @@ def get_standings(league_code):
     try:
         url = f"{ESPN_STANDINGS_URL}/{league_code}/standings"
         response = requests.get(url, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        if response.status_code != 200: return {}
         
+        data = response.json()
         teams_stats = {}
         def parse_entries(obj):
             if isinstance(obj, dict):
@@ -83,10 +92,8 @@ def get_standings(league_code):
                         
                         if played > 0:
                             teams_stats[team_name] = {
-                                "name": team_name,
-                                "played": played,
-                                "goals_for": goals_for,
-                                "goals_against": goals_against
+                                "name": team_name, "played": played,
+                                "goals_for": goals_for, "goals_against": goals_against
                             }
                 for value in obj.values(): parse_entries(value)
             elif isinstance(obj, list):
@@ -132,16 +139,11 @@ def predict_football(home_stats, away_stats, league_avg):
     goals_rel = prob_over * 100 if prob_over > 0.5 else (1 - prob_over) * 100
     
     return {
-        "prediction": prediction,
-        "reliability": round(max_prob * 100, 1),
-        "goals_prediction": goals_pred,
-        "goals_reliability": round(goals_rel, 1),
+        "prediction": prediction, "reliability": round(max_prob * 100, 1),
+        "goals_prediction": goals_pred, "goals_reliability": round(goals_rel, 1),
         "details": {
-            "home_win": round(prob_home * 100, 1),
-            "draw": round(prob_draw * 100, 1),
-            "away_win": round(prob_away * 100, 1),
-            "xg_home": round(xg_home, 2),
-            "xg_away": round(xg_away, 2)
+            "home_win": round(prob_home * 100, 1), "draw": round(prob_draw * 100, 1),
+            "away_win": round(prob_away * 100, 1), "xg_home": round(xg_home, 2), "xg_away": round(xg_away, 2)
         }
     }
 
@@ -152,10 +154,8 @@ def get_tennis_matches():
     if not TENNIS_API_KEY: return []
     try:
         response = requests.get(f"{TENNIS_BASE}/fixtures", headers=TENNIS_HEADERS, timeout=10)
-        if response.status_code == 200:
-            return response.json().get("matches", [])[:3]
-    except Exception:
-        pass
+        if response.status_code == 200: return response.json().get("matches", [])[:3]
+    except Exception: pass
     return []
 
 def get_player_elo(player_id):
@@ -165,8 +165,7 @@ def get_player_elo(player_id):
         if response.status_code == 200:
             data = response.json()
             return data.get("elo") or data.get("ratings", {}).get("elo")
-    except Exception:
-        pass
+    except Exception: pass
     return None
 
 def predict_tennis(p1_name, p2_name, elo1, elo2):
@@ -176,21 +175,15 @@ def predict_tennis(p1_name, p2_name, elo1, elo2):
     prob_p1 = 1 / (1 + 10 ** ((elo2 - elo1) / 400))
     prob_p2 = 1 - prob_p1
 
-    if prob_p1 >= prob_p2:
-        winner, win_prob = p1_name, prob_p1
-    else:
-        winner, win_prob = p2_name, prob_p2
+    if prob_p1 >= prob_p2: winner, win_prob = p1_name, prob_p1
+    else: winner, win_prob = p2_name, prob_p2
 
-    if win_prob > 0.6:
-        sets_pred, sets_rel = f"Victoire {winner} en 2 sets", win_prob * 0.85 * 100
-    else:
-        sets_pred, sets_rel = f"Victoire {winner} en 3 sets", win_prob * 0.40 * 100
+    if win_prob > 0.6: sets_pred, sets_rel = f"Victoire {winner} en 2 sets", win_prob * 0.85 * 100
+    else: sets_pred, sets_rel = f"Victoire {winner} en 3 sets", win_prob * 0.40 * 100
 
     return {
-        "prediction": f"Victoire {winner}",
-        "reliability": round(win_prob * 100, 1),
-        "sets_prediction": sets_pred,
-        "sets_reliability": round(sets_rel, 1),
+        "prediction": f"Victoire {winner}", "reliability": round(win_prob * 100, 1),
+        "sets_prediction": sets_pred, "sets_reliability": round(sets_rel, 1),
         "details": {
             "elo_p1": round(elo1), "elo_p2": round(elo2),
             "prob_p1": round(prob_p1 * 100, 1), "prob_p2": round(prob_p2 * 100, 1)
@@ -204,16 +197,13 @@ def main():
     all_predictions = []
     found_football = False
     
-    # 1. TRAITEMENT DU FOOTBALL
     for league_name, league_code in LEAGUES.items():
-        print(f"--- Analyse Foot : {league_name} ---")
         matches = get_upcoming_matches(league_code)
-        
         if matches:
             standings = get_standings(league_code)
             teams_stats, league_avg = calculate_strengths(standings)
             
-            for match in matches[:2]: # 2 matchs max par ligue pour ne pas surcharger
+            for match in matches[:2]: 
                 home_stats = teams_stats.get(match["home"])
                 away_stats = teams_stats.get(match["away"])
                 if home_stats and away_stats:
@@ -224,42 +214,29 @@ def main():
                     })
                     found_football = True
 
-    # 2. SECOURS FOOTBALL (Si l'API ESPN ne renvoie rien)
     if not found_football:
-        print("⚠️ Ajout d'un match de football de secours.")
         all_predictions.append({
             "id": "f_fallback", "home": "Paris SG", "away": "Marseille", "sport": "football", "competition": "Ligue 1 (Secours)",
-            "prediction": "Victoire Paris SG", "reliability": 55.5,
-            "goals_prediction": "Plus de 2.5 buts", "goals_reliability": 60.0,
+            "prediction": "Victoire Paris SG", "reliability": 55.5, "goals_prediction": "Plus de 2.5 buts", "goals_reliability": 60.0,
             "details": {"home_win": 55.5, "draw": 25.0, "away_win": 19.5, "xg_home": 1.8, "xg_away": 1.1}
         })
 
-    # 3. TRAITEMENT DU TENNIS
-    print("--- Analyse Tennis ---")
     tennis_matches = get_tennis_matches()
-    
     if tennis_matches:
         for match in tennis_matches:
-            p1 = match.get("players", {}).get("p1", {})
-            p2 = match.get("players", {}).get("p2", {})
-            elo1 = get_player_elo(p1.get("id"))
-            elo2 = get_player_elo(p2.get("id"))
-            
-            pred = predict_tennis(p1.get("name", "J1"), p2.get("name", "J2"), elo1, elo2)
+            p1, p2 = match.get("players", {}).get("p1", {}), match.get("players", {}).get("p2", {})
+            pred = predict_tennis(p1.get("name", "J1"), p2.get("name", "J2"), get_player_elo(p1.get("id")), get_player_elo(p2.get("id")))
             all_predictions.append({
                 "id": match.get("id"), "player1": p1.get("name", "J1"), "player2": p2.get("name", "J2"),
                 "sport": "tennis", "competition": match.get("tournament", "ATP"), **pred
             })
     else:
-        # SECOURS TENNIS
-        print("⚠️ Ajout d'un match de tennis de secours.")
         all_predictions.append({
             "id": "t_fallback", "player1": "C. Alcaraz", "player2": "J. Sinner", "sport": "tennis", "competition": "ATP Masters",
             "prediction": "Victoire C. Alcaraz", "reliability": 65.0, "sets_prediction": "Victoire C. Alcaraz en 2 sets",
             "sets_reliability": 55.0, "details": {"elo_p1": 2150, "elo_p2": 2100, "prob_p1": 65.0, "prob_p2": 35.0}
         })
 
-    # SAUVEGARDE
     with open("predictions.json", "w", encoding="utf-8") as f:
         json.dump(all_predictions, f, indent=4, ensure_ascii=False)
     
