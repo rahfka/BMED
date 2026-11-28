@@ -1,1 +1,83 @@
-[]
+[
+    {
+        "id": "f1",
+        "home": "Paris SG",
+        "away": "Marseille",
+        "sport": "football",
+        "competition": "Ligue 1",
+        "prediction": "Victoire Paris SG",
+        "reliability": 48.7,
+        "goals_prediction": "Moins de 2.5 buts",
+        "goals_reliability": 54.5,
+        "details": {
+            "home_win": 48.7,
+            "draw": 26.0,
+            "away_win": 25.2
+        }
+    },
+    {
+        "id": "f2",
+        "home": "Real Madrid",
+        "away": "Barcelone",
+        "sport": "football",
+        "competition": "Liga",
+        "prediction": "Victoire Real Madrid",
+        "reliability": 48.7,
+        "goals_prediction": "Moins de 2.5 buts",
+        "goals_reliability": 54.5,
+        "details": {
+            "home_win": 48.7,
+            "draw": 26.0,
+            "away_win": 25.2
+        }
+    },
+    {
+        "id": "f3",
+        "home": "Bayern Munich",
+        "away": "Dortmund",
+        "sport": "football",
+        "competition": "Bundesliga",
+        "prediction": "Victoire Bayern Munich",
+        "reliability": 48.7,
+        "goals_prediction": "Moins de 2.5 buts",
+        "goals_reliability": 54.5,
+        "details": {
+            "home_win": 48.7,
+            "draw": 26.0,
+            "away_win": 25.2
+        }
+    },
+    {
+        "id": "t1",
+        "player1": "C. Alcaraz",
+        "player2": "J. Sinner",
+        "sport": "tennis",
+        "competition": "ATP Masters",
+        "prediction": "Victoire C. Alcaraz",
+        "reliability": 65.0,
+        "sets_prediction": "Victoire C. Alcaraz en 2 sets",
+        "sets_reliability": 48.8
+    },
+    {
+        "id": "t2",
+        "player1": "N. Djokovic",
+        "player2": "D. Medvedev",
+        "sport": "tennis",
+        "competition": "ATP Masters",
+        "prediction": "Victoire N. Djokovic",
+        "reliability": 65.0,
+        "sets_prediction": "Victoire N. Djokovic en 2 sets",
+        "sets_reliability": 48.8
+    },
+    {
+        "id": "t3",
+        "player1": "A. Zverev",
+        "player2": "S. Tsitsipas",
+        "sport": "tennis",
+        "competition": "ATP 500",
+        "prediction": "Victoire A. Zverev",
+        "reliability": 65.0,
+        "sets_prediction": "Victoire A. Zverev en 2 sets",
+        "sets_reliability": 48.8
+    }
+]
