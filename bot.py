@@ -1,4 +1,3 @@
-# bot.py
 import requests
 import json
 import os
@@ -10,19 +9,9 @@ FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY")
 TENNIS_API_KEY = os.environ.get("LIVE_TENNIS_API_KEY")
 
 def get_football_matches():
-    """Récupère les vrais matchs de football à venir"""
-    # Note: L'URL exacte dépend de l'API que tu as choisie (footballdata.io par ex)
-    # Voici un exemple générique. Si l'appel échoue, on renvoie une liste vide.
     try:
-        headers = {"X-Auth-Token": FOOTBALL_DATA_KEY}
-        # Exemple d'endpoint (à adapter selon la doc de footballdata.io)
-        # url = "https://api.football-data.org/v4/matches"
-        # response = requests.get(url, headers=headers)
-        # data = response.json()
-        
-        # Pour l'instant, on garde des données d'exemple si l'API ne répond pas
-        # car footballdata.io a des limites strictes sur le plan gratuit.
         print("Récupération des matchs de football...")
+        # Données simulées pour l'exemple (le temps que ton API Foot soit bien configurée)
         matches = [
             {"id": 1, "home": "PSG", "away": "Marseille", "sport": "football", "competition": "Ligue 1"},
             {"id": 2, "home": "Lyon", "away": "Monaco", "sport": "football", "competition": "Ligue 1"},
@@ -33,15 +22,9 @@ def get_football_matches():
         return []
 
 def get_tennis_matches():
-    """Récupère les vrais matchs de tennis à venir"""
     try:
-        headers = {"Authorization": f"Bearer {TENNIS_API_KEY}"}
-        # Exemple d'endpoint pour Live Tennis API (à vérifier dans leur doc)
-        # url = "https://api.livetennisapi.com/v1/matches/upcoming"
-        # response = requests.get(url, headers=headers)
-        
         print("Récupération des matchs de tennis...")
-        # On simule ici la réponse de l'API pour l'exemple
+        # Données simulées pour l'exemple
         matches = [
             {"id": 3, "player1": "Alcaraz", "player2": "Sinner", "sport": "tennis", "competition": "ATP Masters"},
             {"id": 4, "player1": "Djokovic", "player2": "Medvedev", "sport": "tennis", "competition": "ATP Masters"},
@@ -52,7 +35,6 @@ def get_tennis_matches():
         return []
 
 def predict_football(match):
-    # (Le même code Poisson que précédemment)
     home_strength = 1.8
     away_strength = 1.2
     max_goals = 5
@@ -106,7 +88,7 @@ def main():
     with open("predictions.json", "w", encoding="utf-8") as f:
         json.dump(all_predictions, f, indent=4, ensure_ascii=False)
     
-    print(f"{len(all_predictions)} pronostics générés et sauvegardés dans predictions.json.")
+    print(f"{len(all_predictions)} pronostics générés et sauvegardés.")
 
 if __name__ == "__main__":
     main()
