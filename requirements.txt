@@ -2,3 +2,4 @@ fastapi==0.104.1
 uvicorn==0.24.0
 scipy==1.11.4
 requests==2.31.0
+footballdata-io
