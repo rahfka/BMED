@@ -7,134 +7,40 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #121212; /* Gris anthracite très foncé */
-            --card-bg: #1E1E1E;  /* Gris un peu plus clair pour les cartes */
-            --text-main: #E0E0E0; /* Blanc cassé pour le texte principal */
-            --text-secondary: #9E9E9E; /* Gris pour le texte secondaire */
-            --accent-green: #00E676; /* Vert menthe vif pour les pronostics */
-            --accent-orange: #FFAB40; /* Orange doux pour la fiabilité */
-            --border-color: #333333; /* Gris pour les bordures */
+            --bg-color: #121212;
+            --card-bg: #1E1E1E;
+            --text-main: #E0E0E0;
+            --text-secondary: #9E9E9E;
+            --accent-green: #00E676;
+            --accent-orange: #FFAB40;
+            --border-color: #333333;
         }
-
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--bg-color); 
-            color: var(--text-main); 
-            margin: 0; 
-            padding: 40px 20px; 
-        }
-
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 40px 20px; }
         .container { max-width: 800px; margin: auto; }
-
-        h1 { 
-            text-align: center; 
-            color: var(--accent-green); 
-            font-weight: 700;
-            margin-bottom: 40px;
-            letter-spacing: -0.5px;
-        }
-
-        .match-card { 
-            background: var(--card-bg); 
-            border-radius: 16px; 
-            padding: 24px; 
-            margin-bottom: 20px; 
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-color);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .match-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 32px rgba(0, 230, 118, 0.1);
-        }
-
-        .match-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .match-title { 
-            font-size: 1.25em; 
-            font-weight: 600; 
-            color: var(--text-main); 
-        }
-
-        .sport-tag { 
-            background: #2E7D32; 
-            padding: 4px 12px; 
-            border-radius: 20px; 
-            font-size: 0.75em; 
-            font-weight: 600;
-            color: #E8F5E9;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .competition {
-            font-size: 0.9em;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-            font-weight: 500;
-        }
-
-        .prediction-box {
-            background: #2C2C2C;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-        }
-
-        .prediction-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px dashed var(--border-color);
-        }
-
+        h1 { text-align: center; color: var(--accent-green); font-weight: 700; margin-bottom: 40px; letter-spacing: -0.5px; }
+        .match-card { background: var(--card-bg); border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); transition: transform 0.2s ease; }
+        .match-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0, 230, 118, 0.1); }
+        .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .match-title { font-size: 1.25em; font-weight: 600; color: var(--text-main); }
+        .sport-tag { background: #2E7D32; padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 600; color: #E8F5E9; text-transform: uppercase; }
+        .competition { font-size: 0.9em; color: var(--text-secondary); margin-bottom: 20px; font-weight: 500; }
+        .prediction-box { background: #2C2C2C; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .prediction-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border-color); }
         .prediction-row:last-child { border-bottom: none; }
-
         .prediction-label { font-size: 0.95em; font-weight: 500; }
-
-        .prediction-value { 
-            color: var(--accent-green); 
-            font-weight: 700; 
-            font-size: 1.05em;
-        }
-
-        .reliability { 
-            color: var(--accent-orange); 
-            font-weight: 600;
-            background: #3E2723;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.85em;
-        }
-
-        .details { 
-            font-size: 0.85em; 
-            color: var(--text-secondary); 
-            margin-top: 16px;
-            text-align: center;
-            background: #2C2C2C;
-            padding: 8px;
-            border-radius: 8px;
-        }
-        
-        .loading { text-align: center; font-weight: 500; color: var(--accent-green); }
+        .prediction-value { color: var(--accent-green); font-weight: 700; font-size: 1.05em; }
+        .reliability { color: var(--accent-orange); font-weight: 600; background: #3E2723; padding: 4px 10px; border-radius: 8px; font-size: 0.85em; }
+        .details { font-size: 0.85em; color: var(--text-secondary); margin-top: 16px; text-align: center; background: #2C2C2C; padding: 8px; border-radius: 8px; }
+        .message { text-align: center; font-weight: 500; color: var(--accent-green); padding: 40px; background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🏆 BMED - Pronostics en Direct</h1>
-        <div id="predictions" class="loading">Analyse des données en cours...</div>
+        <div id="predictions" class="message">Analyse des données en cours...</div>
     </div>
 
     <script>
-        // L'URL de ton API Render
         const API_URL = 'https://bmed-5ish.onrender.com/predictions';
 
         async function fetchPredictions() {
@@ -143,11 +49,18 @@
                 if (!response.ok) throw new Error(`Erreur serveur : ${response.status}`);
                 const data = await response.json();
                 const container = document.getElementById('predictions');
+                
                 container.innerHTML = '';
-                container.classList.remove('loading');
+                container.className = ''; // On retire la classe "message"
 
                 if (data.error) {
-                    container.innerHTML = `<p style="color:#FF5252; text-align:center;">Erreur : ${data.error}</p>`;
+                    container.innerHTML = `<div class="message" style="color:#FF5252;">Erreur : ${data.error}</div>`;
+                    return;
+                }
+
+                // NOUVEAU : Gestion du tableau vide
+                if (data.length === 0) {
+                    container.innerHTML = `<div class="message">Aucun match à venir pour le moment. Revenez plus tard !</div>`;
                     return;
                 }
 
@@ -199,7 +112,7 @@
                 });
             } catch (error) {
                 console.error("Erreur:", error);
-                document.getElementById('predictions').innerHTML = `<p style="color:#FF5252; text-align:center;">Impossible de charger les pronostics. Le serveur Render est peut-être en veille. Rafraîchis dans 30 secondes.</p>`;
+                document.getElementById('predictions').innerHTML = `<div class="message" style="color:#FF5252;">Impossible de contacter le serveur. (Il est peut-être en train de se réveiller). <br><br>Rafraîchis la page dans 30 secondes.</div>`;
             }
         }
         fetchPredictions();
