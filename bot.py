@@ -3,25 +3,26 @@ import json
 from scipy.stats import poisson
 from footballdata_io import Client
 
-# Initialisation du client avec la clé API
+# Initialisation du client
 FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY")
 client = Client(FOOTBALL_DATA_KEY)
 
 LEAGUES_TO_FIND = ["Ligue 1", "Premier League", "La Liga", "Serie A", "Bundesliga"]
 
 def search_league(league_name):
-    """Recherche une ligue via le SDK"""
+    """Recherche une ligue via la bonne méthode du SDK : client.leagues.list()"""
     try:
-        # Le SDK gère l'authentification et les erreurs
-        response = client.search.query(q=league_name, type="leagues")
+        # On utilise 'search' pour filtrer les résultats
+        response = client.leagues.list(search=league_name, limit=5)
         
-        # La structure de réponse du SDK est un objet avec un attribut 'data'
-        if hasattr(response, 'data') and response.data and 'results' in response.data:
-            leagues = response.data['results'].get('leagues', [])
-            if leagues:
-                # On prend le premier résultat
-                league = leagues[0]
-                return league.get('league_id'), league.get('name')
+        # La réponse est directement une liste de ligues (pas d'objet .data)
+        if isinstance(response, list) and len(response) > 0:
+            # On prend le premier résultat qui correspond le mieux
+            league = response[0]
+            # L'ID peut s'appeler 'id' ou 'league_id' selon la version du SDK
+            league_id = league.get('id') or league.get('league_id')
+            league_display_name = league.get('name')
+            return league_id, league_display_name
         return None, None
     except Exception as e:
         print(f"❌ Erreur SDK pour {league_name}: {e}")
@@ -29,30 +30,29 @@ def search_league(league_name):
 
 def get_standings(league_id):
     try:
-        # Utilisation de l'endpoint /leagues/{league_id}/standings
-        return client.leagues.get_standings(league_id=league_id)
+        # La méthode est client.leagues.standings()
+        return client.leagues.standings(league_id)
     except Exception as e:
         print(f"❌ Erreur SDK classement {league_id}: {e}")
         return None
 
 def get_league_matches(league_id):
     try:
-        return client.leagues.get_matches(league_id=league_id)
+        # La méthode est client.leagues.matches()
+        return client.leagues.matches(league_id)
     except Exception as e:
         print(f"❌ Erreur SDK matchs {league_id}: {e}")
         return None
 
-# ... (Les fonctions calculate_team_stats et predict_football_match restent identiques à ton code précédent) ...
-# Je te les remets ici pour que tu aies le fichier complet
 def calculate_team_stats(standings_data):
+    """Calcule la force d'attaque et de défense à partir du classement"""
     teams_stats = {}
     total_goals = 0
     total_matches = 0
-    # Le SDK peut renvoyer un objet, on accède à .data
-    standings_list = getattr(standings_data, 'data', standings_data)
-    if isinstance(standings_list, dict):
-        standings_list = standings_list.get("standings", [])
-        
+    
+    # Le SDK renvoie directement la liste des équipes du classement
+    standings_list = standings_data if isinstance(standings_data, list) else []
+    
     for entry in standings_list:
         team_id = entry.get("team", {}).get("id") or entry.get("team_id")
         team_name = entry.get("team", {}).get("name") or entry.get("team_name", "Inconnu")
@@ -141,11 +141,9 @@ def main():
             matches_data = get_league_matches(league_id)
             
             if matches_data:
-                # Le SDK renvoie un objet, on extrait les données
-                matches_list = getattr(matches_data, 'data', [])
-                # On filtre les matchs à venir
+                # On filtre pour ne garder que les matchs à venir
                 upcoming = [
-                    m for m in matches_list 
+                    m for m in matches_data 
                     if m.get("status") in ["scheduled", "NS", "Not Started"]
                 ][:3]
                 
