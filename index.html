@@ -7,13 +7,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #121212; /* Gris anthracite très foncé */
-            --card-bg: #1E1E1E;  /* Gris un peu plus clair pour les cartes */
-            --text-main: #E0E0E0; /* Blanc cassé pour le texte principal */
-            --text-secondary: #9E9E9E; /* Gris pour le texte secondaire */
-            --accent-green: #00E676; /* Vert menthe vif pour les pronostics */
-            --accent-orange: #FFAB40; /* Orange doux pour la fiabilité */
-            --border-color: #333333; /* Gris pour les bordures */
+            --bg-color: #121212;
+            --card-bg: #1E1E1E;
+            --text-main: #E0E0E0;
+            --text-secondary: #9E9E9E;
+            --accent-green: #00E676;
+            --accent-orange: #FFAB40;
+            --border-color: #333333;
+            --tennis-blue: #42A5F5;
         }
 
         body { 
@@ -30,10 +31,45 @@
             text-align: center; 
             color: var(--accent-green); 
             font-weight: 700;
-            margin-bottom: 40px;
+            margin-bottom: 20px;
             letter-spacing: -0.5px;
         }
 
+        /* Onglets */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover { background: #2C2C2C; }
+        
+        .tab-btn.active { 
+            background: var(--accent-green); 
+            color: #000; 
+            border-color: var(--accent-green);
+        }
+        
+        .tab-btn.active.tennis-tab {
+            background: var(--tennis-blue);
+            color: #fff;
+            border-color: var(--tennis-blue);
+        }
+
+        /* Cartes */
         .match-card { 
             background: var(--card-bg); 
             border-radius: 16px; 
@@ -41,12 +77,6 @@
             margin-bottom: 20px; 
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
             border: 1px solid var(--border-color);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .match-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 32px rgba(0, 230, 118, 0.1);
         }
 
         .match-header {
@@ -56,33 +86,40 @@
             margin-bottom: 12px;
         }
 
-        .match-title { 
-            font-size: 1.25em; 
-            font-weight: 600; 
-            color: var(--text-main); 
-        }
+        .match-title { font-size: 1.25em; font-weight: 600; }
 
         .sport-tag { 
-            background: #2E7D32; 
             padding: 4px 12px; 
             border-radius: 20px; 
             font-size: 0.75em; 
             font-weight: 600;
-            color: #E8F5E9;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
-
-        .sport-tag.tennis {
-            background: #1565C0; /* Bleu pour le tennis */
-            color: #E3F2FD;
-        }
+        .sport-tag.football { background: #2E7D32; color: #E8F5E9; }
+        .sport-tag.tennis { background: #1565C0; color: #E3F2FD; }
 
         .competition {
             font-size: 0.9em;
             color: var(--text-secondary);
             margin-bottom: 20px;
             font-weight: 500;
+        }
+
+        /* Barres de progression */
+        .progress-container {
+            background: #2C2C2C;
+            border-radius: 8px;
+            height: 8px;
+            width: 100%;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 8px;
+            background: var(--accent-green);
+            transition: width 0.5s ease-in-out;
         }
 
         .prediction-box {
@@ -101,16 +138,10 @@
         }
 
         .prediction-row:last-child { border-bottom: none; }
-
         .prediction-label { font-size: 0.95em; font-weight: 500; }
+        .prediction-value { color: var(--accent-green); font-weight: 700; }
 
-        .prediction-value { 
-            color: var(--accent-green); 
-            font-weight: 700; 
-            font-size: 1.05em;
-        }
-
-        .reliability { 
+        .reliability-tag { 
             color: var(--accent-orange); 
             font-weight: 600;
             background: #3E2723;
@@ -129,121 +160,158 @@
             border-radius: 8px;
         }
         
-        .message { 
-            text-align: center; 
-            font-weight: 500; 
-            color: var(--accent-green); 
-            padding: 40px; 
-            background: var(--card-bg); 
-            border-radius: 16px; 
-            border: 1px solid var(--border-color); 
-        }
+        .message { text-align: center; color: var(--accent-green); padding: 40px; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🏆 BMED - Pronostics en Direct</h1>
+        <h1>🏆 BMED</h1>
+        
+        <!-- Boutons Onglets -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('football')">⚽ Football</button>
+            <button class="tab-btn tennis-tab" onclick="switchTab('tennis')">🎾 Tennis</button>
+        </div>
+
         <div id="predictions" class="message">Analyse des données en cours...</div>
     </div>
 
     <script>
-        // L'URL de ton API Render
         const API_URL = 'https://bmed-5ish.onrender.com/predictions';
+        let globalData = []; // Stocke toutes les données
 
+        // Fonction pour changer d'onglet
+        function switchTab(sport) {
+            // Mettre à jour les boutons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            if (sport === 'football') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            }
+            
+            // Filtrer et afficher les données
+            renderData(sport);
+        }
+
+        // Fonction pour afficher les données
+        function renderData(filterSport) {
+            const container = document.getElementById('predictions');
+            container.innerHTML = '';
+            container.className = '';
+
+            // Filtrer les matchs selon l'onglet
+            const filteredData = globalData.filter(m => m.sport === filterSport);
+
+            if (filteredData.length === 0) {
+                container.innerHTML = `<div class="message">Aucun match de ${filterSport} à venir pour le moment.</div>`;
+                return;
+            }
+
+            filteredData.forEach(match => {
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                
+                const isTennis = match.sport === 'tennis';
+                const title = isTennis ? `${match.player1} vs ${match.player2}` : `${match.home} vs ${match.away}`;
+                
+                let extraPrediction = '';
+                let detailsHtml = '';
+
+                if (!isTennis) {
+                    // --- AFFICHAGE FOOTBALL ---
+                    const xgHome = match.details?.xg_home || '-';
+                    const xgAway = match.details?.xg_away || '-';
+                    
+                    extraPrediction = `
+                        <div class="prediction-row">
+                            <span class="prediction-label">Total Buts</span>
+                            <span class="prediction-value">${match.goals_prediction}</span>
+                            <span class="reliability-tag">${match.goals_reliability}%</span>
+                        </div>`;
+                        
+                    detailsHtml = `
+                        <div class="details">
+                            <div style="margin-bottom: 8px;">
+                                <strong>Expected Goals (xG) :</strong> ${match.home} (${xgHome}) - ${match.away} (${xgAway})
+                            </div>
+                            <div style="font-size: 0.9em; opacity: 0.8;">
+                                Proba 1X2 : ${match.details.home_win}% | ${match.details.draw}% | ${match.details.away_win}%
+                            </div>
+                        </div>`;
+                } else {
+                    // --- AFFICHAGE TENNIS ---
+                    const elo1 = match.details?.elo_p1 || 'N/A';
+                    const elo2 = match.details?.elo_p2 || 'N/A';
+                    
+                    extraPrediction = `
+                        <div class="prediction-row">
+                            <span class="prediction-label">Nombre de sets</span>
+                            <span class="prediction-value">${match.sets_prediction}</span>
+                            <span class="reliability-tag">${match.sets_reliability}%</span>
+                        </div>`;
+                        
+                    detailsHtml = `
+                        <div class="details">
+                            <div style="margin-bottom: 8px;">
+                                <strong>Elo :</strong> ${match.player1} (${elo1}) | ${match.player2} (${elo2})
+                            </div>
+                            <div style="font-size: 0.9em; opacity: 0.8;">
+                                Probabilités : ${match.details.prob_p1}% vs ${match.details.prob_p2}%
+                            </div>
+                        </div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="match-header">
+                        <div class="match-title">${title}</div>
+                        <span class="sport-tag ${match.sport}">${match.sport}</span>
+                    </div>
+                    <div class="competition">${match.competition}</div>
+                    
+                    <div class="prediction-box">
+                        <div class="prediction-row" style="flex-direction: column; align-items: flex-start; gap: 5px; margin-bottom: 15px; border: none;">
+                            <div style="display: flex; justify-content: space-between; width: 100%;">
+                                <span class="prediction-label">Vainqueur du match</span>
+                                <span class="prediction-value">${match.prediction}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.9em; color: var(--accent-orange);">
+                                <span>Fiabilité</span>
+                                <span>${match.reliability}%</span>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${match.reliability}%;"></div>
+                            </div>
+                        </div>
+                        ${extraPrediction}
+                    </div>
+                    ${detailsHtml}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Charger les données au démarrage
         async function fetchPredictions() {
             try {
                 const response = await fetch(API_URL);
-                if (!response.ok) throw new Error(`Erreur serveur : ${response.status}`);
-                const data = await response.json();
-                const container = document.getElementById('predictions');
+                if (!response.ok) throw new Error(`Erreur serveur`);
+                globalData = await response.json();
                 
-                container.innerHTML = '';
-                container.className = ''; // Retire la classe "message" pour l'affichage des cartes
-
-                if (data.error) {
-                    container.innerHTML = `<div class="message" style="color:#FF5252;">Erreur : ${data.error}</div>`;
+                if (globalData.error) {
+                    document.getElementById('predictions').innerHTML = `<div class="message" style="color:#FF5252;">Erreur : ${globalData.error}</div>`;
                     return;
                 }
 
-                if (data.length === 0) {
-                    container.innerHTML = `<div class="message">Aucun match à venir pour le moment. Revenez plus tard !</div>`;
-                    return;
-                }
-
-                data.forEach(match => {
-                    const card = document.createElement('div');
-                    card.className = 'match-card';
-                    
-                    // Titre et Tag (Football vs Tennis)
-                    const isTennis = match.sport === 'tennis';
-                    const title = isTennis ? `${match.player1} vs ${match.player2}` : `${match.home} vs ${match.away}`;
-                    const tagClass = isTennis ? 'sport-tag tennis' : 'sport-tag';
-                    
-                    // Ligne de prédiction supplémentaire
-                    let extraPrediction = '';
-                    if (!isTennis) {
-                        // Affichage spécifique Football
-                        extraPrediction = `
-                            <div class="prediction-row">
-                                <span class="prediction-label">Nombre de buts</span>
-                                <span class="prediction-value">${match.goals_prediction}</span>
-                                <span class="reliability">${match.goals_reliability}%</span>
-                            </div>`;
-                    } else {
-                        // Affichage spécifique Tennis (Sets + Elo)
-                        const prob1 = match.details?.prob_p1 || '?';
-                        const prob2 = match.details?.prob_p2 || '?';
-                        const elo1 = match.details?.elo_p1 || 'N/A';
-                        const elo2 = match.details?.elo_p2 || 'N/A';
-                        
-                        extraPrediction = `
-                            <div class="prediction-row">
-                                <span class="prediction-label">Nombre de sets</span>
-                                <span class="prediction-value">${match.sets_prediction}</span>
-                                <span class="reliability">${match.sets_reliability}%</span>
-                            </div>
-                            <div class="prediction-row">
-                                <span class="prediction-label">Probabilités</span>
-                                <span class="prediction-value" style="font-size:0.9em;">
-                                    ${match.player1} ${prob1}% vs ${match.player2} ${prob2}%
-                                </span>
-                            </div>
-                            <div class="details" style="margin-top:12px;">
-                                Classement Elo : ${match.player1} (${elo1}) | ${match.player2} (${elo2})
-                            </div>
-                        `;
-                    }
-
-                    // Ligne de détails pour le foot
-                    let detailsHtml = '';
-                    if (!isTennis && match.details) {
-                        detailsHtml = `<div class="details">Proba 1X2 : Domicile ${match.details.home_win}% | Nul ${match.details.draw}% | Extérieur ${match.details.away_win}%</div>`;
-                    }
-
-                    // Construction de la carte
-                    card.innerHTML = `
-                        <div class="match-header">
-                            <div class="match-title">${title}</div>
-                            <span class="${tagClass}">${match.sport}</span>
-                        </div>
-                        <div class="competition">${match.competition}</div>
-                        <div class="prediction-box">
-                            <div class="prediction-row">
-                                <span class="prediction-label">Vainqueur du match</span>
-                                <span class="prediction-value">${match.prediction}</span>
-                                <span class="reliability">${match.reliability}%</span>
-                            </div>
-                            ${extraPrediction}
-                        </div>
-                        ${detailsHtml}
-                    `;
-                    container.appendChild(card);
-                });
+                // Afficher l'onglet Football par défaut
+                switchTab('football');
+                
             } catch (error) {
-                console.error("Erreur:", error);
-                document.getElementById('predictions').innerHTML = `<div class="message" style="color:#FF5252;">Impossible de contacter le serveur. (Il est peut-être en train de se réveiller). <br><br>Rafraîchis la page dans 30 secondes.</div>`;
+                document.getElementById('predictions').innerHTML = `<div class="message" style="color:#FF5252;">Impossible de contacter le serveur (réveil en cours...). Rafraîchis dans 30s.</div>`;
             }
         }
+        
         fetchPredictions();
     </script>
 </body>
