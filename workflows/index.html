@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMED - Pronostics Sportifs</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; }
+        h1 { text-align: center; color: #2c3e50; }
+        .container { max-width: 800px; margin: auto; }
+        .match-card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .match-title { font-size: 1.2em; font-weight: bold; color: #34495e; }
+        .prediction { color: #27ae60; font-weight: bold; font-size: 1.1em; margin-top: 10px; }
+        .reliability { color: #e67e22; font-weight: bold; }
+        .details { font-size: 0.9em; color: #7f8c8d; margin-top: 5px; }
+        .sport-tag { background: #ecf0f1; padding: 3px 8px; border-radius: 12px; font-size: 0.8em; color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 BMED - Pronostics en Direct</h1>
+        <div id="predictions"></div>
+    </div>
+
+    <script>
+        // Remplace par l'URL de ton API déployée sur Render
+        const API_URL = 'https://TON-APP.onrender.com/predictions';
+
+        async function fetchPredictions() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                const container = document.getElementById('predictions');
+                container.innerHTML = '';
+
+                if (data.error) {
+                    container.innerHTML = `<p>${data.error}</p>`;
+                    return;
+                }
+
+                data.forEach(match => {
+                    const card = document.createElement('div');
+                    card.className = 'match-card';
+                    
+                    let title = '';
+                    if (match.sport === 'football') {
+                        title = `${match.home} vs ${match.away}`;
+                    } else {
+                        title = `${match.player1} vs ${match.player2}`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="match-title">${title} <span class="sport-tag">${match.sport}</span></div>
+                        <div class="details">${match.competition}</div>
+                        <div class="prediction">Pronostic : ${match.prediction}</div>
+                        <div class="reliability">Fiabilité estimée : ${match.reliability}%</div>
+                        ${match.details ? `<div class="details">Détails : 1 (${match.details.home_win}%) | N (${match.details.draw}%) | 2 (${match.details.away_win}%)</div>` : ''}
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Erreur de chargement:", error);
+                document.getElementById('predictions').innerHTML = '<p>Impossible de charger les pronostics pour le moment.</p>';
+            }
+        }
+
+        fetchPredictions();
+    </script>
+</body>
+</html>
