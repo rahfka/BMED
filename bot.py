@@ -3,7 +3,6 @@ import json
 import os
 from scipy.stats import poisson
 
-# --- Configuration pour footballdata.io ---
 FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY")
 HEADERS = {
     "Authorization": f"Bearer {FOOTBALL_DATA_KEY}",
@@ -11,30 +10,26 @@ HEADERS = {
 }
 BASE_URL = "https://footballdata.io/api/v1"
 
-# Noms des ligues à rechercher
 LEAGUES_TO_FIND = ["Ligue 1", "Premier League", "La Liga", "Serie A", "Bundesliga"]
 
-def get_league_id(league_name):
-    """Recherche l'ID d'une ligue via l'API"""
+def search_league(league_name):
+    """Utilise le vrai endpoint de recherche de l'API[reference:3]"""
     try:
-        url = f"{BASE_URL}/leagues?search={league_name}"
+        url = f"{BASE_URL}/search?q={league_name}&type=leagues"
         response = requests.get(url, headers=HEADERS, timeout=10)
         response.raise_for_status()
         data = response.json()
         
-        # L'API renvoie une liste dans data['data']
         leagues = data.get("data", [])
-        for league in leagues:
-            # On cherche une correspondance approximative du nom
-            if league_name.lower() in league.get("name", "").lower():
-                return league.get("id"), league.get("name")
+        if leagues:
+            # On prend le premier résultat qui correspond le mieux
+            return leagues[0].get("id"), leagues[0].get("name")
         return None, None
     except Exception as e:
-        print(f"❌ Erreur recherche ligue {league_name}: {e}")
+        print(f"❌ Erreur recherche {league_name}: {e}")
         return None, None
 
 def get_standings(league_id):
-    """Récupère le classement d'une ligue"""
     try:
         url = f"{BASE_URL}/leagues/{league_id}/standings"
         response = requests.get(url, headers=HEADERS, timeout=10)
@@ -44,11 +39,10 @@ def get_standings(league_id):
         print(f"❌ Erreur classement {league_id}: {e}")
         return None
 
-def get_upcoming_matches(league_id):
-    """Récupère les matchs à venir d'une ligue"""
+def get_league_matches(league_id):
+    """Récupère les matchs via l'endpoint dédié à la ligue[reference:4]"""
     try:
-        # On peut filtrer par league_id si l'endpoint le permet, sinon on prend les matchs généraux
-        url = f"{BASE_URL}/fixtures/upcoming?league_id={league_id}"
+        url = f"{BASE_URL}/leagues/{league_id}/matches"
         response = requests.get(url, headers=HEADERS, timeout=10)
         response.raise_for_status()
         return response.json()
@@ -57,12 +51,11 @@ def get_upcoming_matches(league_id):
         return None
 
 def calculate_team_stats(standings_data):
-    """Calcule la force d'attaque et de défense à partir du classement"""
     teams_stats = {}
     total_goals = 0
     total_matches = 0
     
-    # La structure peut varier, on adapte selon la réponse de l'API
+    # La structure des données dépend de l'API, on reste flexible
     standings_list = standings_data.get("data", [])
     if isinstance(standings_list, dict):
         standings_list = standings_list.get("standings", [])
@@ -93,7 +86,6 @@ def calculate_team_stats(standings_data):
     return teams_stats, league_avg_goals
 
 def predict_football_match(home_stats, away_stats, league_avg):
-    """Modèle de Poisson dynamique"""
     home_advantage = 1.20 
     xg_home = home_stats["attack_strength"] * away_stats["defense_strength"] * league_avg * home_advantage
     xg_away = away_stats["attack_strength"] * home_stats["defense_strength"] * league_avg
@@ -142,7 +134,7 @@ def main():
     
     for league_name in LEAGUES_TO_FIND:
         print(f"\n--- Recherche de {league_name} ---")
-        league_id, actual_name = get_league_id(league_name)
+        league_id, actual_name = search_league(league_name)
         
         if not league_id:
             print(f"⚠️ Ligue {league_name} non trouvée. Passage à la suivante.")
@@ -153,10 +145,16 @@ def main():
         standings = get_standings(league_id)
         if standings:
             teams_stats, league_avg = calculate_team_stats(standings)
-            matches_data = get_upcoming_matches(league_id)
+            matches_data = get_league_matches(league_id)
             
             if matches_data:
-                upcoming = matches_data.get("data", [])[:3]
+                # On filtre pour ne garder que les matchs à venir (status "scheduled" ou "NS")
+                # L'API peut renvoyer tous les matchs, on prend les 3 premiers non joués
+                upcoming = [
+                    m for m in matches_data.get("data", []) 
+                    if m.get("status") in ["scheduled", "NS", "Not Started"]
+                ][:3]
+                
                 for match in upcoming:
                     home_id = match.get("home_team", {}).get("id") or match.get("home_id")
                     away_id = match.get("away_team", {}).get("id") or match.get("away_id")
@@ -177,7 +175,6 @@ def main():
                     else:
                         print(f"⚠️ Stats manquantes pour {home_name} vs {away_name}")
 
-    # --- Secours si aucun match de foot trouvé ---
     if not found_any_football:
         print("\n⚠️ AUCUN MATCH DE FOOTBALL RÉCUPÉRÉ. Ajout de données de secours.")
         all_predictions.append({
@@ -187,7 +184,6 @@ def main():
             "details": {"home_win": 55.5, "draw": 25.0, "away_win": 19.5, "xg_home": 1.8, "xg_away": 1.1}
         })
 
-    # --- Tennis (Simulé pour l'instant) ---
     all_predictions.append({
         "id": "t1", "player1": "C. Alcaraz", "player2": "J. Sinner", "sport": "tennis", "competition": "ATP Masters",
         "prediction": "Victoire C. Alcaraz", "reliability": 65.0,
