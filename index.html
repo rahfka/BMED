@@ -4,35 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BMED - Pronostics Sportifs</title>
-    <!-- Importation d'une police Google Font pour un look pro -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #E8F5E9; /* Vert très pâle (Menthe) */
-            --card-bg: #FFFFFF;  /* Blanc pur */
-            --text-main: #1B5E20; /* Vert forêt foncé pour les titres */
-            --text-secondary: #4E5D4E; /* Gris-vert pour le texte normal */
-            --accent-green: #2E7D32; /* Vert émeraude pour les pronostics */
-            --accent-orange: #E65100; /* Orange doux pour la fiabilité */
-            --border-color: #C8E6C9; /* Vert clair pour les bordures */
+            --bg-color: #121212; /* Gris anthracite très foncé */
+            --card-bg: #1E1E1E;  /* Gris un peu plus clair pour les cartes */
+            --text-main: #E0E0E0; /* Blanc cassé pour le texte principal */
+            --text-secondary: #9E9E9E; /* Gris pour le texte secondaire */
+            --accent-green: #00E676; /* Vert menthe vif pour les pronostics */
+            --accent-orange: #FFAB40; /* Orange doux pour la fiabilité */
+            --border-color: #333333; /* Gris pour les bordures */
         }
 
         body { 
             font-family: 'Inter', sans-serif; 
             background-color: var(--bg-color); 
-            color: var(--text-secondary); 
+            color: var(--text-main); 
             margin: 0; 
             padding: 40px 20px; 
         }
 
-        .container { 
-            max-width: 800px; 
-            margin: auto; 
-        }
+        .container { max-width: 800px; margin: auto; }
 
         h1 { 
             text-align: center; 
-            color: var(--text-main); 
+            color: var(--accent-green); 
             font-weight: 700;
             margin-bottom: 40px;
             letter-spacing: -0.5px;
@@ -43,14 +39,14 @@
             border-radius: 16px; 
             padding: 24px; 
             margin-bottom: 20px; 
-            box-shadow: 0 4px 20px rgba(46, 125, 50, 0.08); /* Ombre douce teintée de vert */
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
             border: 1px solid var(--border-color);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .match-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 24px rgba(46, 125, 50, 0.12);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0, 230, 118, 0.1);
         }
 
         .match-header {
@@ -67,25 +63,25 @@
         }
 
         .sport-tag { 
-            background: #F1F8E9; 
+            background: #2E7D32; 
             padding: 4px 12px; 
             border-radius: 20px; 
             font-size: 0.75em; 
             font-weight: 600;
-            color: #558B2F;
+            color: #E8F5E9;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
         .competition {
             font-size: 0.9em;
-            color: #78909C;
+            color: var(--text-secondary);
             margin-bottom: 20px;
             font-weight: 500;
         }
 
         .prediction-box {
-            background: #F8FBF8;
+            background: #2C2C2C;
             border-radius: 12px;
             padding: 16px;
             margin-bottom: 12px;
@@ -99,14 +95,9 @@
             border-bottom: 1px dashed var(--border-color);
         }
 
-        .prediction-row:last-child {
-            border-bottom: none;
-        }
+        .prediction-row:last-child { border-bottom: none; }
 
-        .prediction-label {
-            font-size: 0.95em;
-            font-weight: 500;
-        }
+        .prediction-label { font-size: 0.95em; font-weight: 500; }
 
         .prediction-value { 
             color: var(--accent-green); 
@@ -117,7 +108,7 @@
         .reliability { 
             color: var(--accent-orange); 
             font-weight: 600;
-            background: #FFF3E0;
+            background: #3E2723;
             padding: 4px 10px;
             border-radius: 8px;
             font-size: 0.85em;
@@ -125,19 +116,15 @@
 
         .details { 
             font-size: 0.85em; 
-            color: #90A4AE; 
+            color: var(--text-secondary); 
             margin-top: 16px;
             text-align: center;
-            background: #F1F8E9;
+            background: #2C2C2C;
             padding: 8px;
             border-radius: 8px;
         }
         
-        .loading {
-            text-align: center;
-            font-weight: 500;
-            color: var(--text-main);
-        }
+        .loading { text-align: center; font-weight: 500; color: var(--accent-green); }
     </style>
 </head>
 <body>
@@ -147,20 +134,20 @@
     </div>
 
     <script>
+        // L'URL de ton API Render
         const API_URL = 'https://bmed-5ish.onrender.com/predictions';
 
         async function fetchPredictions() {
             try {
                 const response = await fetch(API_URL);
                 if (!response.ok) throw new Error(`Erreur serveur : ${response.status}`);
-                
                 const data = await response.json();
                 const container = document.getElementById('predictions');
                 container.innerHTML = '';
                 container.classList.remove('loading');
 
                 if (data.error) {
-                    container.innerHTML = `<p style="color:red; text-align:center;">Erreur : ${data.error}</p>`;
+                    container.innerHTML = `<p style="color:#FF5252; text-align:center;">Erreur : ${data.error}</p>`;
                     return;
                 }
 
@@ -170,7 +157,6 @@
                     
                     let title = match.sport === 'football' ? `${match.home} vs ${match.away}` : `${match.player1} vs ${match.player2}`;
                     
-                    // Bloc spécifique au Football
                     let extraPrediction = '';
                     if (match.sport === 'football') {
                         extraPrediction = `
@@ -178,21 +164,16 @@
                                 <span class="prediction-label">Nombre de buts</span>
                                 <span class="prediction-value">${match.goals_prediction}</span>
                                 <span class="reliability">${match.goals_reliability}%</span>
-                            </div>
-                        `;
-                    } 
-                    // Bloc spécifique au Tennis
-                    else if (match.sport === 'tennis') {
+                            </div>`;
+                    } else if (match.sport === 'tennis') {
                         extraPrediction = `
                             <div class="prediction-row">
                                 <span class="prediction-label">Nombre de sets</span>
                                 <span class="prediction-value">${match.sets_prediction}</span>
                                 <span class="reliability">${match.sets_reliability}%</span>
-                            </div>
-                        `;
+                            </div>`;
                     }
 
-                    // Affichage des détails 1X2 pour le foot
                     let detailsHtml = '';
                     if (match.details) {
                         detailsHtml = `<div class="details">Proba 1X2 : Domicile ${match.details.home_win}% | Nul ${match.details.draw}% | Extérieur ${match.details.away_win}%</div>`;
@@ -204,7 +185,6 @@
                             <span class="sport-tag">${match.sport}</span>
                         </div>
                         <div class="competition">${match.competition}</div>
-                        
                         <div class="prediction-box">
                             <div class="prediction-row">
                                 <span class="prediction-label">Vainqueur du match</span>
@@ -219,10 +199,9 @@
                 });
             } catch (error) {
                 console.error("Erreur:", error);
-                document.getElementById('predictions').innerHTML = `<p style="color:#D32F2F; text-align:center;">Impossible de charger les pronostics. Le serveur Render est peut-être en train de se réveiller. Rafraîchis dans 30 secondes.</p>`;
+                document.getElementById('predictions').innerHTML = `<p style="color:#FF5252; text-align:center;">Impossible de charger les pronostics. Le serveur Render est peut-être en veille. Rafraîchis dans 30 secondes.</p>`;
             }
         }
-
         fetchPredictions();
     </script>
 </body>
