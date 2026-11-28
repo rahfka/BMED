@@ -1,9 +1,12 @@
 name: BMED Bot Cron
 
+permissions:
+  contents: write
+
 on:
   schedule:
     - cron: '0 */2 * * *' # Toutes les 2 heures
-  workflow_dispatch: # Permet de le lancer manuellement depuis l'onglet Actions
+  workflow_dispatch: # Permet de le lancer manuellement
 
 jobs:
   build:
@@ -15,7 +18,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -23,6 +26,7 @@ jobs:
       - name: Run Bot
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
         run: python bot.py
 
       - name: Commit and Push changes
