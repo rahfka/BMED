@@ -1,62 +1,55 @@
-import requests
-import json
 import os
+import json
 from scipy.stats import poisson
+from footballdata_io import Client
 
+# Initialisation du client avec la clé API
 FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY")
-HEADERS = {
-    "Authorization": f"Bearer {FOOTBALL_DATA_KEY}",
-    "Accept": "application/json"
-}
-BASE_URL = "https://footballdata.io/api/v1"
+client = Client(FOOTBALL_DATA_KEY)
 
 LEAGUES_TO_FIND = ["Ligue 1", "Premier League", "La Liga", "Serie A", "Bundesliga"]
 
 def search_league(league_name):
-    """Utilise le vrai endpoint de recherche de l'API[reference:3]"""
+    """Recherche une ligue via le SDK"""
     try:
-        url = f"{BASE_URL}/search?q={league_name}&type=leagues"
-        response = requests.get(url, headers=HEADERS, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        # Le SDK gère l'authentification et les erreurs
+        response = client.search.query(q=league_name, type="leagues")
         
-        leagues = data.get("data", [])
-        if leagues:
-            # On prend le premier résultat qui correspond le mieux
-            return leagues[0].get("id"), leagues[0].get("name")
+        # La structure de réponse du SDK est un objet avec un attribut 'data'
+        if hasattr(response, 'data') and response.data and 'results' in response.data:
+            leagues = response.data['results'].get('leagues', [])
+            if leagues:
+                # On prend le premier résultat
+                league = leagues[0]
+                return league.get('league_id'), league.get('name')
         return None, None
     except Exception as e:
-        print(f"❌ Erreur recherche {league_name}: {e}")
+        print(f"❌ Erreur SDK pour {league_name}: {e}")
         return None, None
 
 def get_standings(league_id):
     try:
-        url = f"{BASE_URL}/leagues/{league_id}/standings"
-        response = requests.get(url, headers=HEADERS, timeout=10)
-        response.raise_for_status()
-        return response.json()
+        # Utilisation de l'endpoint /leagues/{league_id}/standings
+        return client.leagues.get_standings(league_id=league_id)
     except Exception as e:
-        print(f"❌ Erreur classement {league_id}: {e}")
+        print(f"❌ Erreur SDK classement {league_id}: {e}")
         return None
 
 def get_league_matches(league_id):
-    """Récupère les matchs via l'endpoint dédié à la ligue[reference:4]"""
     try:
-        url = f"{BASE_URL}/leagues/{league_id}/matches"
-        response = requests.get(url, headers=HEADERS, timeout=10)
-        response.raise_for_status()
-        return response.json()
+        return client.leagues.get_matches(league_id=league_id)
     except Exception as e:
-        print(f"❌ Erreur matchs {league_id}: {e}")
+        print(f"❌ Erreur SDK matchs {league_id}: {e}")
         return None
 
+# ... (Les fonctions calculate_team_stats et predict_football_match restent identiques à ton code précédent) ...
+# Je te les remets ici pour que tu aies le fichier complet
 def calculate_team_stats(standings_data):
     teams_stats = {}
     total_goals = 0
     total_matches = 0
-    
-    # La structure des données dépend de l'API, on reste flexible
-    standings_list = standings_data.get("data", [])
+    # Le SDK peut renvoyer un objet, on accède à .data
+    standings_list = getattr(standings_data, 'data', standings_data)
     if isinstance(standings_list, dict):
         standings_list = standings_list.get("standings", [])
         
@@ -137,7 +130,7 @@ def main():
         league_id, actual_name = search_league(league_name)
         
         if not league_id:
-            print(f"⚠️ Ligue {league_name} non trouvée. Passage à la suivante.")
+            print(f"⚠️ Ligue {league_name} non trouvée via le SDK. Passage à la suivante.")
             continue
             
         print(f"✅ Ligue trouvée : {actual_name} (ID: {league_id})")
@@ -148,10 +141,11 @@ def main():
             matches_data = get_league_matches(league_id)
             
             if matches_data:
-                # On filtre pour ne garder que les matchs à venir (status "scheduled" ou "NS")
-                # L'API peut renvoyer tous les matchs, on prend les 3 premiers non joués
+                # Le SDK renvoie un objet, on extrait les données
+                matches_list = getattr(matches_data, 'data', [])
+                # On filtre les matchs à venir
                 upcoming = [
-                    m for m in matches_data.get("data", []) 
+                    m for m in matches_list 
                     if m.get("status") in ["scheduled", "NS", "Not Started"]
                 ][:3]
                 
@@ -175,6 +169,7 @@ def main():
                     else:
                         print(f"⚠️ Stats manquantes pour {home_name} vs {away_name}")
 
+    # --- Secours ---
     if not found_any_football:
         print("\n⚠️ AUCUN MATCH DE FOOTBALL RÉCUPÉRÉ. Ajout de données de secours.")
         all_predictions.append({
@@ -184,6 +179,7 @@ def main():
             "details": {"home_win": 55.5, "draw": 25.0, "away_win": 19.5, "xg_home": 1.8, "xg_away": 1.1}
         })
 
+    # --- Tennis ---
     all_predictions.append({
         "id": "t1", "player1": "C. Alcaraz", "player2": "J. Sinner", "sport": "tennis", "competition": "ATP Masters",
         "prediction": "Victoire C. Alcaraz", "reliability": 65.0,
