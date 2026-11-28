@@ -1,174 +1,200 @@
 import os
 import json
+import requests
 from scipy.stats import poisson
-from footballdata_io import Client
+from sportscore import SportScoreClient
 
-# Initialisation du client
-FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY")
-client = Client(FOOTBALL_DATA_KEY)
+# --- Configuration ESPN (sans clé) ---
+ESPN_BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 
-LEAGUES_TO_FIND = ["Ligue 1", "Premier League", "La Liga", "Serie A", "Bundesliga"]
+# Ligues à analyser (codes ESPN)
+LEAGUES_ESPN = {
+    "Ligue 1": "fra.1",
+    "Premier League": "eng.1",
+    "La Liga": "esp.1",
+    "Serie A": "ita.1",
+    "Bundesliga": "ger.1"
+}
 
-def search_league(league_name):
-    """Recherche une ligue via la bonne méthode du SDK : client.leagues.list()"""
+def get_espn_upcoming_matches(league_code):
+    """Récupère les matchs à venir via l'API ESPN"""
     try:
-        # On utilise 'search' pour filtrer les résultats
-        response = client.leagues.list(search=league_name, limit=5)
+        url = f"{ESPN_BASE_URL}/{league_code}/scoreboard"
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
         
-        # La réponse est directement une liste de ligues (pas d'objet .data)
-        if isinstance(response, list) and len(response) > 0:
-            # On prend le premier résultat qui correspond le mieux
-            league = response[0]
-            # L'ID peut s'appeler 'id' ou 'league_id' selon la version du SDK
-            league_id = league.get('id') or league.get('league_id')
-            league_display_name = league.get('name')
-            return league_id, league_display_name
-        return None, None
+        matches = []
+        for event in data.get("events", []):
+            # On garde uniquement les matchs non commencés (état "pre")
+            state = event.get("status", {}).get("type", {}).get("state")
+            if state == "pre":
+                competitions = event.get("competitions", [])
+                if not competitions: continue
+                competitors = competitions[0].get("competitors", [])
+                if len(competitors) < 2: continue
+                
+                home = next((c for c in competitors if c.get("homeAway") == "home"), {})
+                away = next((c for c in competitors if c.get("homeAway") == "away"), {})
+                
+                home_name = home.get("team", {}).get("displayName")
+                away_name = away.get("team", {}).get("displayName")
+                if home_name and away_name:
+                    matches.append({
+                        "id": event.get("id"),
+                        "home": home_name,
+                        "away": away_name,
+                        "home_id": home.get("id"),
+                        "away_id": away.get("id")
+                    })
+        return matches
     except Exception as e:
-        print(f"❌ Erreur SDK pour {league_name}: {e}")
-        return None, None
+        print(f"❌ Erreur ESPN pour {league_code}: {e}")
+        return []
 
-def get_standings(league_id):
+def get_espn_standings(league_code):
+    """Récupère le classement pour calculer les forces d'attaque/défense"""
     try:
-        # La méthode est client.leagues.standings()
-        return client.leagues.standings(league_id)
-    except Exception as e:
-        print(f"❌ Erreur SDK classement {league_id}: {e}")
-        return None
-
-def get_league_matches(league_id):
-    try:
-        # La méthode est client.leagues.matches()
-        return client.leagues.matches(league_id)
-    except Exception as e:
-        print(f"❌ Erreur SDK matchs {league_id}: {e}")
-        return None
-
-def calculate_team_stats(standings_data):
-    """Calcule la force d'attaque et de défense à partir du classement"""
-    teams_stats = {}
-    total_goals = 0
-    total_matches = 0
-    
-    # Le SDK renvoie directement la liste des équipes du classement
-    standings_list = standings_data if isinstance(standings_data, list) else []
-    
-    for entry in standings_list:
-        team_id = entry.get("team", {}).get("id") or entry.get("team_id")
-        team_name = entry.get("team", {}).get("name") or entry.get("team_name", "Inconnu")
-        played = entry.get("played", 0) or entry.get("matches_played", 0)
-        goals_for = entry.get("goals_for", 0) or entry.get("scored", 0)
-        goals_against = entry.get("goals_against", 0) or entry.get("conceded", 0)
+        # L'API ESPN expose les classements via l'endpoint /standings
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league_code}/standings"
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
         
-        if played > 0 and team_id:
-            teams_stats[team_id] = {
-                "name": team_name,
-                "played": played,
-                "avg_for": goals_for / played,
-                "avg_against": goals_against / played
-            }
-            total_goals += (goals_for + goals_against)
-            total_matches += played
-
-    league_avg_goals = (total_goals / (total_matches * 2)) if total_matches > 0 else 1.35
-    
-    for team_id, stats in teams_stats.items():
-        stats["attack_strength"] = stats["avg_for"] / league_avg_goals if league_avg_goals > 0 else 1.0
-        stats["defense_strength"] = stats["avg_against"] / league_avg_goals if league_avg_goals > 0 else 1.0
+        # La structure varie, on cherche la liste des équipes
+        teams_stats = {}
+        # On parcourt récursivement pour trouver les entrées "stats"
+        # (L'API peut renvoyer des groupes ou des enfants)
+        def parse_standings(obj):
+            if isinstance(obj, dict):
+                if "standings" in obj and isinstance(obj["standings"], dict):
+                    entries = obj["standings"].get("entries", [])
+                    for entry in entries:
+                        team_name = entry.get("team", {}).get("displayName")
+                        stats = {s["name"]: s["value"] for s in entry.get("stats", [])}
+                        if team_name and "gamesPlayed" in stats:
+                            teams_stats[team_name] = {
+                                "played": stats.get("gamesPlayed", 0),
+                                "goals_for": stats.get("pointsFor", 0),
+                                "goals_against": stats.get("pointsAgainst", 0)
+                            }
+                for key, value in obj.items():
+                    parse_standings(value)
+            elif isinstance(obj, list):
+                for item in obj:
+                    parse_standings(item)
         
-    return teams_stats, league_avg_goals
+        parse_standings(data)
+        return teams_stats
+    except Exception as e:
+        print(f"❌ Erreur classement ESPN {league_code}: {e}")
+        return {}
+
+def calculate_strengths(teams_stats):
+    """Calcule les forces d'attaque et de défense"""
+    if not teams_stats:
+        return {}, 1.35
+    total_goals = sum(t["goals_for"] + t["goals_against"] for t in teams_stats.values())
+    total_matches = sum(t["played"] for t in teams_stats.values())
+    league_avg = (total_goals / (total_matches * 2)) if total_matches > 0 else 1.35
+    
+    for team, stats in teams_stats.items():
+        if stats["played"] > 0:
+            stats["attack_strength"] = (stats["goals_for"] / stats["played"]) / league_avg
+            stats["defense_strength"] = (stats["goals_against"] / stats["played"]) / league_avg
+        else:
+            stats["attack_strength"] = 1.0
+            stats["defense_strength"] = 1.0
+    return teams_stats, league_avg
 
 def predict_football_match(home_stats, away_stats, league_avg):
-    home_advantage = 1.20 
-    xg_home = home_stats["attack_strength"] * away_stats["defense_strength"] * league_avg * home_advantage
-    xg_away = away_stats["attack_strength"] * home_stats["defense_strength"] * league_avg
+    """Modèle de Poisson dynamique"""
+    home_advantage = 1.20
+    xg_home = home_stats.get("attack_strength", 1.0) * away_stats.get("defense_strength", 1.0) * league_avg * home_advantage
+    xg_away = away_stats.get("attack_strength", 1.0) * home_stats.get("defense_strength", 1.0) * league_avg
     
     max_goals = 5
-    prob_home_win = prob_draw = prob_away_win = 0
-    prob_over_2_5 = 0
-    
+    prob_home = prob_draw = prob_away = prob_over = 0
     for i in range(max_goals + 1):
         for j in range(max_goals + 1):
-            prob = poisson.pmf(i, xg_home) * poisson.pmf(j, xg_away)
-            if i > j: prob_home_win += prob
-            elif i == j: prob_draw += prob
-            else: prob_away_win += prob
-            if (i + j) > 2.5: prob_over_2_5 += prob
+            p = poisson.pmf(i, xg_home) * poisson.pmf(j, xg_away)
+            if i > j: prob_home += p
+            elif i == j: prob_draw += p
+            else: prob_away += p
+            if (i + j) > 2.5: prob_over += p
             
-    max_prob = max(prob_home_win, prob_draw, prob_away_win)
-    if max_prob == prob_home_win: prediction = f"Victoire {home_stats['name']}"
-    elif max_prob == prob_away_win: prediction = f"Victoire {away_stats['name']}"
+    max_prob = max(prob_home, prob_draw, prob_away)
+    if max_prob == prob_home: prediction = f"Victoire {home_stats.get('name', 'Domicile')}"
+    elif max_prob == prob_away: prediction = f"Victoire {away_stats.get('name', 'Extérieur')}"
     else: prediction = "Match Nul"
     
-    if prob_over_2_5 > 0.5:
-        goals_pred = "Plus de 2.5 buts"
-        goals_rel = prob_over_2_5 * 100
-    else:
-        goals_pred = "Moins de 2.5 buts"
-        goals_rel = (1 - prob_over_2_5) * 100
-
+    goals_pred = "Plus de 2.5 buts" if prob_over > 0.5 else "Moins de 2.5 buts"
+    goals_rel = prob_over * 100 if prob_over > 0.5 else (1 - prob_over) * 100
+    
     return {
         "prediction": prediction,
         "reliability": round(max_prob * 100, 1),
         "goals_prediction": goals_pred,
         "goals_reliability": round(goals_rel, 1),
         "details": {
-            "home_win": round(prob_home_win * 100, 1),
+            "home_win": round(prob_home * 100, 1),
             "draw": round(prob_draw * 100, 1),
-            "away_win": round(prob_away_win * 100, 1),
+            "away_win": round(prob_away * 100, 1),
             "xg_home": round(xg_home, 2),
             "xg_away": round(xg_away, 2)
         }
     }
 
+def get_tennis_matches():
+    """Récupère les matchs de tennis via SportScore (sans clé)"""
+    try:
+        with SportScoreClient() as sc:
+            # On récupère les matchs de tennis (live + récents)
+            matches = sc.get_matches("tennis", limit=5)
+            return matches.get("data", [])
+    except Exception as e:
+        print(f"❌ Erreur SportScore tennis: {e}")
+        return []
+
 def main():
     all_predictions = []
-    found_any_football = False
+    found_football = False
     
-    for league_name in LEAGUES_TO_FIND:
-        print(f"\n--- Recherche de {league_name} ---")
-        league_id, actual_name = search_league(league_name)
-        
-        if not league_id:
-            print(f"⚠️ Ligue {league_name} non trouvée via le SDK. Passage à la suivante.")
+    # --- FOOTBALL via ESPN ---
+    for league_name, league_code in LEAGUES_ESPN.items():
+        print(f"\n--- Analyse de {league_name} ---")
+        matches = get_espn_upcoming_matches(league_code)
+        if not matches:
+            print(f"⚠️ Aucun match à venir pour {league_name}")
             continue
             
-        print(f"✅ Ligue trouvée : {actual_name} (ID: {league_id})")
+        standings = get_espn_standings(league_code)
+        teams_stats, league_avg = calculate_strengths(standings)
         
-        standings = get_standings(league_id)
-        if standings:
-            teams_stats, league_avg = calculate_team_stats(standings)
-            matches_data = get_league_matches(league_id)
+        # On ajoute le nom d'équipe dans les stats pour la prédiction
+        for team, stats in teams_stats.items():
+            stats["name"] = team
             
-            if matches_data:
-                # On filtre pour ne garder que les matchs à venir
-                upcoming = [
-                    m for m in matches_data 
-                    if m.get("status") in ["scheduled", "NS", "Not Started"]
-                ][:3]
+        for match in matches[:2]:  # 2 matchs par ligue pour ne pas surcharger
+            home_stats = teams_stats.get(match["home"])
+            away_stats = teams_stats.get(match["away"])
+            if not home_stats or not away_stats:
+                print(f"⚠️ Stats manquantes pour {match['home']} vs {match['away']}")
+                continue
                 
-                for match in upcoming:
-                    home_id = match.get("home_team", {}).get("id") or match.get("home_id")
-                    away_id = match.get("away_team", {}).get("id") or match.get("away_id")
-                    home_name = match.get("home_team", {}).get("name") or match.get("home_name", "Domicile")
-                    away_name = match.get("away_team", {}).get("name") or match.get("away_name", "Extérieur")
-                    
-                    if home_id in teams_stats and away_id in teams_stats:
-                        pred = predict_football_match(teams_stats[home_id], teams_stats[away_id], league_avg)
-                        all_predictions.append({
-                            "id": match.get("id"),
-                            "home": home_name,
-                            "away": away_name,
-                            "sport": "football",
-                            "competition": actual_name,
-                            **pred
-                        })
-                        found_any_football = True
-                    else:
-                        print(f"⚠️ Stats manquantes pour {home_name} vs {away_name}")
+            pred = predict_football_match(home_stats, away_stats, league_avg)
+            all_predictions.append({
+                "id": match["id"],
+                "home": match["home"],
+                "away": match["away"],
+                "sport": "football",
+                "competition": league_name,
+                **pred
+            })
+            found_football = True
 
-    # --- Secours ---
-    if not found_any_football:
+    # --- Secours Football ---
+    if not found_football:
         print("\n⚠️ AUCUN MATCH DE FOOTBALL RÉCUPÉRÉ. Ajout de données de secours.")
         all_predictions.append({
             "id": 999, "home": "Paris SG", "away": "Marseille", "sport": "football", "competition": "Ligue 1 (Secours)",
@@ -177,12 +203,29 @@ def main():
             "details": {"home_win": 55.5, "draw": 25.0, "away_win": 19.5, "xg_home": 1.8, "xg_away": 1.1}
         })
 
-    # --- Tennis ---
-    all_predictions.append({
-        "id": "t1", "player1": "C. Alcaraz", "player2": "J. Sinner", "sport": "tennis", "competition": "ATP Masters",
-        "prediction": "Victoire C. Alcaraz", "reliability": 65.0,
-        "sets_prediction": "Victoire C. Alcaraz en 2 sets", "sets_reliability": 48.8
-    })
+    # --- TENNIS via SportScore ---
+    print("\n--- Analyse du Tennis ---")
+    tennis_matches = get_tennis_matches()
+    if tennis_matches:
+        for m in tennis_matches[:3]:
+            # SportScore renvoie des données brutes, on adapte
+            p1 = m.get("home_team", {}).get("name", "Joueur 1") if isinstance(m.get("home_team"), dict) else m.get("home_team", "Joueur 1")
+            p2 = m.get("away_team", {}).get("name", "Joueur 2") if isinstance(m.get("away_team"), dict) else m.get("away_team", "Joueur 2")
+            # Modèle simple pour le tennis (Elo non implémenté ici, on met une proba fixe)
+            all_predictions.append({
+                "id": m.get("id", "t1"),
+                "player1": p1, "player2": p2, "sport": "tennis",
+                "competition": m.get("league", {}).get("name", "ATP") if isinstance(m.get("league"), dict) else "ATP",
+                "prediction": f"Victoire {p1}", "reliability": 60.0,
+                "sets_prediction": f"Victoire {p1} en 2 sets", "sets_reliability": 45.0
+            })
+    else:
+        # Secours tennis
+        all_predictions.append({
+            "id": "t1", "player1": "C. Alcaraz", "player2": "J. Sinner", "sport": "tennis", "competition": "ATP Masters",
+            "prediction": "Victoire C. Alcaraz", "reliability": 65.0,
+            "sets_prediction": "Victoire C. Alcaraz en 2 sets", "sets_reliability": 48.8
+        })
 
     with open("predictions.json", "w", encoding="utf-8") as f:
         json.dump(all_predictions, f, indent=4, ensure_ascii=False)
