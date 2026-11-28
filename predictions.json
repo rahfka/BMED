@@ -6,11 +6,13 @@
         "sport": "football",
         "competition": "Ligue 1",
         "prediction": "Victoire PSG",
-        "reliability": 50.4,
+        "reliability": 51.2,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 57.4,
         "details": {
-            "home_win": 50.4,
+            "home_win": 51.2,
             "draw": 23.1,
-            "away_win": 25.3
+            "away_win": 25.4
         }
     },
     {
@@ -20,11 +22,13 @@
         "sport": "football",
         "competition": "Ligue 1",
         "prediction": "Victoire Lyon",
-        "reliability": 50.4,
+        "reliability": 51.2,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 57.4,
         "details": {
-            "home_win": 50.4,
+            "home_win": 51.2,
             "draw": 23.1,
-            "away_win": 25.3
+            "away_win": 25.4
         }
     },
     {
@@ -34,7 +38,9 @@
         "sport": "tennis",
         "competition": "ATP Masters",
         "prediction": "Victoire Alcaraz",
-        "reliability": 70.0
+        "reliability": 70.0,
+        "sets_prediction": "Victoire Alcaraz en 2 sets",
+        "sets_reliability": 52.5
     },
     {
         "id": 4,
@@ -43,6 +49,8 @@
         "sport": "tennis",
         "competition": "ATP Masters",
         "prediction": "Victoire Djokovic",
-        "reliability": 70.0
+        "reliability": 70.0,
+        "sets_prediction": "Victoire Djokovic en 2 sets",
+        "sets_reliability": 52.5
     }
 ]
