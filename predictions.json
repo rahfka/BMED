@@ -1,0 +1,48 @@
+[
+    {
+        "id": 1,
+        "home": "PSG",
+        "away": "Marseille",
+        "sport": "football",
+        "competition": "Ligue 1",
+        "prediction": "Victoire PSG",
+        "reliability": 50.4,
+        "details": {
+            "home_win": 50.4,
+            "draw": 23.1,
+            "away_win": 25.3
+        }
+    },
+    {
+        "id": 2,
+        "home": "Lyon",
+        "away": "Monaco",
+        "sport": "football",
+        "competition": "Ligue 1",
+        "prediction": "Victoire Lyon",
+        "reliability": 50.4,
+        "details": {
+            "home_win": 50.4,
+            "draw": 23.1,
+            "away_win": 25.3
+        }
+    },
+    {
+        "id": 3,
+        "player1": "Alcaraz",
+        "player2": "Sinner",
+        "sport": "tennis",
+        "competition": "ATP Masters",
+        "prediction": "Victoire Alcaraz",
+        "reliability": 70.0
+    },
+    {
+        "id": 4,
+        "player1": "Djokovic",
+        "player2": "Medvedev",
+        "sport": "tennis",
+        "competition": "ATP Masters",
+        "prediction": "Victoire Djokovic",
+        "reliability": 70.0
+    }
+]
