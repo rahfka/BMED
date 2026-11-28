@@ -3,67 +3,86 @@ import json
 import os
 from scipy.stats import poisson
 
+# --- Configuration pour footballdata.io ---
 FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY")
-HEADERS = {"X-Auth-Token": FOOTBALL_DATA_KEY}
-BASE_URL = "https://api.football-data.org/v4"
-
-COMPETITIONS = {
-    "Ligue 1": "FL1",
-    "Premier League": "PL",
-    "Liga": "PD"
+HEADERS = {
+    "Authorization": f"Bearer {FOOTBALL_DATA_KEY}",
+    "Accept": "application/json"
 }
+BASE_URL = "https://footballdata.io/api/v1"
 
-def get_league_data(competition_code):
+# Noms des ligues à rechercher
+LEAGUES_TO_FIND = ["Ligue 1", "Premier League", "La Liga", "Serie A", "Bundesliga"]
+
+def get_league_id(league_name):
+    """Recherche l'ID d'une ligue via l'API"""
     try:
-        # 1. Récupération du classement
-        standings_url = f"{BASE_URL}/competitions/{competition_code}/standings"
-        res_standings = requests.get(standings_url, headers=HEADERS, timeout=10)
+        url = f"{BASE_URL}/leagues?search={league_name}"
+        response = requests.get(url, headers=HEADERS, timeout=10)
+        response.raise_for_status()
+        data = response.json()
         
-        if res_standings.status_code != 200:
-            print(f"❌ Erreur classement {competition_code}: {res_standings.status_code} - {res_standings.text}")
-            return None, None
-            
-        standings = res_standings.json()
-        
-        # 2. Récupération des matchs (on élargit la recherche à tous les matchs non joués)
-        matches_url = f"{BASE_URL}/competitions/{competition_code}/matches?status=SCHEDULED,TIMED"
-        res_matches = requests.get(matches_url, headers=HEADERS, timeout=10)
-        
-        if res_matches.status_code != 200:
-            print(f"❌ Erreur matchs {competition_code}: {res_matches.status_code} - {res_matches.text}")
-            return None, None
-            
-        matches = res_matches.json()
-        print(f"✅ {competition_code} : {len(matches.get('matches', []))} matchs à venir trouvés.")
-        
-        return standings, matches
+        # L'API renvoie une liste dans data['data']
+        leagues = data.get("data", [])
+        for league in leagues:
+            # On cherche une correspondance approximative du nom
+            if league_name.lower() in league.get("name", "").lower():
+                return league.get("id"), league.get("name")
+        return None, None
     except Exception as e:
-        print(f"❌ Exception {competition_code}: {e}")
+        print(f"❌ Erreur recherche ligue {league_name}: {e}")
         return None, None
 
+def get_standings(league_id):
+    """Récupère le classement d'une ligue"""
+    try:
+        url = f"{BASE_URL}/leagues/{league_id}/standings"
+        response = requests.get(url, headers=HEADERS, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"❌ Erreur classement {league_id}: {e}")
+        return None
+
+def get_upcoming_matches(league_id):
+    """Récupère les matchs à venir d'une ligue"""
+    try:
+        # On peut filtrer par league_id si l'endpoint le permet, sinon on prend les matchs généraux
+        url = f"{BASE_URL}/fixtures/upcoming?league_id={league_id}"
+        response = requests.get(url, headers=HEADERS, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"❌ Erreur matchs {league_id}: {e}")
+        return None
+
 def calculate_team_stats(standings_data):
+    """Calcule la force d'attaque et de défense à partir du classement"""
     teams_stats = {}
     total_goals = 0
     total_matches = 0
-
-    for table in standings_data.get("standings", []):
-        if table.get("type") == "TOTAL":
-            for entry in table.get("table", []):
-                # ON UTILISE L'ID DE L'ÉQUIPE (plus fiable que le nom)
-                team_id = entry["team"]["id"]
-                played = entry["playedGames"]
-                goals_for = entry["goalsFor"]
-                goals_against = entry["goalsAgainst"]
-                
-                if played > 0:
-                    teams_stats[team_id] = {
-                        "name": entry["team"]["shortName"],
-                        "played": played,
-                        "avg_for": goals_for / played,
-                        "avg_against": goals_against / played
-                    }
-                    total_goals += (goals_for + goals_against)
-                    total_matches += played
+    
+    # La structure peut varier, on adapte selon la réponse de l'API
+    standings_list = standings_data.get("data", [])
+    if isinstance(standings_list, dict):
+        standings_list = standings_list.get("standings", [])
+        
+    for entry in standings_list:
+        team_id = entry.get("team", {}).get("id") or entry.get("team_id")
+        team_name = entry.get("team", {}).get("name") or entry.get("team_name", "Inconnu")
+        played = entry.get("played", 0) or entry.get("matches_played", 0)
+        goals_for = entry.get("goals_for", 0) or entry.get("scored", 0)
+        goals_against = entry.get("goals_against", 0) or entry.get("conceded", 0)
+        
+        if played > 0 and team_id:
+            teams_stats[team_id] = {
+                "name": team_name,
+                "played": played,
+                "avg_for": goals_for / played,
+                "avg_against": goals_against / played
+            }
+            total_goals += (goals_for + goals_against)
+            total_matches += played
 
     league_avg_goals = (total_goals / (total_matches * 2)) if total_matches > 0 else 1.35
     
@@ -73,7 +92,8 @@ def calculate_team_stats(standings_data):
         
     return teams_stats, league_avg_goals
 
-def predict_football_match(home_id, away_id, home_stats, away_stats, league_avg):
+def predict_football_match(home_stats, away_stats, league_avg):
+    """Modèle de Poisson dynamique"""
     home_advantage = 1.20 
     xg_home = home_stats["attack_strength"] * away_stats["defense_strength"] * league_avg * home_advantage
     xg_away = away_stats["attack_strength"] * home_stats["defense_strength"] * league_avg
@@ -118,45 +138,56 @@ def predict_football_match(home_id, away_id, home_stats, away_stats, league_avg)
 
 def main():
     all_predictions = []
+    found_any_football = False
     
-    for league_name, comp_code in COMPETITIONS.items():
-        print(f"\n--- Analyse de {league_name} ---")
-        standings, matches = get_league_data(comp_code)
+    for league_name in LEAGUES_TO_FIND:
+        print(f"\n--- Recherche de {league_name} ---")
+        league_id, actual_name = get_league_id(league_name)
         
-        if standings and matches:
-            teams_stats, league_avg = calculate_team_stats(standings)
-            upcoming = matches.get("matches", [])[:3] # On prend les 3 premiers
+        if not league_id:
+            print(f"⚠️ Ligue {league_name} non trouvée. Passage à la suivante.")
+            continue
             
-            for match in upcoming:
-                home_id = match["homeTeam"]["id"]
-                away_id = match["awayTeam"]["id"]
-                home_name = match["homeTeam"]["shortName"]
-                away_name = match["awayTeam"]["shortName"]
-                
-                if home_id in teams_stats and away_id in teams_stats:
-                    pred = predict_football_match(home_id, away_id, teams_stats[home_id], teams_stats[away_id], league_avg)
-                    all_predictions.append({
-                        "id": match["id"],
-                        "home": home_name,
-                        "away": away_name,
-                        "sport": "football",
-                        "competition": league_name,
-                        **pred
-                    })
-                else:
-                    print(f"⚠️ Impossible de trouver les stats pour {home_name} vs {away_name}")
+        print(f"✅ Ligue trouvée : {actual_name} (ID: {league_id})")
+        
+        standings = get_standings(league_id)
+        if standings:
+            teams_stats, league_avg = calculate_team_stats(standings)
+            matches_data = get_upcoming_matches(league_id)
+            
+            if matches_data:
+                upcoming = matches_data.get("data", [])[:3]
+                for match in upcoming:
+                    home_id = match.get("home_team", {}).get("id") or match.get("home_id")
+                    away_id = match.get("away_team", {}).get("id") or match.get("away_id")
+                    home_name = match.get("home_team", {}).get("name") or match.get("home_name", "Domicile")
+                    away_name = match.get("away_team", {}).get("name") or match.get("away_name", "Extérieur")
+                    
+                    if home_id in teams_stats and away_id in teams_stats:
+                        pred = predict_football_match(teams_stats[home_id], teams_stats[away_id], league_avg)
+                        all_predictions.append({
+                            "id": match.get("id"),
+                            "home": home_name,
+                            "away": away_name,
+                            "sport": "football",
+                            "competition": actual_name,
+                            **pred
+                        })
+                        found_any_football = True
+                    else:
+                        print(f"⚠️ Stats manquantes pour {home_name} vs {away_name}")
 
-    # --- AJOUT DE SECOURS POUR LE FOOTBALL (Si l'API échoue complètement) ---
-    if not any(m["sport"] == "football" for m in all_predictions):
+    # --- Secours si aucun match de foot trouvé ---
+    if not found_any_football:
         print("\n⚠️ AUCUN MATCH DE FOOTBALL RÉCUPÉRÉ. Ajout de données de secours.")
         all_predictions.append({
-            "id": 999, "home": "Paris SG", "away": "Marseille", "sport": "football", "competition": "Ligue 1 (Simulé)",
+            "id": 999, "home": "Paris SG", "away": "Marseille", "sport": "football", "competition": "Ligue 1 (Secours)",
             "prediction": "Victoire Paris SG", "reliability": 55.5,
             "goals_prediction": "Plus de 2.5 buts", "goals_reliability": 60.0,
             "details": {"home_win": 55.5, "draw": 25.0, "away_win": 19.5, "xg_home": 1.8, "xg_away": 1.1}
         })
 
-    # --- TENNIS ---
+    # --- Tennis (Simulé pour l'instant) ---
     all_predictions.append({
         "id": "t1", "player1": "C. Alcaraz", "player2": "J. Sinner", "sport": "tennis", "competition": "ATP Masters",
         "prediction": "Victoire C. Alcaraz", "reliability": 65.0,
