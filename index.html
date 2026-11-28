@@ -19,22 +19,28 @@
 <body>
     <div class="container">
         <h1>🏆 BMED - Pronostics en Direct</h1>
-        <div id="predictions"></div>
+        <div id="predictions">Chargement des données...</div>
     </div>
 
     <script>
-        // Remplace par l'URL de ton API déployée sur Render
-        const API_URL = 'https://TON-APP.onrender.com/predictions';
+        // ATTENTION : Vérifie bien cette URL !
+        const API_URL = 'https://bmed-5ish.onrender.com/predictions';
 
         async function fetchPredictions() {
             try {
                 const response = await fetch(API_URL);
+                
+                // Si le serveur renvoie une erreur (500, 404, etc.)
+                if (!response.ok) {
+                    throw new Error(`Erreur serveur : ${response.status}`);
+                }
+
                 const data = await response.json();
                 const container = document.getElementById('predictions');
                 container.innerHTML = '';
 
                 if (data.error) {
-                    container.innerHTML = `<p>${data.error}</p>`;
+                    container.innerHTML = `<p style="color:red;">Erreur de l'API : ${data.error}</p>`;
                     return;
                 }
 
@@ -60,7 +66,7 @@
                 });
             } catch (error) {
                 console.error("Erreur de chargement:", error);
-                document.getElementById('predictions').innerHTML = '<p>Impossible de charger les pronostics pour le moment.</p>';
+                document.getElementById('predictions').innerHTML = `<p style="color:red;">Impossible de charger les pronostics : ${error.message}</p>`;
             }
         }
 
