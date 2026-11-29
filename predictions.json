@@ -1,38 +1,38 @@
 [
     {
-        "id": "401876391",
-        "home": "Le Havre AC",
-        "away": "Strasbourg",
+        "id": "401876393",
+        "home": "AJ Auxerre",
+        "away": "Marseille",
         "sport": "football",
         "competition": "Ligue 1",
-        "prediction": "Victoire Strasbourg",
-        "reliability": 54.5,
+        "prediction": "Victoire Marseille",
+        "reliability": 59.3,
         "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 72.1,
+        "goals_reliability": 74.2,
         "details": {
-            "home_win": 22.2,
-            "draw": 18.6,
-            "away_win": 54.5,
-            "xg_home": 1.54,
-            "xg_away": 2.5
+            "home_win": 14.4,
+            "draw": 14.0,
+            "away_win": 59.3,
+            "xg_home": 1.58,
+            "xg_away": 3.32
         }
     },
     {
-        "id": "401876390",
-        "home": "Le Mans",
-        "away": "Lille",
+        "id": "401876386",
+        "home": "Toulouse",
+        "away": "Stade Rennais",
         "sport": "football",
         "competition": "Ligue 1",
-        "prediction": "Victoire Lille",
-        "reliability": 56.6,
-        "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 56.7,
+        "prediction": "Victoire Toulouse",
+        "reliability": 46.6,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 74.2,
         "details": {
-            "home_win": 18.2,
-            "draw": 24.5,
-            "away_win": 56.6,
-            "xg_home": 0.8,
-            "xg_away": 1.64
+            "home_win": 46.6,
+            "draw": 19.7,
+            "away_win": 29.5,
+            "xg_home": 2.33,
+            "xg_away": 1.82
         }
     },
     {
@@ -72,24 +72,6 @@
         }
     },
     {
-        "id": "401882789",
-        "home": "Real Madrid",
-        "away": "Alavés",
-        "sport": "football",
-        "competition": "La Liga",
-        "prediction": "Victoire Real Madrid",
-        "reliability": 72.6,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 64.0,
-        "details": {
-            "home_win": 72.6,
-            "draw": 12.6,
-            "away_win": 7.5,
-            "xg_home": 2.89,
-            "xg_away": 0.8
-        }
-    },
-    {
         "id": "401882787",
         "home": "Valencia",
         "away": "Osasuna",
@@ -108,21 +90,21 @@
         }
     },
     {
-        "id": "401874977",
-        "home": "Internazionale",
-        "away": "Genoa",
+        "id": "401882794",
+        "home": "Deportivo",
+        "away": "Barcelona",
         "sport": "football",
-        "competition": "Serie A",
-        "prediction": "Victoire Internazionale",
-        "reliability": 68.2,
+        "competition": "La Liga",
+        "prediction": "Victoire Barcelona",
+        "reliability": 66.3,
         "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 65.6,
+        "goals_reliability": 70.0,
         "details": {
-            "home_win": 68.2,
-            "draw": 15.0,
-            "away_win": 10.9,
-            "xg_home": 2.73,
-            "xg_away": 0.98
+            "home_win": 8.2,
+            "draw": 10.9,
+            "away_win": 66.3,
+            "xg_home": 1.17,
+            "xg_away": 3.52
         }
     },
     {
@@ -134,13 +116,31 @@
         "prediction": "Victoire Fiorentina",
         "reliability": 38.5,
         "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 71.7,
+        "goals_reliability": 71.6,
         "details": {
             "home_win": 37.6,
             "draw": 21.0,
             "away_win": 38.5,
-            "xg_home": 1.94,
+            "xg_home": 1.93,
             "xg_away": 1.96
+        }
+    },
+    {
+        "id": "401874992",
+        "home": "Sassuolo",
+        "away": "Napoli",
+        "sport": "football",
+        "competition": "Serie A",
+        "prediction": "Victoire Napoli",
+        "reliability": 62.8,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 68.0,
+        "details": {
+            "home_win": 15.2,
+            "draw": 16.9,
+            "away_win": 62.8,
+            "xg_home": 1.19,
+            "xg_away": 2.61
         }
     },
     {
