@@ -1,23 +1,5 @@
 [
     {
-        "id": "401876389",
-        "home": "Lyon",
-        "away": "AS Monaco",
-        "sport": "football",
-        "competition": "Ligue 1",
-        "prediction": "Victoire Lyon",
-        "reliability": 50.0,
-        "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 68.9,
-        "details": {
-            "home_win": 50.0,
-            "draw": 29.4,
-            "away_win": 20.4,
-            "xg_home": 1.27,
-            "xg_away": 0.69
-        }
-    },
-    {
         "id": "401876378",
         "home": "Toulouse",
         "away": "Paris Saint-Germain",
@@ -26,13 +8,31 @@
         "prediction": "Victoire Paris Saint-Germain",
         "reliability": 54.9,
         "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 63.5,
+        "goals_reliability": 63.4,
         "details": {
             "home_win": 22.1,
             "draw": 20.7,
             "away_win": 54.9,
-            "xg_home": 1.27,
+            "xg_home": 1.26,
             "xg_away": 2.12
+        }
+    },
+    {
+        "id": "401876384",
+        "home": "Lille",
+        "away": "AJ Auxerre",
+        "sport": "football",
+        "competition": "Ligue 1",
+        "prediction": "Victoire Lille",
+        "reliability": 71.1,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 52.4,
+        "details": {
+            "home_win": 71.1,
+            "draw": 17.1,
+            "away_win": 9.2,
+            "xg_home": 2.24,
+            "xg_away": 0.65
         }
     },
     {
@@ -72,57 +72,39 @@
         }
     },
     {
-        "id": "401882788",
-        "home": "Real Sociedad",
-        "away": "Sevilla",
-        "sport": "football",
-        "competition": "La Liga",
-        "prediction": "Victoire Real Sociedad",
-        "reliability": 48.0,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 71.3,
-        "details": {
-            "home_win": 48.0,
-            "draw": 20.3,
-            "away_win": 28.4,
-            "xg_home": 2.23,
-            "xg_away": 1.67
-        }
-    },
-    {
         "id": "401882792",
         "home": "Espanyol",
         "away": "Getafe",
         "sport": "football",
         "competition": "La Liga",
         "prediction": "Victoire Espanyol",
-        "reliability": 61.1,
+        "reliability": 60.9,
         "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 71.4,
+        "goals_reliability": 71.8,
         "details": {
-            "home_win": 61.1,
-            "draw": 26.9,
-            "away_win": 11.6,
-            "xg_home": 1.42,
+            "home_win": 60.9,
+            "draw": 27.1,
+            "away_win": 11.7,
+            "xg_home": 1.41,
             "xg_away": 0.45
         }
     },
     {
-        "id": "401874994",
-        "home": "Como",
-        "away": "Juventus",
+        "id": "401882698",
+        "home": "Real Sociedad",
+        "away": "Real Madrid",
         "sport": "football",
-        "competition": "Serie A",
-        "prediction": "Victoire Como",
-        "reliability": 46.6,
-        "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 64.0,
+        "competition": "La Liga",
+        "prediction": "Victoire Real Madrid",
+        "reliability": 63.1,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 72.4,
         "details": {
-            "home_win": 46.6,
-            "draw": 28.6,
-            "away_win": 24.6,
-            "xg_home": 1.29,
-            "xg_away": 0.85
+            "home_win": 12.6,
+            "draw": 13.8,
+            "away_win": 63.1,
+            "xg_home": 1.35,
+            "xg_away": 3.17
         }
     },
     {
@@ -134,13 +116,31 @@
         "prediction": "Victoire Atalanta",
         "reliability": 52.3,
         "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 71.0,
+        "goals_reliability": 70.9,
         "details": {
             "home_win": 24.4,
             "draw": 19.5,
             "away_win": 52.3,
             "xg_home": 1.55,
-            "xg_away": 2.36
+            "xg_away": 2.35
+        }
+    },
+    {
+        "id": "401875019",
+        "home": "Cagliari",
+        "away": "AC Milan",
+        "sport": "football",
+        "competition": "Serie A",
+        "prediction": "Victoire AC Milan",
+        "reliability": 67.0,
+        "goals_prediction": "Plus de 2.5 buts",
+        "goals_reliability": 52.8,
+        "details": {
+            "home_win": 11.9,
+            "draw": 18.9,
+            "away_win": 67.0,
+            "xg_home": 0.75,
+            "xg_away": 2.13
         }
     },
     {
@@ -157,7 +157,7 @@
             "home_win": 72.8,
             "draw": 13.4,
             "away_win": 7.8,
-            "xg_home": 2.74,
+            "xg_home": 2.75,
             "xg_away": 0.76
         }
     },
@@ -170,13 +170,13 @@
         "prediction": "Victoire Hamburg SV",
         "reliability": 38.8,
         "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 53.1,
+        "goals_reliability": 53.0,
         "details": {
             "home_win": 34.2,
             "draw": 26.5,
             "away_win": 38.8,
-            "xg_home": 1.23,
-            "xg_away": 1.33
+            "xg_home": 1.24,
+            "xg_away": 1.34
         }
     },
     {
