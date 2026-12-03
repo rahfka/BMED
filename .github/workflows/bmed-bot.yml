@@ -20,10 +20,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Bot & Send Predictions to BrainBot
+      - name: Run Bot
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
           BRAINBOT_URL: ${{ secrets.BRAINBOT_URL }}
           BRAINBOT_TOKEN: ${{ secrets.BRAINBOT_TOKEN }}
-        run: |
-          python main.py
+        run: python bot.py
+
