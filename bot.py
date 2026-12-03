@@ -271,9 +271,9 @@ def send_to_brainbot(payload):
         return
 
     headers = {"Content-Type": "application/json"}
-    if BRAINBOT_TOKEN:
-        headers["Authorization"] = f"Bearer {BRAINBOT_TOKEN}"
-        headers["X-Bot-Token"] = BRAINBOT_TOKEN
+    if BRAIN_TOKEN:
+        headers["Authorization"] = f"Bearer {BRAIN_TOKEN}"
+        headers["X-Bot-Token"] = BRAIN_TOKEN
 
     try:
         resp = requests.post(BRAINBOT_URL, json=payload, headers=headers, timeout=15)
