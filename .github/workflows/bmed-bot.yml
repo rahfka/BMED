@@ -25,6 +25,6 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
           BRAINBOT_URL: ${{ secrets.BRAINBOT_URL }}
-          BRAINBOT_TOKEN: ${{ secrets.BRAINBOT_TOKEN }}
+          BRAINBOT_TOKEN: ${{ secrets.BRAIN_TOKEN }}
         run: python bot.py
 
