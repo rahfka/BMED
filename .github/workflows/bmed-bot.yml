@@ -3,7 +3,7 @@ name: BMED Bot Cron
 on:
   schedule:
     - cron: '0 */2 * * *' # Toutes les 2 heures
-  workflow_dispatch: # Permet de le lancer manuellement
+  workflow_dispatch:
 
 jobs:
   build:
@@ -20,15 +20,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Bot
+      - name: Run Bot & Send Predictions to BrainBot
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
-          LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
-        run: python bot.py
-
-      - name: Commit and Push changes
+          BRAINBOT_URL: ${{ secrets.BRAINBOT_URL }}
+          BRAINBOT_TOKEN: ${{ secrets.BRAINBOT_TOKEN }}
         run: |
-          git config --global user.name 'BMED Bot'
-          git config --global user.email 'bot@bmed.com'
-          git add predictions.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update predictions" && git push)
+          python main.py
