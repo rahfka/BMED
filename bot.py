@@ -22,7 +22,7 @@ TENNIS_BASE = "https://api.livetennisapi.com/api/public/v1"
 
 # --- CONFIGURATION ENVOI VERS BRAINBOT ---
 BRAINBOT_URL = os.environ.get("BRAINBOT_URL")
-BRAINBOT_TOKEN = os.environ.get("BRAINBOT_TOKEN")
+BRAIN_TOKEN = os.environ.get("BRAIN_TOKEN")
 
 
 def _parse_score(val):
