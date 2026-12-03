@@ -6,7 +6,6 @@ from scipy.stats import poisson
 
 # --- CONFIGURATION FOOTBALL (ESPN - Sans clé) ---
 ESPN_SOCCER_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer"
-ESPN_STANDINGS_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 
 LEAGUES = {
     "Ligue 1": "fra.1",
@@ -22,139 +21,118 @@ TENNIS_HEADERS = {"X-API-Key": TENNIS_API_KEY} if TENNIS_API_KEY else {}
 TENNIS_BASE = "https://api.livetennisapi.com/api/public/v1"
 
 # --- CONFIGURATION ENVOI VERS BRAINBOT ---
-BRAINBOT_URL = os.environ.get("BRAINBOT_URL")  # Ex: https://.../api/predictions
+BRAINBOT_URL = os.environ.get("BRAINBOT_URL")
 BRAINBOT_TOKEN = os.environ.get("BRAINBOT_TOKEN")
 
 
-def get_upcoming_matches(league_code, days_ahead=7):
-    all_matches = []
-    current_year = datetime.now(timezone.utc).year
+def _parse_score(val):
+    try:
+        return int(float(val))
+    except (ValueError, TypeError):
+        return None
 
-    for i in range(days_ahead + 1):
-        date_str = (datetime.now(timezone.utc) + timedelta(days=i)).strftime("%Y%m%d")
+
+def fetch_league_data(league_code, days_back=21, days_ahead=7):
+    """Récupère les matchs terminés récents (pour les stats) et à venir depuis le scoreboard ESPN."""
+    upcoming = []
+    finished_by_id = {}
+    now = datetime.now(timezone.utc)
+
+    for offset in range(-days_back, days_ahead + 1):
+        date_str = (now + timedelta(days=offset)).strftime("%Y%m%d")
         try:
             url = f"{ESPN_SOCCER_URL}/{league_code}/scoreboard?dates={date_str}"
             response = requests.get(url, timeout=10)
             if response.status_code != 200:
-                print(f"⚠️ Scoreboard {league_code} ({date_str}) HTTP {response.status_code}")
                 continue
 
             data = response.json()
             for event in data.get("events", []):
-                state = event.get("status", {}).get("type", {}).get("state")
-                if state != "pre":
-                    continue
-
-                season_year = event.get("season", {}).get("year")
-                if season_year and season_year < current_year - 1:
-                    continue
-
+                event_id = event.get("id")
                 competitions = event.get("competitions", [])
-                if not competitions:
+                if not event_id or not competitions:
                     continue
+
                 competitors = competitions[0].get("competitors", [])
                 if len(competitors) < 2:
                     continue
 
                 home = next((c for c in competitors if c.get("homeAway") == "home"), {})
                 away = next((c for c in competitors if c.get("homeAway") == "away"), {})
-
                 home_name = home.get("team", {}).get("displayName")
                 away_name = away.get("team", {}).get("displayName")
+                if not home_name or not away_name:
+                    continue
 
-                if home_name and away_name:
-                    all_matches.append({
-                        "id": event.get("id"),
+                status_type = event.get("status", {}).get("type", {})
+                state = status_type.get("state")
+                completed = bool(status_type.get("completed"))
+
+                if state == "pre" and offset >= 0:
+                    upcoming.append({
+                        "id": event_id,
                         "home": home_name,
                         "away": away_name,
                         "date": event.get("date"),
                     })
-        except Exception as e:
-            print(f"⚠️ Erreur récupération matchs {league_code} ({date_str}): {e}")
-
-    unique_matches = {m["id"]: m for m in all_matches if m.get("id")}.values()
-    return list(unique_matches)
-
-
-def _extract_stat(stats_dict, keys, default=0.0):
-    for k in keys:
-        if k in stats_dict and stats_dict[k] is not None:
-            try:
-                return float(stats_dict[k])
-            except (ValueError, TypeError):
-                pass
-    return default
-
-
-def get_standings(league_code):
-    try:
-        url = f"{ESPN_STANDINGS_URL}/{league_code}/standings"
-        response = requests.get(url, timeout=10)
-        if response.status_code != 200:
-            print(f"⚠️ Classement {league_code} HTTP {response.status_code}")
-            return {}
-
-        data = response.json()
-        teams_stats = {}
-
-        def parse_entries(obj):
-            if isinstance(obj, dict):
-                if "standings" in obj and isinstance(obj["standings"], dict):
-                    entries = obj["standings"].get("entries", [])
-                    for entry in entries:
-                        team_name = entry.get("team", {}).get("displayName")
-                        if not team_name:
-                            continue
-
-                        stats_dict = {
-                            s.get("name"): s.get("value")
-                            for s in entry.get("stats", [])
-                            if s.get("name") is not None
+                elif completed or state == "post":
+                    hs = _parse_score(home.get("score"))
+                    aws = _parse_score(away.get("score"))
+                    if hs is not None and aws is not None:
+                        finished_by_id[event_id] = {
+                            "home": home_name,
+                            "away": away_name,
+                            "home_goals": hs,
+                            "away_goals": aws,
                         }
-                        played = _extract_stat(stats_dict, ["gamesPlayed", "played"], 0.0)
-                        goals_for = _extract_stat(
-                            stats_dict, ["pointsFor", "gf", "goalsFor"], 0.0
-                        )
-                        goals_against = _extract_stat(
-                            stats_dict, ["pointsAgainst", "ga", "goalsAgainst"], 0.0
-                        )
+        except Exception as e:
+            print(f"⚠️ Erreur scoreboard {league_code} ({date_str}): {e}")
 
-                        if played > 0:
-                            teams_stats[team_name] = {
-                                "name": team_name,
-                                "played": int(played),
-                                "goals_for": goals_for,
-                                "goals_against": goals_against,
-                            }
-                for value in obj.values():
-                    parse_entries(value)
-            elif isinstance(obj, list):
-                for item in obj:
-                    parse_entries(item)
-
-        parse_entries(data)
-        return teams_stats
-    except Exception as e:
-        print(f"⚠️ Erreur récupération classement {league_code}: {e}")
-        return {}
+    unique_upcoming = {m["id"]: m for m in upcoming}.values()
+    return list(unique_upcoming), list(finished_by_id.values())
 
 
-def calculate_strengths(teams_stats):
-    if not teams_stats:
+def build_team_stats_from_results(finished_matches):
+    """Calcule les buts marqués/encaissés et la moyenne de la ligue sur les matchs récents."""
+    if not finished_matches:
         return {}, 1.35
 
-    total_goals = sum(t["goals_for"] + t["goals_against"] for t in teams_stats.values())
-    total_matches = sum(t["played"] for t in teams_stats.values())
-    league_avg = (total_goals / (total_matches * 2)) if total_matches > 0 else 1.35
+    teams = {}
+    total_goals = 0
+    total_games = 0
+
+    for m in finished_matches:
+        h = m["home"]
+        a = m["away"]
+        hg = m["home_goals"]
+        ag = m["away_goals"]
+
+        total_goals += hg + ag
+        total_games += 1
+
+        if h not in teams:
+            teams[h] = {"name": h, "played": 0, "goals_for": 0.0, "goals_against": 0.0}
+        if a not in teams:
+            teams[a] = {"name": a, "played": 0, "goals_for": 0.0, "goals_against": 0.0}
+
+        teams[h]["played"] += 1
+        teams[h]["goals_for"] += hg
+        teams[h]["goals_against"] += ag
+
+        teams[a]["played"] += 1
+        teams[a]["goals_for"] += ag
+        teams[a]["goals_against"] += hg
+
+    league_avg = (total_goals / (total_games * 2)) if total_games > 0 else 1.35
     if league_avg <= 0:
         league_avg = 1.35
 
-    for stats in teams_stats.values():
+    for stats in teams.values():
         played = max(stats["played"], 1)
         stats["attack_strength"] = (stats["goals_for"] / played) / league_avg
         stats["defense_strength"] = (stats["goals_against"] / played) / league_avg
 
-    return teams_stats, league_avg
+    return teams, league_avg
 
 
 def predict_football(home_stats, away_stats, league_avg):
@@ -309,30 +287,17 @@ def main():
 
     for league_name, league_code in LEAGUES.items():
         print(f"\n--- Analyse de {league_name} ---")
-        standings = get_standings(league_code)
-        if not standings:
-            print(f"⚠️ Classement indisponible pour {league_name}")
+        upcoming_matches, finished_matches = fetch_league_data(league_code)
+        teams_stats, league_avg = build_team_stats_from_results(finished_matches)
+
+        if not upcoming_matches:
+            print(f"⚠️ Aucun match à venir trouvé sur 7 jours pour {league_name}")
             continue
 
-        teams_stats, league_avg = calculate_strengths(standings)
-        matches = get_upcoming_matches(league_code)
-        if not matches:
-            print(f"⚠️ Aucun match à venir pour {league_name}")
-            continue
-
-        valid_matches = []
-        for match in matches:
-            if match["home"] in teams_stats and match["away"] in teams_stats:
-                valid_matches.append(match)
-            else:
-                print(
-                    f"ℹ️ Match hors classement ou nom différent ignoré : "
-                    f"{match['home']} vs {match['away']}"
-                )
-
-        for match in valid_matches[:3]:
-            home_stats = teams_stats[match["home"]]
-            away_stats = teams_stats[match["away"]]
+        default_team = {"attack_strength": 1.0, "defense_strength": 1.0}
+        for match in upcoming_matches[:3]:
+            home_stats = teams_stats.get(match["home"], {"name": match["home"], **default_team})
+            away_stats = teams_stats.get(match["away"], {"name": match["away"], **default_team})
             pred = predict_football(home_stats, away_stats, league_avg)
             all_predictions.append({
                 "id": match["id"],
@@ -379,7 +344,7 @@ def main():
         json.dump(all_predictions, f, indent=4, ensure_ascii=False)
 
     send_to_brainbot(output_data)
-    print(f"\n✅ {len(all_predictions)} pronostics réels générés dans predictions.json.")
+    print(f"\n✅ {len(all_predictions)} pronostics générés dans predictions.json.")
 
 
 if __name__ == "__main__":
