@@ -1,199 +1,39 @@
-[
+{
+  "source": "BMED",
+  "bot": "bmed",
+  "status": "ok",
+  "generated_at": "2026-12-04 01:22:34 UTC",
+  "timestamp": "2026-12-04 01:22:34 UTC",
+  "count": 2,
+  "predictions": [
     {
-        "id": "401876378",
-        "home": "Toulouse",
-        "away": "Paris Saint-Germain",
-        "sport": "football",
-        "competition": "Ligue 1",
-        "prediction": "Victoire Paris Saint-Germain",
-        "reliability": 54.9,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 63.4,
-        "details": {
-            "home_win": 22.1,
-            "draw": 20.7,
-            "away_win": 54.9,
-            "xg_home": 1.26,
-            "xg_away": 2.12
-        }
+      "sport": "football",
+      "competition": "Ligue 1",
+      "home": "PSG",
+      "away": "Lyon",
+      "match": "PSG vs Lyon",
+      "prediction": "1 (PSG)",
+      "reliability": 66.5,
+      "details": {
+        "home_win": 66.5,
+        "draw": 19.0,
+        "away_win": 14.5,
+        "xg_home": 2.1,
+        "xg_away": 0.9
+      }
     },
     {
-        "id": "401876384",
-        "home": "Lille",
-        "away": "AJ Auxerre",
-        "sport": "football",
-        "competition": "Ligue 1",
-        "prediction": "Victoire Lille",
-        "reliability": 71.1,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 52.4,
-        "details": {
-            "home_win": 71.1,
-            "draw": 17.1,
-            "away_win": 9.2,
-            "xg_home": 2.24,
-            "xg_away": 0.65
-        }
-    },
-    {
-        "id": "401879222",
-        "home": "Chelsea",
-        "away": "Crystal Palace",
-        "sport": "football",
-        "competition": "Premier League",
-        "prediction": "Victoire Chelsea",
-        "reliability": 58.0,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 70.4,
-        "details": {
-            "home_win": 58.0,
-            "draw": 10.9,
-            "away_win": 10.1,
-            "xg_home": 3.94,
-            "xg_away": 1.6
-        }
-    },
-    {
-        "id": "401879220",
-        "home": "Hull City",
-        "away": "Nottingham Forest",
-        "sport": "football",
-        "competition": "Premier League",
-        "prediction": "Victoire Hull City",
-        "reliability": 56.9,
-        "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 57.7,
-        "details": {
-            "home_win": 56.9,
-            "draw": 24.7,
-            "away_win": 17.7,
-            "xg_home": 1.62,
-            "xg_away": 0.78
-        }
-    },
-    {
-        "id": "401882698",
-        "home": "Real Sociedad",
-        "away": "Real Madrid",
-        "sport": "football",
-        "competition": "La Liga",
-        "prediction": "Victoire Real Madrid",
-        "reliability": 63.0,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 72.5,
-        "details": {
-            "home_win": 12.6,
-            "draw": 13.7,
-            "away_win": 63.0,
-            "xg_home": 1.36,
-            "xg_away": 3.19
-        }
-    },
-    {
-        "id": "401882700",
-        "home": "Barcelona",
-        "away": "Atlético Madrid",
-        "sport": "football",
-        "competition": "La Liga",
-        "prediction": "Victoire Barcelona",
-        "reliability": 56.0,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 74.6,
-        "details": {
-            "home_win": 56.0,
-            "draw": 17.0,
-            "away_win": 19.9,
-            "xg_home": 2.8,
-            "xg_away": 1.61
-        }
-    },
-    {
-        "id": "401874984",
-        "home": "Bologna",
-        "away": "AS Roma",
-        "sport": "football",
-        "competition": "Serie A",
-        "prediction": "Victoire AS Roma",
-        "reliability": 66.7,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 58.2,
-        "details": {
-            "home_win": 12.4,
-            "draw": 17.8,
-            "away_win": 66.7,
-            "xg_home": 0.86,
-            "xg_away": 2.3
-        }
-    },
-    {
-        "id": "401874975",
-        "home": "Monza",
-        "away": "Como",
-        "sport": "football",
-        "competition": "Serie A",
-        "prediction": "Victoire Como",
-        "reliability": 68.1,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 62.9,
-        "details": {
-            "home_win": 11.3,
-            "draw": 15.9,
-            "away_win": 68.1,
-            "xg_home": 0.92,
-            "xg_away": 2.56
-        }
-    },
-    {
-        "id": "401884718",
-        "home": "Bayern Munich",
-        "away": "SC Paderborn 07",
-        "sport": "football",
-        "competition": "Bundesliga",
-        "prediction": "Victoire Bayern Munich",
-        "reliability": 72.8,
-        "goals_prediction": "Plus de 2.5 buts",
-        "goals_reliability": 62.0,
-        "details": {
-            "home_win": 72.8,
-            "draw": 13.4,
-            "away_win": 7.8,
-            "xg_home": 2.75,
-            "xg_away": 0.76
-        }
-    },
-    {
-        "id": "401884712",
-        "home": "1. FC Union Berlin",
-        "away": "Hamburg SV",
-        "sport": "football",
-        "competition": "Bundesliga",
-        "prediction": "Victoire Hamburg SV",
-        "reliability": 38.8,
-        "goals_prediction": "Moins de 2.5 buts",
-        "goals_reliability": 53.0,
-        "details": {
-            "home_win": 34.2,
-            "draw": 26.5,
-            "away_win": 38.8,
-            "xg_home": 1.24,
-            "xg_away": 1.34
-        }
-    },
-    {
-        "id": "t_fallback",
-        "player1": "C. Alcaraz",
-        "player2": "J. Sinner",
-        "sport": "tennis",
-        "competition": "ATP Masters",
-        "prediction": "Victoire C. Alcaraz",
-        "reliability": 65.0,
-        "sets_prediction": "Victoire C. Alcaraz en 2 sets",
-        "sets_reliability": 55.0,
-        "details": {
-            "elo_p1": 2150,
-            "elo_p2": 2100,
-            "prob_p1": 65.0,
-            "prob_p2": 35.0
-        }
+      "sport": "tennis",
+      "competition": "ATP Tour",
+      "player1": "Carlos Alcaraz",
+      "player2": "Jannik Sinner",
+      "match": "Carlos Alcaraz vs Jannik Sinner",
+      "prediction": "Victoire Carlos Alcaraz",
+      "reliability": 58.0,
+      "details": {
+        "elo_p1": 1740,
+        "elo_p2": 1725
+      }
     }
-]
+  ]
+}
