@@ -7,7 +7,17 @@ import httpx
 
 
 PREDICTIONS_FILE = "predictions.json"
-BRAINBOT_URL = (os.getenv("BRAINBOT_URL") or "https://brainbot-4wcm.onrender.com").strip().rstrip("/")
+
+
+def _normalize_brainbot_url(raw_url: str | None) -> str:
+    cleaned = (raw_url or "https://brainbot-4wcm.onrender.com").strip().rstrip("/")
+    for suffix in ("/api/predictions", "/api/report", "/api/bots/request-key"):
+        if cleaned.endswith(suffix):
+            cleaned = cleaned[: -len(suffix)].rstrip("/")
+    return cleaned
+
+
+BRAINBOT_URL = _normalize_brainbot_url(os.getenv("BRAINBOT_URL"))
 BRAIN_TOKEN = (
     os.getenv("BRAIN_TOKEN")
     or os.getenv("ORCHESTRATOR_SECRET")
@@ -59,7 +69,6 @@ def _fetch_football_matches(client: httpx.Client) -> list[dict[str, Any]]:
             status = str(m.get("status") or "SCHEDULED")
             utc_date = str(m.get("utcDate") or "")
 
-            # Estimation probabiliste 1N2 simple et bornée
             seed = sum(ord(ch) for ch in f"{home}:{away}")
             home_p = round(36.0 + (seed % 24), 1)
             away_p = round(22.0 + ((seed // 7) % 20), 1)
@@ -216,11 +225,11 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
     with httpx.Client(timeout=20.0, follow_redirects=True) as client:
         try:
             r1 = client.post(predictions_url, headers=headers, json=payload)
-            print(f"[BMED] POST /api/predictions -> {r1.status_code}")
+            print(f"[BMED] POST {predictions_url} -> {r1.status_code}")
             if 200 <= r1.status_code < 300:
                 ok = True
         except Exception as exc:
-            print(f"[BMED] Erreur POST /api/predictions : {exc}")
+            print(f"[BMED] Erreur POST {predictions_url} : {exc}")
 
         report_body = {
             "bot": "bmed",
@@ -235,9 +244,9 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
         }
         try:
             r2 = client.post(report_url, headers=headers, json=report_body)
-            print(f"[BMED] POST /api/report -> {r2.status_code}")
+            print(f"[BMED] POST {report_url} -> {r2.status_code}")
         except Exception as exc:
-            print(f"[BMED] Erreur POST /api/report : {exc}")
+            print(f"[BMED] Erreur POST {report_url} : {exc}")
 
     return ok
 
