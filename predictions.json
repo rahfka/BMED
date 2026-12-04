@@ -1,39 +1,10 @@
 {
   "source": "BMED",
   "bot": "bmed",
-  "status": "ok",
-  "generated_at": "2026-12-04 02:03:04 UTC",
-  "timestamp": "2026-12-04 02:03:04 UTC",
-  "count": 2,
-  "predictions": [
-    {
-      "sport": "football",
-      "competition": "Ligue 1",
-      "home": "PSG",
-      "away": "Lyon",
-      "match": "PSG vs Lyon",
-      "prediction": "1 (PSG)",
-      "reliability": 66.5,
-      "details": {
-        "home_win": 66.5,
-        "draw": 19.0,
-        "away_win": 14.5,
-        "xg_home": 2.1,
-        "xg_away": 0.9
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "ATP Tour",
-      "player1": "Carlos Alcaraz",
-      "player2": "Jannik Sinner",
-      "match": "Carlos Alcaraz vs Jannik Sinner",
-      "prediction": "Victoire Carlos Alcaraz",
-      "reliability": 58.0,
-      "details": {
-        "elo_p1": 1740,
-        "elo_p2": 1725
-      }
-    }
-  ]
+  "status": "empty",
+  "used_fallback": false,
+  "generated_at": "2026-12-04 02:21:01 UTC",
+  "timestamp": "2026-12-04 02:21:01 UTC",
+  "count": 0,
+  "predictions": []
 }
