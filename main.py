@@ -1,7 +1,11 @@
 import json
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(title="BMED API")
 
@@ -20,8 +24,9 @@ def health():
 
 @app.get("/predictions")
 def get_predictions():
+    predictions_path = BASE_DIR / "predictions.json"
     try:
-        with open("predictions.json", "r", encoding="utf-8") as f:
+        with predictions_path.open("r", encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
         return {"error": "Aucune prédiction trouvée.", "count": 0, "predictions": []}
@@ -29,4 +34,5 @@ def get_predictions():
 
 @app.get("/")
 def read_root():
-    return FileResponse("index.html")
+    index_path = BASE_DIR / "index.html"
+    return FileResponse(index_path)
