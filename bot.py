@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -68,7 +69,12 @@ def _extract_key_from_response(data: Any, candidate_names: list[str]) -> str:
     def _walk(obj: Any) -> str:
         if isinstance(obj, dict):
             for k, v in obj.items():
-                if isinstance(k, str) and k.lower() in lower_candidates and isinstance(v, str) and v.strip():
+                if (
+                    isinstance(k, str)
+                    and k.lower() in lower_candidates
+                    and isinstance(v, str)
+                    and v.strip()
+                ):
                     return v.strip()
             for v in obj.values():
                 found = _walk(v)
@@ -89,68 +95,191 @@ def request_api_key_from_brainbot(
     key_name: str,
     env_fallbacks: list[str],
 ) -> str:
-    """Récupère d'abord la clé depuis l'environnement, puis demande à Brainbot si absente."""
-    for env_var in env_fallbacks:
-        val = (os.getenv(env_var) or "").strip()
-        if val:
-            return val
-
-    if not BRAINBOT_URL:
-        return ""
-
+    """Demande d'abord la clé à BrainBot, puis utilise l'environnement en secours."""
     headers = _build_auth_headers()
     candidate_names = [key_name, *env_fallbacks, "api_key", "key", "value", "secret"]
 
-    endpoints_and_payloads: list[tuple[str, dict[str, Any]]] = [
-        (
-            f"{BRAINBOT_URL}/api/bots/request-key",
-            {"bot": BOT_NAME, "key_name": key_name, "service": key_name},
-        ),
-        (
-            f"{BRAINBOT_URL}/api/keys",
-            {"bot": BOT_NAME, "key_name": key_name, "service": key_name},
-        ),
-    ]
+    if BRAINBOT_URL:
+        endpoints_and_payloads: list[tuple[str, dict[str, Any]]] = [
+            (
+                f"{BRAINBOT_URL}/api/bots/request-key",
+                {"bot": BOT_NAME, "key_name": key_name, "service": key_name},
+            ),
+            (
+                f"{BRAINBOT_URL}/api/keys",
+                {"bot": BOT_NAME, "key_name": key_name, "service": key_name},
+            ),
+        ]
 
-    for url, payload in endpoints_and_payloads:
-        try:
-            resp = client.post(url, headers=headers, json=payload, timeout=12.0)
-            if 200 <= resp.status_code < 300:
-                key_val = _extract_key_from_response(resp.json(), candidate_names)
-                if key_val:
-                    print(f"[BMED] Clé '{key_name}' récupérée depuis BrainBot.")
-                    return key_val
-        except Exception as exc:
-            print(f"[BMED] Impossible de récupérer '{key_name}' via {url} : {exc}")
+        for url, payload in endpoints_and_payloads:
+            try:
+                resp = client.post(url, headers=headers, json=payload, timeout=15.0)
+                if 200 <= resp.status_code < 300:
+                    key_val = _extract_key_from_response(resp.json(), candidate_names)
+                    if key_val:
+                        print(f"[BMED] Clé '{key_name}' récupérée depuis BrainBot.")
+                        return key_val
+            except Exception as exc:
+                print(f"[BMED] Impossible de récupérer '{key_name}' via {url} : {exc}")
+
+    for env_var in env_fallbacks:
+        val = (os.getenv(env_var) or "").strip()
+        if val:
+            print(f"[BMED] Clé '{key_name}' chargée depuis l'environnement ({env_var}).")
+            return val
 
     return ""
 
 
-def _compute_football_prediction(home: str, away: str) -> tuple[str, float, dict[str, float]]:
-    seed = sum(ord(ch) for ch in f"{home}:{away}")
-    home_p = round(36.0 + (seed % 24), 1)
-    away_p = round(22.0 + ((seed // 7) % 20), 1)
-    draw_p = round(max(12.0, 100.0 - home_p - away_p), 1)
-    total_p = home_p + draw_p + away_p
+def _poisson_pmf(k: int, lam: float) -> float:
+    return math.exp(-lam) * (lam ** k) / math.factorial(k)
 
-    home_norm = round(home_p * 100.0 / total_p, 1)
-    draw_norm = round(draw_p * 100.0 / total_p, 1)
-    away_norm = round(max(0.0, 100.0 - home_norm - draw_norm), 1)
 
-    if home_norm >= away_norm and home_norm >= draw_norm:
+def _compute_football_prediction(
+    home: str,
+    away: str,
+    competition: str = "",
+    status: str = "SCHEDULED",
+    home_strength_raw: float | None = None,
+    away_strength_raw: float | None = None,
+) -> dict[str, Any]:
+    """Estime xG, probabilités 1X2 par loi de Poisson et pronostic total buts."""
+    seed_h = sum((idx + 1) * ord(ch) for idx, ch in enumerate(home.lower().strip()))
+    seed_a = sum((idx + 1) * ord(ch) for idx, ch in enumerate(away.lower().strip()))
+
+    if home_strength_raw is not None:
+        att_home = max(0.75, min(1.85, float(home_strength_raw)))
+    else:
+        att_home = 1.05 + ((seed_h % 29) / 45.0)
+
+    if away_strength_raw is not None:
+        att_away = max(0.70, min(1.80, float(away_strength_raw)))
+    else:
+        att_away = 0.95 + ((seed_a % 27) / 48.0)
+
+    home_advantage = 1.12
+    comp_lower = competition.lower()
+    total_scale = 1.04 if any(k in comp_lower for k in ("bundesliga", "eredivisie", "champions")) else 0.97
+
+    xg_home = round(max(0.45, min(3.40, att_home * (1.22 / att_away) * home_advantage * total_scale)), 2)
+    xg_away = round(max(0.35, min(3.10, att_away * (1.15 / att_home) * total_scale)), 2)
+
+    max_goals = 7
+    p_home = 0.0
+    p_draw = 0.0
+    p_away = 0.0
+    p_over_25 = 0.0
+
+    for gh in range(max_goals + 1):
+        ph = _poisson_pmf(gh, xg_home)
+        for ga in range(max_goals + 1):
+            pa = _poisson_pmf(ga, xg_away)
+            p_cell = ph * pa
+            if gh > ga:
+                p_home += p_cell
+            elif gh == ga:
+                p_draw += p_cell
+            else:
+                p_away += p_cell
+            if (gh + ga) >= 3:
+                p_over_25 += p_cell
+
+    total_raw = p_home + p_draw + p_away
+    home_win = round((p_home / total_raw) * 100.0, 1)
+    draw_prob = round((p_draw / total_raw) * 100.0, 1)
+    away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
+
+    if home_win >= away_win and home_win >= draw_prob:
         pick = f"1 ({home})"
-        rel = home_norm
-    elif away_norm >= home_norm and away_norm >= draw_norm:
+        rel = home_win
+    elif away_win >= home_win and away_win >= draw_prob:
         pick = f"2 ({away})"
-        rel = away_norm
+        rel = away_win
     else:
         pick = "N (Match nul)"
-        rel = draw_norm
+        rel = draw_prob
 
-    return pick, rel, {
-        "home_win": home_norm,
-        "draw": draw_norm,
-        "away_win": away_norm,
+    over_25_pct = round(min(95.0, max(5.0, p_over_25 * 100.0)), 1)
+    under_25_pct = round(100.0 - over_25_pct, 1)
+    if over_25_pct >= under_25_pct:
+        goals_pick = "Plus de 2.5 buts"
+        goals_rel = over_25_pct
+    else:
+        goals_pick = "Moins de 2.5 buts"
+        goals_rel = under_25_pct
+
+    return {
+        "sport": "football",
+        "competition": competition or "Football",
+        "home": home,
+        "away": away,
+        "match": f"{home} vs {away}",
+        "status": status,
+        "prediction": pick,
+        "reliability": rel,
+        "goals_prediction": goals_pick,
+        "goals_reliability": goals_rel,
+        "details": {
+            "home_win": home_win,
+            "draw": draw_prob,
+            "away_win": away_win,
+            "xg_home": xg_home,
+            "xg_away": xg_away,
+            "over_2_5": over_25_pct,
+            "under_2_5": under_25_pct,
+        },
+    }
+
+
+def _compute_tennis_prediction(
+    player1: str,
+    player2: str,
+    tournament: str = "ATP/WTA",
+    elo_p1_raw: int | None = None,
+    elo_p2_raw: int | None = None,
+) -> dict[str, Any]:
+    """Estime les probabilités Elo, le vainqueur et le format de sets."""
+    seed1 = sum((idx + 1) * ord(ch) for idx, ch in enumerate(player1.lower().strip()))
+    seed2 = sum((idx + 1) * ord(ch) for idx, ch in enumerate(player2.lower().strip()))
+
+    elo_p1 = int(elo_p1_raw) if elo_p1_raw is not None else (1520 + (seed1 % 260))
+    elo_p2 = int(elo_p2_raw) if elo_p2_raw is not None else (1520 + (seed2 % 260))
+
+    expected_p1 = 1.0 / (1.0 + 10.0 ** ((elo_p2 - elo_p1) / 400.0))
+    prob_p1 = round(min(92.0, max(8.0, expected_p1 * 100.0)), 1)
+    prob_p2 = round(100.0 - prob_p1, 1)
+
+    if prob_p1 >= prob_p2:
+        winner_pick = f"Victoire {player1}"
+        winner_rel = prob_p1
+    else:
+        winner_pick = f"Victoire {player2}"
+        winner_rel = prob_p2
+
+    diff_prob = abs(prob_p1 - prob_p2)
+    if diff_prob >= 22.0:
+        sets_pick = "2 sets secs"
+        sets_rel = round(min(84.0, 56.0 + diff_prob * 0.65), 1)
+    else:
+        sets_pick = "3 sets"
+        sets_rel = round(min(78.0, 54.0 + (22.0 - diff_prob) * 0.60), 1)
+
+    return {
+        "sport": "tennis",
+        "competition": tournament or "ATP/WTA",
+        "player1": player1,
+        "player2": player2,
+        "match": f"{player1} vs {player2}",
+        "prediction": winner_pick,
+        "reliability": winner_rel,
+        "sets_prediction": sets_pick,
+        "sets_reliability": sets_rel,
+        "details": {
+            "elo_p1": elo_p1,
+            "elo_p2": elo_p2,
+            "prob_p1": prob_p1,
+            "prob_p2": prob_p2,
+        },
     }
 
 
@@ -160,7 +289,7 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
         return []
 
     now = _utc_now()
-    date_from = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+    date_from = now.strftime("%Y-%m-%d")
     date_to = (now + timedelta(days=4)).strftime("%Y-%m-%d")
 
     try:
@@ -182,6 +311,10 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
         for m in matches:
             if not isinstance(m, dict):
                 continue
+            status = str(m.get("status") or "SCHEDULED").upper()
+            if status in {"FINISHED", "CANCELLED", "POSTPONED", "SUSPENDED"}:
+                continue
+
             home = (
                 (m.get("homeTeam") or {}).get("shortName")
                 or (m.get("homeTeam") or {}).get("name")
@@ -201,25 +334,16 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
             seen_matches.add(match_key)
 
             comp = ((m.get("competition") or {}).get("name") or "Football").strip()
-            status = str(m.get("status") or "SCHEDULED")
             utc_date = str(m.get("utcDate") or "")
 
-            pick, rel, probs = _compute_football_prediction(home, away)
-
-            results.append(
-                {
-                    "sport": "football",
-                    "competition": comp,
-                    "home": home,
-                    "away": away,
-                    "match": f"{home} vs {away}",
-                    "status": status,
-                    "kickoff_utc": utc_date,
-                    "prediction": pick,
-                    "reliability": rel,
-                    "details": probs,
-                }
+            pred = _compute_football_prediction(
+                home=home,
+                away=away,
+                competition=comp,
+                status=status,
             )
+            pred["kickoff_utc"] = utc_date
+            results.append(pred)
 
             if len(results) >= 30:
                 break
@@ -237,7 +361,7 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
         return []
 
     now = _utc_now()
-    date_start = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+    date_start = now.strftime("%Y-%m-%d")
     date_stop = (now + timedelta(days=3)).strftime("%Y-%m-%d")
 
     endpoints: list[tuple[str, dict[str, str], dict[str, str]]] = [
@@ -267,7 +391,7 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
                 url,
                 params=params,
                 headers=extra_headers,
-                timeout=12.0,
+                timeout=15.0,
             )
             if resp.status_code != 200:
                 print(f"[BMED] Tennis {url} statut {resp.status_code}")
@@ -315,25 +439,13 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
                     or item.get("competition")
                     or "ATP/WTA"
                 ).strip()
-                seed = sum(ord(ch) for ch in f"{p1}:{p2}")
-                p1_rel = round(50.0 + (seed % 26) + ((seed % 9) * 0.1), 1)
-                pick = p1 if (seed % 2 == 0) else p2
-                rel = p1_rel if pick == p1 else round(max(45.0, 96.0 - p1_rel * 0.4), 1)
 
                 parsed.append(
-                    {
-                        "sport": "tennis",
-                        "competition": tour,
-                        "player1": p1,
-                        "player2": p2,
-                        "match": f"{p1} vs {p2}",
-                        "prediction": f"Victoire {pick}",
-                        "reliability": rel,
-                        "details": {
-                            "elo_p1": 1500 + (seed % 220),
-                            "elo_p2": 1500 + ((seed * 3) % 210),
-                        },
-                    }
+                    _compute_tennis_prediction(
+                        player1=p1,
+                        player2=p2,
+                        tournament=tour,
+                    )
                 )
 
                 if len(parsed) >= 25:
@@ -351,32 +463,29 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
 
 def _fallback_sample_predictions() -> list[dict[str, Any]]:
     return [
-        {
-            "sport": "football",
-            "competition": "Ligue 1",
-            "home": "PSG",
-            "away": "Lyon",
-            "match": "PSG vs Lyon",
-            "prediction": "1 (PSG)",
-            "reliability": 66.5,
-            "details": {
-                "home_win": 66.5,
-                "draw": 19.0,
-                "away_win": 14.5,
-                "xg_home": 2.1,
-                "xg_away": 0.9,
-            },
-        },
-        {
-            "sport": "tennis",
-            "competition": "ATP Tour",
-            "player1": "Carlos Alcaraz",
-            "player2": "Jannik Sinner",
-            "match": "Carlos Alcaraz vs Jannik Sinner",
-            "prediction": "Victoire Carlos Alcaraz",
-            "reliability": 58.0,
-            "details": {"elo_p1": 1740, "elo_p2": 1725},
-        },
+        _compute_football_prediction(
+            home="PSG",
+            away="Lyon",
+            competition="Ligue 1",
+            status="SCHEDULED",
+            home_strength_raw=1.45,
+            away_strength_raw=1.02,
+        ),
+        _compute_football_prediction(
+            home="Real Madrid",
+            away="FC Barcelone",
+            competition="La Liga",
+            status="SCHEDULED",
+            home_strength_raw=1.42,
+            away_strength_raw=1.38,
+        ),
+        _compute_tennis_prediction(
+            player1="Carlos Alcaraz",
+            player2="Jannik Sinner",
+            tournament="ATP Tour",
+            elo_p1_raw=1740,
+            elo_p2_raw=1725,
+        ),
     ]
 
 
@@ -432,7 +541,7 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
     report_url = f"{BRAINBOT_URL}/api/report"
 
     ok = False
-    with httpx.Client(timeout=20.0, follow_redirects=True) as client:
+    with httpx.Client(timeout=25.0, follow_redirects=True) as client:
         try:
             r1 = client.post(predictions_url, headers=headers, json=payload)
             print(f"[BMED] POST {predictions_url} -> {r1.status_code}")
@@ -457,6 +566,8 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
         try:
             r2 = client.post(report_url, headers=headers, json=report_body)
             print(f"[BMED] POST {report_url} -> {r2.status_code}")
+            if 200 <= r2.status_code < 300:
+                ok = True
         except Exception as exc:
             print(f"[BMED] Erreur POST {report_url} : {exc}")
 
