@@ -9,6 +9,10 @@ import httpx
 PREDICTIONS_FILE = "predictions.json"
 BOT_NAME = "bmed"
 LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
+ESPN_TENNIS_URLS = [
+    ("ATP", "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard"),
+    ("WTA", "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard"),
+]
 
 
 def _normalize_brainbot_url(raw_url: str | None) -> str:
@@ -46,6 +50,23 @@ def _utc_now() -> datetime:
 
 def _utc_now_str() -> str:
     return _utc_now().strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def _normalize_iso_utc(raw_dt: str | None) -> str:
+    if not raw_dt:
+        return ""
+    s = str(raw_dt).strip()
+    if not s:
+        return ""
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        else:
+            dt = dt.astimezone(timezone.utc)
+        return dt.isoformat()
+    except ValueError:
+        return s
 
 
 def _build_auth_headers() -> dict[str, str]:
@@ -139,6 +160,7 @@ def _compute_football_prediction(
     away: str,
     competition: str = "",
     status: str = "SCHEDULED",
+    kickoff_utc: str = "",
     home_strength_raw: float | None = None,
     away_strength_raw: float | None = None,
 ) -> dict[str, Any]:
@@ -206,6 +228,8 @@ def _compute_football_prediction(
         goals_pick = "Moins de 2.5 buts"
         goals_rel = under_25_pct
 
+    iso_kickoff = _normalize_iso_utc(kickoff_utc)
+
     return {
         "sport": "football",
         "competition": competition or "Football",
@@ -213,6 +237,8 @@ def _compute_football_prediction(
         "away": away,
         "match": f"{home} vs {away}",
         "status": status,
+        "kickoff_utc": iso_kickoff,
+        "start_time": iso_kickoff,
         "prediction": pick,
         "reliability": rel,
         "goals_prediction": goals_pick,
@@ -233,6 +259,7 @@ def _compute_tennis_prediction(
     player1: str,
     player2: str,
     tournament: str = "ATP/WTA",
+    kickoff_utc: str = "",
     elo_p1_raw: int | None = None,
     elo_p2_raw: int | None = None,
 ) -> dict[str, Any]:
@@ -261,12 +288,16 @@ def _compute_tennis_prediction(
         sets_pick = "3 sets"
         sets_rel = round(min(78.0, 54.0 + (22.0 - diff_prob) * 0.60), 1)
 
+    iso_kickoff = _normalize_iso_utc(kickoff_utc)
+
     return {
         "sport": "tennis",
         "competition": tournament or "ATP/WTA",
         "player1": player1,
         "player2": player2,
         "match": f"{player1} vs {player2}",
+        "kickoff_utc": iso_kickoff,
+        "start_time": iso_kickoff,
         "prediction": winner_pick,
         "reliability": winner_rel,
         "sets_prediction": sets_pick,
@@ -338,8 +369,8 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
                 away=away,
                 competition=comp,
                 status=status,
+                kickoff_utc=utc_date,
             )
-            pred["kickoff_utc"] = utc_date
             results.append(pred)
 
             if len(results) >= 30:
@@ -352,6 +383,84 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
         return []
 
 
+def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
+    parsed: list[dict[str, Any]] = []
+    seen_matches: set[str] = set()
+
+    for tour_label, url in ESPN_TENNIS_URLS:
+        try:
+            resp = client.get(url, headers={"Accept": "application/json"}, timeout=15.0)
+            if resp.status_code != 200:
+                print(f"[BMED] ESPN Tennis {tour_label} statut {resp.status_code}")
+                continue
+
+            data = resp.json() if isinstance(resp.json(), dict) else {}
+            events = data.get("events") or []
+
+            for ev in events:
+                if not isinstance(ev, dict):
+                    continue
+                ev_name = str(ev.get("name") or tour_label).strip()
+                ev_date = str(ev.get("date") or "")
+                groupings = ev.get("groupings") or []
+                competitions: list[dict[str, Any]] = []
+                for grp in groupings:
+                    if isinstance(grp, dict) and isinstance(grp.get("competitions"), list):
+                        competitions.extend([c for c in grp["competitions"] if isinstance(c, dict)])
+                if isinstance(ev.get("competitions"), list):
+                    competitions.extend([c for c in ev["competitions"] if isinstance(c, dict)])
+
+                for comp in competitions:
+                    status_state = str(
+                        ((comp.get("status") or {}).get("type") or {}).get("state") or ""
+                    ).lower()
+                    if status_state == "post":
+                        continue
+
+                    competitors = comp.get("competitors") or []
+                    if len(competitors) < 2:
+                        continue
+
+                    p1 = str(
+                        ((competitors[0].get("athlete") or {}).get("displayName"))
+                        or ((competitors[0].get("team") or {}).get("displayName"))
+                        or ""
+                    ).strip()
+                    p2 = str(
+                        ((competitors[1].get("athlete") or {}).get("displayName"))
+                        or ((competitors[1].get("team") or {}).get("displayName"))
+                        or ""
+                    ).strip()
+                    if not p1 or not p2:
+                        continue
+
+                    match_key = f"{p1.lower()}::{p2.lower()}"
+                    if match_key in seen_matches:
+                        continue
+                    seen_matches.add(match_key)
+
+                    comp_date = str(comp.get("date") or ev_date or "")
+                    parsed.append(
+                        _compute_tennis_prediction(
+                            player1=p1,
+                            player2=p2,
+                            tournament=f"{tour_label} · {ev_name}",
+                            kickoff_utc=comp_date,
+                        )
+                    )
+                    if len(parsed) >= 25:
+                        print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via ESPN.")
+                        return parsed
+        except Exception as exc:
+            print(f"[BMED] Erreur ESPN Tennis {tour_label} : {exc}")
+
+    if parsed:
+        print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via ESPN.")
+    else:
+        print("[BMED] ESPN Tennis : aucun match ATP/WTA actif ou à venir aujourd'hui.")
+    return parsed
+
+
 def _extract_player_name(val: Any) -> str:
     if isinstance(val, str):
         return val.strip()
@@ -360,14 +469,14 @@ def _extract_player_name(val: Any) -> str:
             names: list[str] = []
             for pl in val["players"]:
                 if isinstance(pl, dict):
-                    n = str(pl.get("name") or pl.get("full_name") or "").strip()
+                    n = str(pl.get("name") or pl.get("full_name") or pl.get("player_name") or "").strip()
                     if n:
                         names.append(n)
                 elif isinstance(pl, str) and pl.strip():
                     names.append(pl.strip())
             if names:
                 return " / ".join(names)
-        for k in ("name", "full_name", "short_name", "player", "title"):
+        for k in ("name", "full_name", "short_name", "player", "player_name", "title"):
             if isinstance(val.get(k), str) and val[k].strip():
                 return val[k].strip()
     return ""
@@ -387,6 +496,21 @@ def _extract_tournament_name(item: dict[str, Any], default_tour: str = "ATP/WTA"
             return item[k].strip()
 
     return default_tour
+
+
+def _extract_kickoff_from_tennis_item(item: dict[str, Any], date_iso: str) -> str:
+    for k in ("start_time", "kickoff_utc", "date_time", "datetime", "commence_time", "utc_date"):
+        val = item.get(k)
+        if isinstance(val, str) and val.strip():
+            return _normalize_iso_utc(val)
+
+    raw_date = str(item.get("date") or date_iso).strip()
+    raw_time = str(item.get("time") or item.get("start_hour") or "").strip()
+    if raw_date and raw_time:
+        return _normalize_iso_utc(f"{raw_date}T{raw_time}")
+    if raw_date:
+        return _normalize_iso_utc(raw_date)
+    return ""
 
 
 def _extract_tennis_items(data: Any) -> list[dict[str, Any]]:
@@ -439,109 +563,123 @@ def _extract_tennis_items(data: Any) -> list[dict[str, Any]]:
 
 
 def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[str, Any]]:
+    espn_matches = _fetch_espn_tennis_matches(client)
+    if espn_matches:
+        return espn_matches
+
     if not tennis_key:
-        print("[BMED] Aucune clé tennis disponible.")
         return []
 
     date_iso = _utc_now().strftime("%Y-%m-%d")
-    params_variants: list[dict[str, str]] = [
-        {"api_key": tennis_key, "lang": "en", "date": date_iso},
-        {"api_key": tennis_key, "lang": "en"},
-    ]
+    try:
+        resp = client.get(
+            LIVE_TENNIS_URL,
+            params={"api_key": tennis_key, "lang": "en", "date": date_iso},
+            headers={"Accept": "application/json"},
+            timeout=20.0,
+        )
+        if resp.status_code != 200:
+            print(f"[BMED] Tennis {LIVE_TENNIS_URL} statut {resp.status_code} : {resp.text[:220]}")
+            return []
 
-    for params in params_variants:
-        try:
-            resp = client.get(
-                LIVE_TENNIS_URL,
-                params=params,
-                headers={"Accept": "application/json"},
-                timeout=20.0,
+        data = resp.json()
+        if isinstance(data, dict) and "credits_remaining" in data:
+            print(f"[BMED] Tennis credits_remaining={data['credits_remaining']}")
+
+        raw_items = _extract_tennis_items(data)
+        parsed: list[dict[str, Any]] = []
+        seen_matches: set[str] = set()
+
+        for item in raw_items:
+            p1 = (
+                _extract_player_name(item.get("player1"))
+                or _extract_player_name(item.get("event_first_player"))
+                or _extract_player_name(item.get("home"))
+                or _extract_player_name(item.get("home_team"))
+                or _extract_player_name(item.get("p1"))
+                or _extract_player_name(item.get("first_player"))
             )
-            if resp.status_code != 200:
-                print(f"[BMED] Tennis {LIVE_TENNIS_URL} statut {resp.status_code} : {resp.text[:220]}")
+            p2 = (
+                _extract_player_name(item.get("player2"))
+                or _extract_player_name(item.get("event_second_player"))
+                or _extract_player_name(item.get("away"))
+                or _extract_player_name(item.get("away_team"))
+                or _extract_player_name(item.get("p2"))
+                or _extract_player_name(item.get("second_player"))
+            )
+            if not p1 or not p2:
                 continue
 
-            data = resp.json()
-            if isinstance(data, dict) and "credits_remaining" in data:
-                print(f"[BMED] Tennis credits_remaining={data['credits_remaining']}")
+            match_key = f"{p1.lower()}::{p2.lower()}"
+            if match_key in seen_matches:
+                continue
+            seen_matches.add(match_key)
 
-            raw_items = _extract_tennis_items(data)
-            parsed: list[dict[str, Any]] = []
-            seen_matches: set[str] = set()
+            tour = _extract_tournament_name(item, "ATP/WTA")
+            kickoff = _extract_kickoff_from_tennis_item(item, date_iso)
 
-            for item in raw_items:
-                p1 = (
-                    _extract_player_name(item.get("player1"))
-                    or _extract_player_name(item.get("event_first_player"))
-                    or _extract_player_name(item.get("home"))
-                    or _extract_player_name(item.get("home_team"))
-                    or _extract_player_name(item.get("p1"))
-                    or _extract_player_name(item.get("first_player"))
+            parsed.append(
+                _compute_tennis_prediction(
+                    player1=p1,
+                    player2=p2,
+                    tournament=tour,
+                    kickoff_utc=kickoff,
                 )
-                p2 = (
-                    _extract_player_name(item.get("player2"))
-                    or _extract_player_name(item.get("event_second_player"))
-                    or _extract_player_name(item.get("away"))
-                    or _extract_player_name(item.get("away_team"))
-                    or _extract_player_name(item.get("p2"))
-                    or _extract_player_name(item.get("second_player"))
-                )
-                if not p1 or not p2:
-                    continue
+            )
 
-                match_key = f"{p1.lower()}::{p2.lower()}"
-                if match_key in seen_matches:
-                    continue
-                seen_matches.add(match_key)
+            if len(parsed) >= 25:
+                break
 
-                tour = _extract_tournament_name(item, "ATP/WTA")
-                parsed.append(
-                    _compute_tennis_prediction(
-                        player1=p1,
-                        player2=p2,
-                        tournament=tour,
-                    )
-                )
-
-                if len(parsed) >= 25:
-                    break
-
-            if parsed:
-                print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via {LIVE_TENNIS_URL}.")
-                return parsed
-
-            print(f"[BMED] Tennis {LIVE_TENNIS_URL} statut 200 mais 0 match exploitable (params={list(params.keys())}).")
-        except Exception as exc:
-            print(f"[BMED] Erreur récupération tennis ({LIVE_TENNIS_URL}) : {exc}")
-            continue
+        if parsed:
+            print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via {LIVE_TENNIS_URL}.")
+            return parsed
+    except Exception as exc:
+        print(f"[BMED] Erreur récupération tennis ({LIVE_TENNIS_URL}) : {exc}")
 
     return []
 
 
+def _sort_key_closest_first(item: dict[str, Any]) -> tuple[int, float]:
+    raw_dt = item.get("kickoff_utc") or item.get("start_time") or ""
+    if raw_dt:
+        try:
+            dt = datetime.fromisoformat(str(raw_dt).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return (0, dt.timestamp())
+        except ValueError:
+            pass
+    return (1, float("inf"))
+
+
 def _fallback_sample_predictions() -> list[dict[str, Any]]:
+    now = _utc_now()
     return [
         _compute_football_prediction(
             home="PSG",
             away="Lyon",
             competition="Ligue 1",
             status="SCHEDULED",
+            kickoff_utc=(now + timedelta(hours=3)).isoformat(),
             home_strength_raw=1.45,
             away_strength_raw=1.02,
+        ),
+        _compute_tennis_prediction(
+            player1="Carlos Alcaraz",
+            player2="Jannik Sinner",
+            tournament="ATP Tour",
+            kickoff_utc=(now + timedelta(hours=6)).isoformat(),
+            elo_p1_raw=1740,
+            elo_p2_raw=1725,
         ),
         _compute_football_prediction(
             home="Real Madrid",
             away="FC Barcelone",
             competition="La Liga",
             status="SCHEDULED",
+            kickoff_utc=(now + timedelta(hours=12)).isoformat(),
             home_strength_raw=1.42,
             away_strength_raw=1.38,
-        ),
-        _compute_tennis_prediction(
-            player1="Carlos Alcaraz",
-            player2="Jannik Sinner",
-            tournament="ATP Tour",
-            elo_p1_raw=1740,
-            elo_p2_raw=1725,
         ),
     ]
 
@@ -570,6 +708,8 @@ def build_predictions_payload() -> dict[str, Any]:
         predictions = _fallback_sample_predictions()
         used_fallback = True
         print("[BMED] Utilisation des pronostics de test (ALLOW_TEST_FALLBACK=true).")
+
+    predictions.sort(key=_sort_key_closest_first)
 
     return {
         "source": "BMED",
