@@ -3,29 +3,51 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-05 09:50:31 UTC",
-  "timestamp": "2026-12-05 09:50:31 UTC",
-  "count": 30,
+  "generated_at": "2026-12-05 10:02:20 UTC",
+  "timestamp": "2026-12-05 10:02:20 UTC",
+  "count": 55,
   "predictions": [
     {
       "sport": "football",
-      "competition": "Championship",
-      "home": "Bristol City",
-      "away": "Swansea",
-      "match": "Bristol City vs Swansea",
-      "status": "SCHEDULED",
-      "prediction": "1 (Bristol City)",
-      "reliability": 73.0,
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 58.5,
+      "competition": "Premier League",
+      "home": "Chelsea",
+      "away": "Liverpool",
+      "match": "Chelsea vs Liverpool",
+      "status": "TIMED",
+      "prediction": "2 (Liverpool)",
+      "reliability": 38.7,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 55.9,
       "details": {
-        "home_win": 73.0,
-        "draw": 16.9,
-        "away_win": 10.1,
-        "xg_home": 2.32,
-        "xg_away": 0.73,
-        "over_2_5": 58.5,
-        "under_2_5": 41.5
+        "home_win": 33.9,
+        "draw": 27.4,
+        "away_win": 38.7,
+        "xg_home": 1.17,
+        "xg_away": 1.27,
+        "over_2_5": 44.1,
+        "under_2_5": 55.9
+      },
+      "kickoff_utc": "2026-12-05T12:30:00Z"
+    },
+    {
+      "sport": "football",
+      "competition": "Championship",
+      "home": "Bolton",
+      "away": "Blackburn",
+      "match": "Bolton vs Blackburn",
+      "status": "SCHEDULED",
+      "prediction": "1 (Bolton)",
+      "reliability": 37.5,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 51.6,
+      "details": {
+        "home_win": 37.5,
+        "draw": 26.3,
+        "away_win": 36.2,
+        "xg_home": 1.32,
+        "xg_away": 1.29,
+        "over_2_5": 48.4,
+        "under_2_5": 51.6
       },
       "kickoff_utc": "2026-12-05T12:30:00Z"
     },
@@ -76,44 +98,22 @@
     {
       "sport": "football",
       "competition": "Championship",
-      "home": "Bolton",
-      "away": "Blackburn",
-      "match": "Bolton vs Blackburn",
+      "home": "Bristol City",
+      "away": "Swansea",
+      "match": "Bristol City vs Swansea",
       "status": "SCHEDULED",
-      "prediction": "1 (Bolton)",
-      "reliability": 37.5,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 51.6,
+      "prediction": "1 (Bristol City)",
+      "reliability": 73.0,
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 58.5,
       "details": {
-        "home_win": 37.5,
-        "draw": 26.3,
-        "away_win": 36.2,
-        "xg_home": 1.32,
-        "xg_away": 1.29,
-        "over_2_5": 48.4,
-        "under_2_5": 51.6
-      },
-      "kickoff_utc": "2026-12-05T12:30:00Z"
-    },
-    {
-      "sport": "football",
-      "competition": "Premier League",
-      "home": "Chelsea",
-      "away": "Liverpool",
-      "match": "Chelsea vs Liverpool",
-      "status": "TIMED",
-      "prediction": "2 (Liverpool)",
-      "reliability": 38.7,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 55.9,
-      "details": {
-        "home_win": 33.9,
-        "draw": 27.4,
-        "away_win": 38.7,
-        "xg_home": 1.17,
-        "xg_away": 1.27,
-        "over_2_5": 44.1,
-        "under_2_5": 55.9
+        "home_win": 73.0,
+        "draw": 16.9,
+        "away_win": 10.1,
+        "xg_home": 2.32,
+        "xg_away": 0.73,
+        "over_2_5": 58.5,
+        "under_2_5": 41.5
       },
       "kickoff_utc": "2026-12-05T12:30:00Z"
     },
@@ -160,28 +160,6 @@
         "under_2_5": 55.9
       },
       "kickoff_utc": "2026-12-05T14:00:00Z"
-    },
-    {
-      "sport": "football",
-      "competition": "Bundesliga",
-      "home": "Augsburg",
-      "away": "1. FC Köln",
-      "match": "Augsburg vs 1. FC Köln",
-      "status": "TIMED",
-      "prediction": "1 (Augsburg)",
-      "reliability": 56.4,
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 51.3,
-      "details": {
-        "home_win": 56.4,
-        "draw": 23.3,
-        "away_win": 20.3,
-        "xg_home": 1.77,
-        "xg_away": 0.96,
-        "over_2_5": 51.3,
-        "under_2_5": 48.7
-      },
-      "kickoff_utc": "2026-12-05T14:30:00Z"
     },
     {
       "sport": "football",
@@ -273,113 +251,25 @@
     },
     {
       "sport": "football",
-      "competition": "Premier League",
-      "home": "Aston Villa",
-      "away": "Crystal Palace",
-      "match": "Aston Villa vs Crystal Palace",
+      "competition": "Bundesliga",
+      "home": "Augsburg",
+      "away": "1. FC Köln",
+      "match": "Augsburg vs 1. FC Köln",
       "status": "TIMED",
-      "prediction": "1 (Aston Villa)",
-      "reliability": 37.5,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 56.2,
-      "details": {
-        "home_win": 37.5,
-        "draw": 27.5,
-        "away_win": 35.0,
-        "xg_home": 1.24,
-        "xg_away": 1.19,
-        "over_2_5": 43.8,
-        "under_2_5": 56.2
-      },
-      "kickoff_utc": "2026-12-05T15:00:00Z"
-    },
-    {
-      "sport": "football",
-      "competition": "Championship",
-      "home": "Norwich",
-      "away": "Wrexham",
-      "match": "Norwich vs Wrexham",
-      "status": "SCHEDULED",
-      "prediction": "2 (Wrexham)",
-      "reliability": 40.4,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 51.6,
-      "details": {
-        "home_win": 33.4,
-        "draw": 26.2,
-        "away_win": 40.4,
-        "xg_home": 1.23,
-        "xg_away": 1.38,
-        "over_2_5": 48.4,
-        "under_2_5": 51.6
-      },
-      "kickoff_utc": "2026-12-05T15:00:00Z"
-    },
-    {
-      "sport": "football",
-      "competition": "Premier League",
-      "home": "Man United",
-      "away": "Coventry City",
-      "match": "Man United vs Coventry City",
-      "status": "TIMED",
-      "prediction": "1 (Man United)",
-      "reliability": 45.2,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 55.4,
-      "details": {
-        "home_win": 45.2,
-        "draw": 26.7,
-        "away_win": 28.1,
-        "xg_home": 1.41,
-        "xg_away": 1.05,
-        "over_2_5": 44.6,
-        "under_2_5": 55.4
-      },
-      "kickoff_utc": "2026-12-05T15:00:00Z"
-    },
-    {
-      "sport": "football",
-      "competition": "Championship",
-      "home": "Stoke",
-      "away": "QPR",
-      "match": "Stoke vs QPR",
-      "status": "SCHEDULED",
-      "prediction": "1 (Stoke)",
-      "reliability": 64.0,
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 53.9,
-      "details": {
-        "home_win": 64.0,
-        "draw": 20.8,
-        "away_win": 15.2,
-        "xg_home": 1.99,
-        "xg_away": 0.85,
-        "over_2_5": 53.9,
-        "under_2_5": 46.1
-      },
-      "kickoff_utc": "2026-12-05T15:00:00Z"
-    },
-    {
-      "sport": "football",
-      "competition": "Championship",
-      "home": "Wolverhampton",
-      "away": "Southampton",
-      "match": "Wolverhampton vs Southampton",
-      "status": "SCHEDULED",
-      "prediction": "1 (Wolverhampton)",
-      "reliability": 55.9,
+      "prediction": "1 (Augsburg)",
+      "reliability": 56.4,
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 51.3,
       "details": {
-        "home_win": 55.9,
-        "draw": 23.4,
-        "away_win": 20.7,
-        "xg_home": 1.76,
-        "xg_away": 0.97,
+        "home_win": 56.4,
+        "draw": 23.3,
+        "away_win": 20.3,
+        "xg_home": 1.77,
+        "xg_away": 0.96,
         "over_2_5": 51.3,
         "under_2_5": 48.7
       },
-      "kickoff_utc": "2026-12-05T15:00:00Z"
+      "kickoff_utc": "2026-12-05T14:30:00Z"
     },
     {
       "sport": "football",
@@ -493,6 +383,116 @@
     },
     {
       "sport": "football",
+      "competition": "Championship",
+      "home": "Norwich",
+      "away": "Wrexham",
+      "match": "Norwich vs Wrexham",
+      "status": "SCHEDULED",
+      "prediction": "2 (Wrexham)",
+      "reliability": 40.4,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 51.6,
+      "details": {
+        "home_win": 33.4,
+        "draw": 26.2,
+        "away_win": 40.4,
+        "xg_home": 1.23,
+        "xg_away": 1.38,
+        "over_2_5": 48.4,
+        "under_2_5": 51.6
+      },
+      "kickoff_utc": "2026-12-05T15:00:00Z"
+    },
+    {
+      "sport": "football",
+      "competition": "Premier League",
+      "home": "Man United",
+      "away": "Coventry City",
+      "match": "Man United vs Coventry City",
+      "status": "TIMED",
+      "prediction": "1 (Man United)",
+      "reliability": 45.2,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 55.4,
+      "details": {
+        "home_win": 45.2,
+        "draw": 26.7,
+        "away_win": 28.1,
+        "xg_home": 1.41,
+        "xg_away": 1.05,
+        "over_2_5": 44.6,
+        "under_2_5": 55.4
+      },
+      "kickoff_utc": "2026-12-05T15:00:00Z"
+    },
+    {
+      "sport": "football",
+      "competition": "Championship",
+      "home": "Stoke",
+      "away": "QPR",
+      "match": "Stoke vs QPR",
+      "status": "SCHEDULED",
+      "prediction": "1 (Stoke)",
+      "reliability": 64.0,
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 53.9,
+      "details": {
+        "home_win": 64.0,
+        "draw": 20.8,
+        "away_win": 15.2,
+        "xg_home": 1.99,
+        "xg_away": 0.85,
+        "over_2_5": 53.9,
+        "under_2_5": 46.1
+      },
+      "kickoff_utc": "2026-12-05T15:00:00Z"
+    },
+    {
+      "sport": "football",
+      "competition": "Championship",
+      "home": "Wolverhampton",
+      "away": "Southampton",
+      "match": "Wolverhampton vs Southampton",
+      "status": "SCHEDULED",
+      "prediction": "1 (Wolverhampton)",
+      "reliability": 55.9,
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 51.3,
+      "details": {
+        "home_win": 55.9,
+        "draw": 23.4,
+        "away_win": 20.7,
+        "xg_home": 1.76,
+        "xg_away": 0.97,
+        "over_2_5": 51.3,
+        "under_2_5": 48.7
+      },
+      "kickoff_utc": "2026-12-05T15:00:00Z"
+    },
+    {
+      "sport": "football",
+      "competition": "Premier League",
+      "home": "Aston Villa",
+      "away": "Crystal Palace",
+      "match": "Aston Villa vs Crystal Palace",
+      "status": "TIMED",
+      "prediction": "1 (Aston Villa)",
+      "reliability": 37.5,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 56.2,
+      "details": {
+        "home_win": 37.5,
+        "draw": 27.5,
+        "away_win": 35.0,
+        "xg_home": 1.24,
+        "xg_away": 1.19,
+        "over_2_5": 43.8,
+        "under_2_5": 56.2
+      },
+      "kickoff_utc": "2026-12-05T15:00:00Z"
+    },
+    {
+      "sport": "football",
       "competition": "Primera Division",
       "home": "Rayo Vallecano",
       "away": "Levante",
@@ -515,28 +515,6 @@
     },
     {
       "sport": "football",
-      "competition": "Eredivisie",
-      "home": "Willem II",
-      "away": "Feyenoord",
-      "match": "Willem II vs Feyenoord",
-      "status": "TIMED",
-      "prediction": "1 (Willem II)",
-      "reliability": 51.1,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 50.1,
-      "details": {
-        "home_win": 51.1,
-        "draw": 24.7,
-        "away_win": 24.2,
-        "xg_home": 1.63,
-        "xg_away": 1.04,
-        "over_2_5": 49.9,
-        "under_2_5": 50.1
-      },
-      "kickoff_utc": "2026-12-05T15:30:00Z"
-    },
-    {
-      "sport": "football",
       "competition": "Primeira Liga",
       "home": "CD Nacional",
       "away": "SL Benfica",
@@ -554,6 +532,28 @@
         "xg_away": 1.2,
         "over_2_5": 43.8,
         "under_2_5": 56.2
+      },
+      "kickoff_utc": "2026-12-05T15:30:00Z"
+    },
+    {
+      "sport": "football",
+      "competition": "Eredivisie",
+      "home": "Willem II",
+      "away": "Feyenoord",
+      "match": "Willem II vs Feyenoord",
+      "status": "TIMED",
+      "prediction": "1 (Willem II)",
+      "reliability": 51.1,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 50.1,
+      "details": {
+        "home_win": 51.1,
+        "draw": 24.7,
+        "away_win": 24.2,
+        "xg_home": 1.63,
+        "xg_away": 1.04,
+        "over_2_5": 49.9,
+        "under_2_5": 50.1
       },
       "kickoff_utc": "2026-12-05T15:30:00Z"
     },
@@ -603,6 +603,28 @@
     },
     {
       "sport": "football",
+      "competition": "Premier League",
+      "home": "Nottingham",
+      "away": "Brighton Hove",
+      "match": "Nottingham vs Brighton Hove",
+      "status": "TIMED",
+      "prediction": "1 (Nottingham)",
+      "reliability": 39.4,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 56.2,
+      "details": {
+        "home_win": 39.4,
+        "draw": 27.4,
+        "away_win": 33.2,
+        "xg_home": 1.28,
+        "xg_away": 1.15,
+        "over_2_5": 43.8,
+        "under_2_5": 56.2
+      },
+      "kickoff_utc": "2026-12-05T17:30:00Z"
+    },
+    {
+      "sport": "football",
       "competition": "Bundesliga",
       "home": "Frankfurt",
       "away": "Bremen",
@@ -646,26 +668,429 @@
       "kickoff_utc": "2026-12-05T17:30:00Z"
     },
     {
-      "sport": "football",
-      "competition": "Premier League",
-      "home": "Nottingham",
-      "away": "Brighton Hove",
-      "match": "Nottingham vs Brighton Hove",
-      "status": "TIMED",
-      "prediction": "1 (Nottingham)",
-      "reliability": 39.4,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 56.2,
+      "sport": "tennis",
+      "competition": "Bogota (LOS LAGARTOS)",
+      "player1": "N. Barrientos / M. Reyes-Varela",
+      "player2": "F. Agamenone / N. Hollender",
+      "match": "N. Barrientos / M. Reyes-Varela vs F. Agamenone / N. Hollender",
+      "prediction": "Victoire F. Agamenone / N. Hollender",
+      "reliability": 63.7,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 73.8,
       "details": {
-        "home_win": 39.4,
-        "draw": 27.4,
-        "away_win": 33.2,
-        "xg_home": 1.28,
-        "xg_away": 1.15,
-        "over_2_5": 43.8,
-        "under_2_5": 56.2
-      },
-      "kickoff_utc": "2026-12-05T17:30:00Z"
+        "elo_p1": 1649,
+        "elo_p2": 1747,
+        "prob_p1": 36.3,
+        "prob_p2": 63.7
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Soma Bay atp2",
+      "player1": "S. Gulin",
+      "player2": "L. Borg",
+      "match": "S. Gulin vs L. Borg",
+      "prediction": "Victoire S. Gulin",
+      "reliability": 68.5,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 80.0,
+      "details": {
+        "elo_p1": 1703,
+        "elo_p2": 1568,
+        "prob_p1": 68.5,
+        "prob_p2": 31.5
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Chisinau Indoors atp",
+      "player1": "K. Feldbausch",
+      "player2": "L. Talan",
+      "match": "K. Feldbausch vs L. Talan",
+      "prediction": "Victoire K. Feldbausch",
+      "reliability": 52.3,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 64.4,
+      "details": {
+        "elo_p1": 1608,
+        "elo_p2": 1592,
+        "prob_p1": 52.3,
+        "prob_p2": 47.7
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos atp 5",
+      "player1": "R. Peniston",
+      "player2": "O. Krutykh",
+      "match": "R. Peniston vs O. Krutykh",
+      "prediction": "Victoire R. Peniston",
+      "reliability": 65.6,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 76.3,
+      "details": {
+        "elo_p1": 1694,
+        "elo_p2": 1582,
+        "prob_p1": 65.6,
+        "prob_p2": 34.4
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos atp 5",
+      "player1": "P. Henning",
+      "player2": "Q. Sanchez",
+      "match": "P. Henning vs Q. Sanchez",
+      "prediction": "Victoire Q. Sanchez",
+      "reliability": 57.0,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 58.8,
+      "details": {
+        "elo_p1": 1571,
+        "elo_p2": 1620,
+        "prob_p1": 43.0,
+        "prob_p2": 57.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos atp 5",
+      "player1": "L. Raquillet",
+      "player2": "S. Fomin",
+      "match": "L. Raquillet vs S. Fomin",
+      "prediction": "Victoire S. Fomin",
+      "reliability": 62.1,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 71.7,
+      "details": {
+        "elo_p1": 1589,
+        "elo_p2": 1675,
+        "prob_p1": 37.9,
+        "prob_p2": 62.1
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos atp 5",
+      "player1": "I. Xilas",
+      "player2": "M. Rottgering",
+      "match": "I. Xilas vs M. Rottgering",
+      "prediction": "Victoire I. Xilas",
+      "reliability": 53.2,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 63.4,
+      "details": {
+        "elo_p1": 1685,
+        "elo_p2": 1663,
+        "prob_p1": 53.2,
+        "prob_p2": 46.8
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Trnava atp",
+      "player1": "L. Maxted",
+      "player2": "R. Catry",
+      "match": "L. Maxted vs R. Catry",
+      "prediction": "Victoire L. Maxted",
+      "reliability": 54.6,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 61.7,
+      "details": {
+        "elo_p1": 1557,
+        "elo_p2": 1525,
+        "prob_p1": 54.6,
+        "prob_p2": 45.4
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Soma Bay atp2",
+      "player1": "P. Makk",
+      "player2": "F. Misolic",
+      "match": "P. Makk vs F. Misolic",
+      "prediction": "Victoire F. Misolic",
+      "reliability": 56.4,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 59.5,
+      "details": {
+        "elo_p1": 1532,
+        "elo_p2": 1577,
+        "prob_p1": 43.6,
+        "prob_p2": 56.4
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Chisinau Indoors atp",
+      "player1": "T. Faurel",
+      "player2": "G. Blancaneaux",
+      "match": "T. Faurel vs G. Blancaneaux",
+      "prediction": "Victoire G. Blancaneaux",
+      "reliability": 63.9,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 74.1,
+      "details": {
+        "elo_p1": 1577,
+        "elo_p2": 1676,
+        "prob_p1": 36.1,
+        "prob_p2": 63.9
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos ATP",
+      "player1": "N. Ion / I. Kountourakis",
+      "player2": "A. Jones / M. Jones",
+      "match": "N. Ion / I. Kountourakis vs A. Jones / M. Jones",
+      "prediction": "Victoire N. Ion / I. Kountourakis",
+      "reliability": 50.9,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 66.1,
+      "details": {
+        "elo_p1": 1660,
+        "elo_p2": 1654,
+        "prob_p1": 50.9,
+        "prob_p2": 49.1
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos ATP",
+      "player1": "L. Raquillet / D. Sakellaridis",
+      "player2": "D. Cukierman / E. Neos",
+      "match": "L. Raquillet / D. Sakellaridis vs D. Cukierman / E. Neos",
+      "prediction": "Victoire L. Raquillet / D. Sakellaridis",
+      "reliability": 52.0,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 64.8,
+      "details": {
+        "elo_p1": 1670,
+        "elo_p2": 1656,
+        "prob_p1": 52.0,
+        "prob_p2": 48.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Hersonissos ATP",
+      "player1": "G. Mitalas / I. Stamatopoulos",
+      "player2": "P. Tsitsipas / P. Tsitsipas",
+      "match": "G. Mitalas / I. Stamatopoulos vs P. Tsitsipas / P. Tsitsipas",
+      "prediction": "Victoire G. Mitalas / I. Stamatopoulos",
+      "reliability": 58.5,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 57.0,
+      "details": {
+        "elo_p1": 1730,
+        "elo_p2": 1670,
+        "prob_p1": 58.5,
+        "prob_p2": 41.5
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Angers WTA",
+      "player1": "M. Brooks / D. Hewitt",
+      "player2": "E. Pridankina / L. Salden",
+      "match": "M. Brooks / D. Hewitt vs E. Pridankina / L. Salden",
+      "prediction": "Victoire E. Pridankina / L. Salden",
+      "reliability": 53.0,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 63.6,
+      "details": {
+        "elo_p1": 1752,
+        "elo_p2": 1773,
+        "prob_p1": 47.0,
+        "prob_p2": 53.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Trnava atp",
+      "player1": "G. Young",
+      "player2": "I. Ivanov",
+      "match": "G. Young vs I. Ivanov",
+      "prediction": "Victoire G. Young",
+      "reliability": 58.7,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 56.8,
+      "details": {
+        "elo_p1": 1766,
+        "elo_p2": 1705,
+        "prob_p1": 58.7,
+        "prob_p2": 41.3
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Chisinau Indoors ATP",
+      "player1": "J. de / J. Opitz",
+      "player2": "J. Bianchi / J. Sheehy",
+      "match": "J. de / J. Opitz vs J. Bianchi / J. Sheehy",
+      "prediction": "Victoire J. de / J. Opitz",
+      "reliability": 66.7,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 77.7,
+      "details": {
+        "elo_p1": 1772,
+        "elo_p2": 1651,
+        "prob_p1": 66.7,
+        "prob_p2": 33.3
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Soma Bay ATP2",
+      "player1": "C. Marrero / J. Nedunchezhiyan",
+      "player2": "R. Hamza / A. Ouakaa",
+      "match": "C. Marrero / J. Nedunchezhiyan vs R. Hamza / A. Ouakaa",
+      "prediction": "Victoire C. Marrero / J. Nedunchezhiyan",
+      "reliability": 79.2,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 84.0,
+      "details": {
+        "elo_p1": 1774,
+        "elo_p2": 1542,
+        "prob_p1": 79.2,
+        "prob_p2": 20.8
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Angers WTA",
+      "player1": "E. Cascino / H. Fossa",
+      "player2": "L. Ciric-Bagaric / A. Moratelli",
+      "match": "E. Cascino / H. Fossa vs L. Ciric-Bagaric / A. Moratelli",
+      "prediction": "Victoire E. Cascino / H. Fossa",
+      "reliability": 62.3,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 72.0,
+      "details": {
+        "elo_p1": 1757,
+        "elo_p2": 1670,
+        "prob_p1": 62.3,
+        "prob_p2": 37.7
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Trnava ATP",
+      "player1": "M. Karol / M. Vrbensky",
+      "player2": "D. Recek / D. Siniakov",
+      "match": "M. Karol / M. Vrbensky vs D. Recek / D. Siniakov",
+      "prediction": "Victoire M. Karol / M. Vrbensky",
+      "reliability": 52.7,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 64.0,
+      "details": {
+        "elo_p1": 1756,
+        "elo_p2": 1737,
+        "prob_p1": 52.7,
+        "prob_p2": 47.3
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Angers wta",
+      "player1": "A. Falei",
+      "player2": "S. Zhang",
+      "match": "A. Falei vs S. Zhang",
+      "prediction": "Victoire A. Falei",
+      "reliability": 69.9,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 81.9,
+      "details": {
+        "elo_p1": 1773,
+        "elo_p2": 1627,
+        "prob_p1": 69.9,
+        "prob_p2": 30.1
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Angers wta",
+      "player1": "C. Burel",
+      "player2": "T. Kostovic",
+      "match": "C. Burel vs T. Kostovic",
+      "prediction": "Victoire C. Burel",
+      "reliability": 53.0,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 63.6,
+      "details": {
+        "elo_p1": 1659,
+        "elo_p2": 1638,
+        "prob_p1": 53.0,
+        "prob_p2": 47.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Quito wta",
+      "player1": "L. Pigossi",
+      "player2": "I. Oz",
+      "match": "L. Pigossi vs I. Oz",
+      "prediction": "Victoire L. Pigossi",
+      "reliability": 71.8,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 84.0,
+      "details": {
+        "elo_p1": 1729,
+        "elo_p2": 1567,
+        "prob_p1": 71.8,
+        "prob_p2": 28.2
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Temuco atp",
+      "player1": "F. Gomez",
+      "player2": "G. Villanueva",
+      "match": "F. Gomez vs G. Villanueva",
+      "prediction": "Victoire F. Gomez",
+      "reliability": 71.3,
+      "sets_prediction": "2 sets secs",
+      "sets_reliability": 83.7,
+      "details": {
+        "elo_p1": 1734,
+        "elo_p2": 1576,
+        "prob_p1": 71.3,
+        "prob_p2": 28.7
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Bogota (LOS LAGARTOS)",
+      "player1": "N. Barrientos / M. Reyes-Varela",
+      "player2": "A. Ganesan / A. Magadan",
+      "match": "N. Barrientos / M. Reyes-Varela vs A. Ganesan / A. Magadan",
+      "prediction": "Victoire A. Ganesan / A. Magadan",
+      "reliability": 59.2,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 56.2,
+      "details": {
+        "elo_p1": 1649,
+        "elo_p2": 1714,
+        "prob_p1": 40.8,
+        "prob_p2": 59.2
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Quito wta",
+      "player1": "D. Semenistaja",
+      "player2": "A. Zolotareva",
+      "match": "D. Semenistaja vs A. Zolotareva",
+      "prediction": "Victoire A. Zolotareva",
+      "reliability": 52.4,
+      "sets_prediction": "3 sets",
+      "sets_reliability": 64.3,
+      "details": {
+        "elo_p1": 1625,
+        "elo_p2": 1642,
+        "prob_p1": 47.6,
+        "prob_p2": 52.4
+      }
     }
   ]
 }
