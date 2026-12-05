@@ -9,6 +9,7 @@ import httpx
 
 PREDICTIONS_FILE = "predictions.json"
 BOT_NAME = "bmed"
+LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
 
 
 def _normalize_brainbot_url(raw_url: str | None) -> str:
@@ -355,77 +356,123 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
         return []
 
 
+def _extract_tennis_items(data: Any) -> list[dict[str, Any]]:
+    """Extrait la liste de matchs depuis les structures courantes de live-tennis-api.com."""
+    items: list[dict[str, Any]] = []
+
+    def _collect(node: Any, tournament_hint: str = "ATP/WTA") -> None:
+        if isinstance(node, list):
+            for entry in node:
+                _collect(entry, tournament_hint)
+        elif isinstance(node, dict):
+            tour = str(
+                node.get("tournament_name")
+                or node.get("tournament")
+                or node.get("competition")
+                or node.get("league")
+                or tournament_hint
+            ).strip() or tournament_hint
+
+            has_players = any(
+                node.get(k)
+                for k in (
+                    "event_first_player",
+                    "player1",
+                    "home",
+                    "home_team",
+                    "p1",
+                    "first_player",
+                )
+            ) and any(
+                node.get(k)
+                for k in (
+                    "event_second_player",
+                    "player2",
+                    "away",
+                    "away_team",
+                    "p2",
+                    "second_player",
+                )
+            )
+
+            if has_players:
+                copy_item = dict(node)
+                copy_item.setdefault("_tournament", tour)
+                items.append(copy_item)
+                return
+
+            for container_key in (
+                "result",
+                "results",
+                "matches",
+                "events",
+                "fixtures",
+                "data",
+                "tournaments",
+                "games",
+            ):
+                if container_key in node and node[container_key] is not None:
+                    _collect(node[container_key], tour)
+
+    _collect(data)
+    return items
+
+
+def _extract_player_name(val: Any) -> str:
+    if isinstance(val, str):
+        return val.strip()
+    if isinstance(val, dict):
+        for k in ("name", "full_name", "short_name", "player", "title"):
+            if isinstance(val.get(k), str) and val[k].strip():
+                return val[k].strip()
+    return ""
+
+
 def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[str, Any]]:
     if not tennis_key:
         print("[BMED] Aucune clé tennis disponible.")
         return []
 
-    now = _utc_now()
-    date_start = now.strftime("%Y-%m-%d")
-    date_stop = (now + timedelta(days=3)).strftime("%Y-%m-%d")
-
-    endpoints: list[tuple[str, dict[str, str], dict[str, str]]] = [
-        (
-            "https://api.api-tennis.com/tennis/",
-            {
-                "method": "get_fixtures",
-                "APIkey": tennis_key,
-                "date_start": date_start,
-                "date_stop": date_stop,
-            },
-            {},
-        ),
-        (
-            "https://live-tennis-api.p.rapidapi.com/matches",
-            {},
-            {
-                "X-RapidAPI-Key": tennis_key,
-                "X-RapidAPI-Host": "live-tennis-api.p.rapidapi.com",
-            },
-        ),
+    date_str = _utc_now().strftime("%d/%m/%Y")
+    params_variants: list[dict[str, str]] = [
+        {"api_key": tennis_key, "lang": "en", "date": date_str},
+        {"api_key": tennis_key, "lang": "en"},
     ]
 
-    for url, params, extra_headers in endpoints:
+    for params in params_variants:
         try:
             resp = client.get(
-                url,
+                LIVE_TENNIS_URL,
                 params=params,
-                headers=extra_headers,
-                timeout=15.0,
+                headers={"Accept": "application/json"},
+                timeout=20.0,
             )
             if resp.status_code != 200:
-                print(f"[BMED] Tennis {url} statut {resp.status_code}")
+                print(f"[BMED] Tennis {LIVE_TENNIS_URL} statut {resp.status_code} : {resp.text[:200]}")
                 continue
 
             data = resp.json()
-            raw_items = (
-                data.get("result")
-                if isinstance(data, dict) and isinstance(data.get("result"), list)
-                else (
-                    data.get("matches")
-                    if isinstance(data, dict) and isinstance(data.get("matches"), list)
-                    else []
-                )
-            )
-
+            raw_items = _extract_tennis_items(data)
             parsed: list[dict[str, Any]] = []
             seen_matches: set[str] = set()
 
             for item in raw_items:
-                if not isinstance(item, dict):
-                    continue
-                p1 = str(
-                    item.get("event_first_player")
-                    or item.get("player1")
-                    or item.get("home")
-                    or ""
-                ).strip()
-                p2 = str(
-                    item.get("event_second_player")
-                    or item.get("player2")
-                    or item.get("away")
-                    or ""
-                ).strip()
+                p1 = (
+                    _extract_player_name(item.get("event_first_player"))
+                    or _extract_player_name(item.get("player1"))
+                    or _extract_player_name(item.get("home"))
+                    or _extract_player_name(item.get("home_team"))
+                    or _extract_player_name(item.get("p1"))
+                    or _extract_player_name(item.get("first_player"))
+                )
+                p2 = (
+                    _extract_player_name(item.get("event_second_player"))
+                    or _extract_player_name(item.get("player2"))
+                    or _extract_player_name(item.get("away"))
+                    or _extract_player_name(item.get("away_team"))
+                    or _extract_player_name(item.get("p2"))
+                    or _extract_player_name(item.get("second_player"))
+                )
                 if not p1 or not p2:
                     continue
 
@@ -435,7 +482,8 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
                 seen_matches.add(match_key)
 
                 tour = str(
-                    item.get("tournament_name")
+                    item.get("_tournament")
+                    or item.get("tournament_name")
                     or item.get("competition")
                     or "ATP/WTA"
                 ).strip()
@@ -452,10 +500,12 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
                     break
 
             if parsed:
-                print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via {url}.")
+                print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via {LIVE_TENNIS_URL}.")
                 return parsed
+
+            print(f"[BMED] Tennis {LIVE_TENNIS_URL} statut 200 mais 0 match exploitable (params={list(params.keys())}).")
         except Exception as exc:
-            print(f"[BMED] Tentative tennis échouée ({url}) : {exc}")
+            print(f"[BMED] Erreur récupération tennis ({LIVE_TENNIS_URL}) : {exc}")
             continue
 
     return []
