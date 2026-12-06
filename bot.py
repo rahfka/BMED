@@ -190,12 +190,12 @@ def _clamp(val: float, low: float, high: float) -> float:
 def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
     c = (competition or "").lower()
     if any(k in c for k in ("bundesliga", "eredivisie")):
-        return (1.08, 1.10, 0.90)
+        return (1.06, 1.06, 1.02)
     if any(k in c for k in ("champions", "europa", "conference")):
-        return (1.03, 1.08, 0.94)
+        return (1.02, 1.05, 1.05)
     if any(k in c for k in ("ligue 1", "serie a", "la liga", "premier league")):
-        return (0.98, 1.11, 1.00)
-    return (0.96, 1.10, 1.00)
+        return (0.98, 1.06, 1.12)
+    return (0.96, 1.05, 1.10)
 
 
 def _compute_football_prediction(
@@ -227,30 +227,34 @@ def _compute_football_prediction(
 
     if home_attack_xg is not None and away_defense_xg is not None:
         xg_home = _clamp(
-            (0.60 * float(home_attack_xg) + 0.40 * float(away_defense_xg)) * home_adv * goal_scale,
+            (0.58 * float(home_attack_xg) + 0.42 * float(away_defense_xg)) * home_adv * goal_scale,
             0.40,
-            3.30,
+            3.20,
         )
     elif home_strength_raw is not None:
         s_h = _clamp(float(home_strength_raw), 0.65, 1.85)
-        xg_home = _clamp(1.25 * s_h * home_adv * goal_scale, 0.40, 3.30)
+        xg_home = _clamp(1.20 * s_h * home_adv * goal_scale, 0.40, 3.20)
     else:
-        xg_home = _clamp(1.25 * home_adv * goal_scale, 0.50, 2.60)
+        xg_home = _clamp(1.18 * home_adv * goal_scale, 0.50, 2.50)
 
     if away_attack_xg is not None and home_defense_xg is not None:
         xg_away = _clamp(
-            (0.60 * float(away_attack_xg) + 0.40 * float(home_defense_xg)) * goal_scale,
+            (0.58 * float(away_attack_xg) + 0.42 * float(home_defense_xg)) * goal_scale,
             0.30,
-            3.00,
+            2.90,
         )
     elif away_strength_raw is not None:
         s_a = _clamp(float(away_strength_raw), 0.65, 1.85)
-        xg_away = _clamp(1.05 * s_a * goal_scale, 0.30, 3.00)
+        xg_away = _clamp(1.08 * s_a * goal_scale, 0.30, 2.90)
     else:
-        xg_away = _clamp(1.00 * goal_scale, 0.40, 2.40)
+        xg_away = _clamp(1.05 * goal_scale, 0.40, 2.40)
 
     xg_home = round(xg_home, 2)
     xg_away = round(xg_away, 2)
+
+    # Bonus de match nul quand l'écart d'xG entre les deux équipes est faible
+    xg_diff = abs(xg_home - xg_away)
+    parity_draw_boost = 1.0 + max(0.0, (0.45 - xg_diff) * 0.45)
 
     max_goals = 7
     p_home = 0.0
@@ -266,7 +270,7 @@ def _compute_football_prediction(
             if gh > ga:
                 p_home += p_cell
             elif gh == ga:
-                p_draw += p_cell * draw_mult
+                p_draw += p_cell * draw_mult * parity_draw_boost
             else:
                 p_away += p_cell
             if (gh + ga) >= 3:
@@ -280,27 +284,33 @@ def _compute_football_prediction(
         draw_prob = round((p_draw / total_raw) * 100.0, 1)
         away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
 
-    max_cap = 88.0 if has_real_metrics else 68.0
-    min_floor = 6.0
+    probs_sorted = sorted([home_win, draw_prob, away_win], reverse=True)
+    margin = probs_sorted[0] - probs_sorted[1]
+    quality_factor = 1.0 if has_real_metrics else 0.85
+    max_cap = 84.0 if has_real_metrics else 62.0
+    min_floor = 25.0
 
     if home_win >= away_win and home_win >= draw_prob:
-        rel = round(_clamp(home_win, min_floor, max_cap), 1)
+        raw_rel = home_win * quality_factor + min(6.0, margin * 0.35)
+        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
         pick = f"1 ({home})"
     elif away_win >= home_win and away_win >= draw_prob:
-        rel = round(_clamp(away_win, min_floor, max_cap), 1)
+        raw_rel = away_win * quality_factor + min(6.0, margin * 0.35)
+        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
         pick = f"2 ({away})"
     else:
-        rel = round(_clamp(draw_prob, min_floor, max_cap), 1)
+        raw_rel = draw_prob * quality_factor + min(5.0, margin * 0.30)
+        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
         pick = "N (Match nul)"
 
-    over_25_pct = round(_clamp(p_over_25 * 100.0, 12.0, 86.0 if has_real_metrics else 72.0), 1)
-    under_25_pct = round(100.0 - over_25_pct, 1)
+    over_25_pct = round(_clamp(p_over_25 * 100.0, 15.0, 82.0 if has_real_metrics else 68.0), 1)
+    under_25_pct = round(max(0.0, 100.0 - over_25_pct), 1)
     if over_25_pct >= under_25_pct:
         goals_pick = "Plus de 2.5 buts"
-        goals_rel = over_25_pct
+        goals_rel = round(_clamp(over_25_pct * quality_factor, 25.0, 82.0), 1)
     else:
         goals_pick = "Moins de 2.5 buts"
-        goals_rel = under_25_pct
+        goals_rel = round(_clamp(under_25_pct * quality_factor, 25.0, 82.0), 1)
 
     iso_kickoff = _normalize_iso_utc(kickoff_utc)
 
@@ -354,31 +364,31 @@ def _compute_tennis_prediction(
         elo_p1 = int(_clamp(float(elo_p1_raw), 1100.0, 2400.0))
         elo_p2 = int(_clamp(float(elo_p2_raw), 1100.0, 2400.0))
         expected_p1 = 1.0 / (1.0 + 10.0 ** ((elo_p2 - elo_p1) / 400.0))
-        prob_p1 = round(_clamp(expected_p1 * 100.0, 10.0, 90.0), 1)
-        prob_p2 = round(100.0 - prob_p1, 1)
+        prob_p1 = round(_clamp(expected_p1 * 100.0, 12.0, 88.0), 1)
+        prob_p2 = round(max(0.0, 100.0 - prob_p1), 1)
     else:
         elo_p1 = 1520
         elo_p2 = 1520
-        prob_p1 = 52.0
-        prob_p2 = 48.0
+        prob_p1 = 50.0
+        prob_p2 = 50.0
 
     if prob_p1 >= prob_p2:
         winner_pick = f"Victoire {player1}"
-        winner_rel = prob_p1
+        winner_rel = round(_clamp(prob_p1 * (1.0 if has_real_elo else 0.85), 35.0, 86.0), 1)
     else:
         winner_pick = f"Victoire {player2}"
-        winner_rel = prob_p2
+        winner_rel = round(_clamp(prob_p2 * (1.0 if has_real_elo else 0.85), 35.0, 86.0), 1)
 
     diff_prob = abs(prob_p1 - prob_p2)
     if not has_real_elo:
         sets_pick = "3 sets"
-        sets_rel = 54.0
+        sets_rel = 52.0
     elif diff_prob >= 24.0:
         sets_pick = "2 sets secs"
-        sets_rel = round(_clamp(55.0 + diff_prob * 0.55, 55.0, 78.0), 1)
+        sets_rel = round(_clamp(55.0 + diff_prob * 0.50, 55.0, 76.0), 1)
     else:
         sets_pick = "3 sets"
-        sets_rel = round(_clamp(53.0 + (24.0 - diff_prob) * 0.45, 53.0, 68.0), 1)
+        sets_rel = round(_clamp(53.0 + (24.0 - diff_prob) * 0.40, 53.0, 68.0), 1)
 
     iso_kickoff = _normalize_iso_utc(kickoff_utc)
 
@@ -528,7 +538,7 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
 
             h_stats: dict[str, float] | None = None
             a_stats: dict[str, float] | None = None
-            if comp_code and len(standings_cache) < 8:
+            if comp_code and len(standings_cache) < 12:
                 comp_teams = _fetch_competition_team_metrics(
                     client, football_key, comp_code, standings_cache
                 )
@@ -564,7 +574,7 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
             )
             results.append(pred)
 
-            if len(results) >= 30:
+            if len(results) >= 40:
                 break
 
         print(f"[BMED] {len(results)} match(s) de football récupéré(s).")
@@ -651,7 +661,7 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                             elo_p2_raw=elo2,
                         )
                     )
-                    if len(parsed) >= 25:
+                    if len(parsed) >= 30:
                         print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via ESPN.")
                         return parsed
         except Exception as exc:
@@ -837,7 +847,7 @@ def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> lis
                 )
             )
 
-            if len(parsed) >= 25:
+            if len(parsed) >= 30:
                 break
 
         if parsed:
@@ -857,32 +867,29 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
         _fetch_live_tennis_api_matches(client, tennis_key),
     ):
         for item in source_list:
-            p1 = str(item.get("player1") or "").lower().strip()
-            p2 = str(item.get("player2") or "").lower().strip()
+            p1 = str(item.get("player1") or "").strip()
+            p2 = str(item.get("player2") or "").strip()
             if not _is_valid_participant_name(p1) or not _is_valid_participant_name(p2):
                 continue
-            pair_key = "::".join(sorted([p1, p2]))
+            pair_key = "::".join(sorted([p1.lower(), p2.lower()]))
             if pair_key in seen_pairs:
                 continue
             seen_pairs.add(pair_key)
             combined.append(item)
-            if len(combined) >= 25:
+            if len(combined) >= 30:
                 return combined
 
     return combined
 
 
-def _sort_key_closest_first(item: dict[str, Any]) -> tuple[int, float]:
+def _sort_key_competition_then_datetime(item: dict[str, Any]) -> tuple[str, int, float, str]:
+    comp = str(item.get("competition") or item.get("tournament") or "Autres").strip().lower()
     raw_dt = item.get("kickoff_utc") or item.get("start_time") or ""
-    if raw_dt:
-        try:
-            dt = datetime.fromisoformat(str(raw_dt).replace("Z", "+00:00"))
-            if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
-            return (0, dt.timestamp())
-        except ValueError:
-            pass
-    return (1, float("inf"))
+    dt = _parse_iso_utc(raw_dt)
+    match_name = str(item.get("match") or "").strip().lower()
+    if dt is not None:
+        return (comp, 0, dt.timestamp(), match_name)
+    return (comp, 1, float("inf"), match_name)
 
 
 def _fallback_sample_predictions() -> list[dict[str, Any]]:
@@ -942,7 +949,7 @@ def build_predictions_payload() -> dict[str, Any]:
         used_fallback = True
         print("[BMED] Utilisation des pronostics de test (ALLOW_TEST_FALLBACK=true).")
 
-    predictions.sort(key=_sort_key_closest_first)
+    predictions.sort(key=_sort_key_competition_then_datetime)
 
     return {
         "source": "BMED",
