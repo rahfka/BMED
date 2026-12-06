@@ -304,6 +304,16 @@ def _compute_football_prediction(
     }
 
 
+def _rank_to_elo(rank_val: Any) -> int | None:
+    try:
+        r = int(rank_val)
+        if r <= 0:
+            return None
+        return int(_clamp(1920.0 - math.log2(r + 1) * 62.0, 1320.0, 1920.0))
+    except (TypeError, ValueError):
+        return None
+
+
 def _compute_tennis_prediction(
     player1: str,
     player2: str,
@@ -356,7 +366,7 @@ def _compute_tennis_prediction(
         "start_time": iso_kickoff,
         "prediction": winner_pick,
         "reliability": winner_rel,
-        "data_quality": "elo" if has_real_elo else "baseline_no_elo",
+        "data_quality": "rank_elo" if has_real_elo else "baseline_no_elo",
         "sets_prediction": sets_pick,
         "sets_reliability": sets_rel,
         "details": {
@@ -573,14 +583,16 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                     if len(competitors) < 2:
                         continue
 
+                    c0 = competitors[0]
+                    c1 = competitors[1]
                     p1 = str(
-                        ((competitors[0].get("athlete") or {}).get("displayName"))
-                        or ((competitors[0].get("team") or {}).get("displayName"))
+                        ((c0.get("athlete") or {}).get("displayName"))
+                        or ((c0.get("team") or {}).get("displayName"))
                         or ""
                     ).strip()
                     p2 = str(
-                        ((competitors[1].get("athlete") or {}).get("displayName"))
-                        or ((competitors[1].get("team") or {}).get("displayName"))
+                        ((c1.get("athlete") or {}).get("displayName"))
+                        or ((c1.get("team") or {}).get("displayName"))
                         or ""
                     ).strip()
                     if not p1 or not p2:
@@ -591,6 +603,11 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                         continue
                     seen_matches.add(match_key)
 
+                    rank1 = (c0.get("curatedRank") or {}).get("current") or c0.get("rank")
+                    rank2 = (c1.get("curatedRank") or {}).get("current") or c1.get("rank")
+                    elo1 = _rank_to_elo(rank1)
+                    elo2 = _rank_to_elo(rank2)
+
                     comp_date = str(comp.get("date") or ev_date or "")
                     parsed.append(
                         _compute_tennis_prediction(
@@ -598,6 +615,8 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                             player2=p2,
                             tournament=f"{tour_label} · {ev_name}",
                             kickoff_utc=comp_date,
+                            elo_p1_raw=elo1,
+                            elo_p2_raw=elo2,
                         )
                     )
                     if len(parsed) >= 25:
@@ -714,11 +733,7 @@ def _extract_tennis_items(data: Any) -> list[dict[str, Any]]:
     return items
 
 
-def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[str, Any]]:
-    espn_matches = _fetch_espn_tennis_matches(client)
-    if espn_matches:
-        return espn_matches
-
+def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> list[dict[str, Any]]:
     if not tennis_key:
         return []
 
@@ -770,12 +785,17 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
             tour = _extract_tournament_name(item, "ATP/WTA")
             kickoff = _extract_kickoff_from_tennis_item(item, date_iso)
 
+            rank1 = item.get("player1_rank") or item.get("p1_rank") or item.get("home_rank")
+            rank2 = item.get("player2_rank") or item.get("p2_rank") or item.get("away_rank")
+
             parsed.append(
                 _compute_tennis_prediction(
                     player1=p1,
                     player2=p2,
                     tournament=tour,
                     kickoff_utc=kickoff,
+                    elo_p1_raw=_rank_to_elo(rank1),
+                    elo_p2_raw=_rank_to_elo(rank2),
                 )
             )
 
@@ -784,11 +804,32 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
 
         if parsed:
             print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via {LIVE_TENNIS_URL}.")
-            return parsed
+        return parsed
     except Exception as exc:
         print(f"[BMED] Erreur récupération tennis ({LIVE_TENNIS_URL}) : {exc}")
+        return []
 
-    return []
+
+def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[str, Any]]:
+    combined: list[dict[str, Any]] = []
+    seen_pairs: set[str] = set()
+
+    for source_list in (
+        _fetch_espn_tennis_matches(client),
+        _fetch_live_tennis_api_matches(client, tennis_key),
+    ):
+        for item in source_list:
+            p1 = str(item.get("player1") or "").lower().strip()
+            p2 = str(item.get("player2") or "").lower().strip()
+            pair_key = "::".join(sorted([p1, p2]))
+            if not p1 or not p2 or pair_key in seen_pairs:
+                continue
+            seen_pairs.add(pair_key)
+            combined.append(item)
+            if len(combined) >= 25:
+                return combined
+
+    return combined
 
 
 def _sort_key_closest_first(item: dict[str, Any]) -> tuple[int, float]:
