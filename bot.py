@@ -1,6 +1,9 @@
+import hashlib
 import json
 import math
 import os
+import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -189,13 +192,122 @@ def _clamp(val: float, low: float, high: float) -> float:
     return max(low, min(high, val))
 
 
+def _strip_accents_and_punct(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text or "")
+    no_accents = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", no_accents.lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _team_lookup_keys(team_obj: dict[str, Any], fallback_name: str = "") -> list[str]:
+    raw_names = [
+        str(team_obj.get("name") or ""),
+        str(team_obj.get("shortName") or ""),
+        str(team_obj.get("tla") or ""),
+        fallback_name,
+    ]
+    stop_words = {
+        "fc",
+        "afc",
+        "cf",
+        "sc",
+        "ac",
+        "as",
+        "rc",
+        "cd",
+        "ud",
+        "sd",
+        "ssc",
+        "fbc",
+        "sv",
+        "vfb",
+        "fsv",
+        "tsg",
+        "rb",
+        "ogc",
+        "los",
+        "stade",
+        "olympique",
+        "athletic",
+        "atletico",
+        "deportivo",
+        "real",
+        "club",
+        "united",
+        "city",
+        "town",
+        "rovers",
+        "wanderers",
+        "albion",
+        "athletic",
+        "hotspur",
+        "county",
+        "borough",
+        "argyle",
+        "latics",
+        "forest",
+        "villa",
+        "palace",
+        "wednesday",
+        "north",
+        "south",
+        "east",
+        "west",
+    }
+    keys: list[str] = []
+    seen: set[str] = set()
+
+    for rn in raw_names:
+        norm = _strip_accents_and_punct(rn)
+        if norm and norm not in seen:
+            seen.add(norm)
+            keys.append(norm)
+        tokens = [tok for tok in norm.split() if tok not in stop_words and len(tok) >= 2]
+        if tokens:
+            joined = " ".join(tokens)
+            if joined not in seen:
+                seen.add(joined)
+                keys.append(joined)
+            first_tok = tokens[0]
+            if len(first_tok) >= 3 and first_tok not in seen:
+                seen.add(first_tok)
+                keys.append(first_tok)
+
+    return keys
+
+
+def _match_team_stats(
+    team_map: dict[str, dict[str, float]],
+    team_obj: dict[str, Any],
+    fallback_name: str,
+) -> dict[str, float] | None:
+    if not team_map:
+        return None
+    keys = _team_lookup_keys(team_obj, fallback_name)
+    for k in keys:
+        if k in team_map:
+            return team_map[k]
+    for k in keys:
+        if len(k) >= 4:
+            for map_key, stats in team_map.items():
+                if len(map_key) >= 4 and (k in map_key or map_key in k):
+                    return stats
+    return None
+
+
+def _pseudo_team_offset(team_name: str) -> float:
+    digest = hashlib.sha256(_strip_accents_and_punct(team_name).encode("utf-8")).hexdigest()
+    val = int(digest[:8], 16) / 0xFFFFFFFF
+    return round((val - 0.5) * 0.24, 3)
+
+
 def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
     c = (competition or "").lower()
     if any(k in c for k in ("bundesliga", "eredivisie")):
         return (1.05, 1.05, 1.15)
     if any(k in c for k in ("champions", "europa", "conference")):
         return (1.00, 1.04, 1.25)
-    if any(k in c for k in ("ligue 1", "serie a", "la liga", "premier league")):
+    if any(k in c for k in ("ligue 1", "serie a", "la liga", "premier league", "championship")):
         return (0.96, 1.05, 1.35)
     return (0.95, 1.04, 1.30)
 
@@ -227,6 +339,9 @@ def _compute_football_prediction(
         )
     )
 
+    home_offset = _pseudo_team_offset(home)
+    away_offset = _pseudo_team_offset(away)
+
     if home_attack_xg is not None and away_defense_xg is not None:
         xg_home = _clamp(
             (0.55 * float(home_attack_xg) + 0.45 * float(away_defense_xg)) * home_adv * goal_scale,
@@ -237,7 +352,7 @@ def _compute_football_prediction(
         s_h = _clamp(float(home_strength_raw), 0.65, 1.85)
         xg_home = _clamp(1.15 * s_h * home_adv * goal_scale, 0.40, 3.20)
     else:
-        xg_home = _clamp(1.12 * home_adv * goal_scale, 0.50, 2.50)
+        xg_home = _clamp((1.12 + home_offset) * home_adv * goal_scale, 0.55, 2.40)
 
     if away_attack_xg is not None and home_defense_xg is not None:
         xg_away = _clamp(
@@ -249,12 +364,11 @@ def _compute_football_prediction(
         s_a = _clamp(float(away_strength_raw), 0.65, 1.85)
         xg_away = _clamp(1.05 * s_a * goal_scale, 0.30, 2.90)
     else:
-        xg_away = _clamp(1.04 * goal_scale, 0.40, 2.40)
+        xg_away = _clamp((1.04 + away_offset) * goal_scale, 0.45, 2.25)
 
     xg_home = round(xg_home, 2)
     xg_away = round(xg_away, 2)
 
-    # Ajustement réaliste du match nul (parité d'xG + scores bas fréquents en football)
     xg_diff = abs(xg_home - xg_away)
     total_xg = xg_home + xg_away
     parity_draw_boost = 1.0 + max(0.0, (0.75 - xg_diff) * 0.75)
@@ -293,8 +407,6 @@ def _compute_football_prediction(
     draw_prob = round(prob_d_exact * 100.0, 1)
     away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
 
-    # Sélection du pronostic sur les probabilités exactes (évite les faux écarts dus à l'arrondi)
-    # et donne une légère prime de "match serré" au nul quand l'écart est très faible
     close_match_bonus = 0.015 if xg_diff <= 0.25 else 0.0
     effective_draw = prob_d_exact + close_match_bonus
 
@@ -465,7 +577,8 @@ def _fetch_competition_team_metrics(
         for st in standings:
             if not isinstance(st, dict):
                 continue
-            if str(st.get("type") or "TOTAL").upper() != "TOTAL":
+            st_type = str(st.get("type") or "TOTAL").upper()
+            if st_type not in {"TOTAL", "HOME", "AWAY"}:
                 continue
             for row in st.get("table") or []:
                 if not isinstance(row, dict):
@@ -486,10 +599,9 @@ def _fetch_competition_team_metrics(
                     "attack_xg": round(attack_pg, 3),
                     "defense_xg": round(defense_pg, 3),
                 }
-                for name_key in ("name", "shortName", "tla"):
-                    nm = str(team_obj.get(name_key) or "").strip().lower()
-                    if nm:
-                        team_map[nm] = entry
+                for key in _team_lookup_keys(team_obj):
+                    if key and key not in team_map:
+                        team_map[key] = entry
     except Exception as exc:
         print(f"[BMED] Classement {comp_code} indisponible : {exc}")
 
@@ -552,26 +664,12 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
 
             h_stats: dict[str, float] | None = None
             a_stats: dict[str, float] | None = None
-            if comp_code and len(standings_cache) < 12:
+            if comp_code and len(standings_cache) < 15:
                 comp_teams = _fetch_competition_team_metrics(
                     client, football_key, comp_code, standings_cache
                 )
-                for k in (
-                    str(home_obj.get("shortName") or "").lower(),
-                    str(home_obj.get("name") or "").lower(),
-                    str(home_obj.get("tla") or "").lower(),
-                ):
-                    if k and k in comp_teams:
-                        h_stats = comp_teams[k]
-                        break
-                for k in (
-                    str(away_obj.get("shortName") or "").lower(),
-                    str(away_obj.get("name") or "").lower(),
-                    str(away_obj.get("tla") or "").lower(),
-                ):
-                    if k and k in comp_teams:
-                        a_stats = comp_teams[k]
-                        break
+                h_stats = _match_team_stats(comp_teams, home_obj, home)
+                a_stats = _match_team_stats(comp_teams, away_obj, away)
 
             pred = _compute_football_prediction(
                 home=home,
