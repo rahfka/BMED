@@ -88,7 +88,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            gap: 12px;
+            margin-bottom: 10px;
         }
 
         .match-title { font-size: 1.25em; font-weight: 600; }
@@ -99,6 +100,7 @@
             font-size: 0.75em;
             font-weight: 600;
             text-transform: uppercase;
+            white-space: nowrap;
         }
         .sport-tag.football { background: #2E7D32; color: #E8F5E9; }
         .sport-tag.tennis { background: #1565C0; color: #E3F2FD; }
@@ -106,7 +108,14 @@
         .competition {
             font-size: 0.9em;
             color: var(--text-secondary);
-            margin-bottom: 20px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .match-time {
+            font-size: 0.85em;
+            color: var(--accent-orange);
+            margin-bottom: 18px;
             font-weight: 500;
         }
 
@@ -185,6 +194,44 @@
         let globalData = [];
         let currentSport = 'football';
 
+        function parseKickoffMs(match) {
+            const raw = match.kickoff_utc || match.start_time || '';
+            if (!raw) return Number.POSITIVE_INFINITY;
+            const ms = Date.parse(raw);
+            return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
+        }
+
+        function formatKickoff(match) {
+            const raw = match.kickoff_utc || match.start_time || '';
+            if (!raw) return 'Date et heure non précisées';
+            const dt = new Date(raw);
+            if (Number.isNaN(dt.getTime())) return String(raw);
+            return dt.toLocaleString('fr-FR', {
+                weekday: 'short',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function compareMatchesByCompAndDate(a, b) {
+            const compA = String(a.competition || a.tournament || 'Autres').trim().toLowerCase();
+            const compB = String(b.competition || b.tournament || 'Autres').trim().toLowerCase();
+            if (compA !== compB) {
+                return compA.localeCompare(compB, 'fr');
+            }
+            const timeA = parseKickoffMs(a);
+            const timeB = parseKickoffMs(b);
+            if (timeA !== timeB) {
+                return timeA - timeB;
+            }
+            const matchA = String(a.match || '').trim().toLowerCase();
+            const matchB = String(b.match || '').trim().toLowerCase();
+            return matchA.localeCompare(matchB, 'fr');
+        }
+
         function switchTab(sport) {
             currentSport = sport;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -201,7 +248,10 @@
             container.innerHTML = '';
             container.className = '';
 
-            const filteredData = globalData.filter(m => m.sport === filterSport);
+            const filteredData = globalData
+                .filter(m => m.sport === filterSport)
+                .slice()
+                .sort(compareMatchesByCompAndDate);
 
             if (filteredData.length === 0) {
                 container.innerHTML = `<div class="message">Aucun match de ${filterSport} à venir pour le moment.</div>`;
@@ -217,6 +267,7 @@
                     ? `${match.player1 || ''} vs ${match.player2 || ''}`
                     : `${match.home || ''} vs ${match.away || ''}`;
                 const relVal = Number(match.reliability ?? 50);
+                const formattedDate = formatKickoff(match);
 
                 let extraPrediction = '';
                 let detailsHtml = '';
@@ -278,6 +329,7 @@
                         <span class="sport-tag ${match.sport}">${match.sport}</span>
                     </div>
                     <div class="competition">${match.competition || ''}</div>
+                    <div class="match-time">🕒 ${formattedDate}</div>
 
                     <div class="prediction-box">
                         <div class="prediction-row" style="flex-direction: column; align-items: flex-start; gap: 5px; margin-bottom: 15px; border: none;">
