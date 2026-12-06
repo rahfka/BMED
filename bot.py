@@ -190,12 +190,12 @@ def _clamp(val: float, low: float, high: float) -> float:
 def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
     c = (competition or "").lower()
     if any(k in c for k in ("bundesliga", "eredivisie")):
-        return (1.06, 1.06, 1.02)
+        return (1.06, 1.06, 1.12)
     if any(k in c for k in ("champions", "europa", "conference")):
-        return (1.02, 1.05, 1.05)
+        return (1.02, 1.05, 1.18)
     if any(k in c for k in ("ligue 1", "serie a", "la liga", "premier league")):
-        return (0.98, 1.06, 1.12)
-    return (0.96, 1.05, 1.10)
+        return (0.98, 1.06, 1.28)
+    return (0.96, 1.05, 1.24)
 
 
 def _compute_football_prediction(
@@ -252,9 +252,11 @@ def _compute_football_prediction(
     xg_home = round(xg_home, 2)
     xg_away = round(xg_away, 2)
 
-    # Bonus de match nul quand l'écart d'xG entre les deux équipes est faible
+    # Ajustement réaliste du match nul (parité d'xG + scores bas fréquents en football)
     xg_diff = abs(xg_home - xg_away)
-    parity_draw_boost = 1.0 + max(0.0, (0.45 - xg_diff) * 0.45)
+    total_xg = xg_home + xg_away
+    parity_draw_boost = 1.0 + max(0.0, (0.65 - xg_diff) * 0.65)
+    low_scoring_boost = 1.0 + max(0.0, (2.35 - total_xg) * 0.18)
 
     max_goals = 7
     p_home = 0.0
@@ -270,7 +272,8 @@ def _compute_football_prediction(
             if gh > ga:
                 p_home += p_cell
             elif gh == ga:
-                p_draw += p_cell * draw_mult * parity_draw_boost
+                score_weight = 1.18 if gh <= 1 else (1.05 if gh == 2 else 0.90)
+                p_draw += p_cell * draw_mult * parity_draw_boost * low_scoring_boost * score_weight
             else:
                 p_away += p_cell
             if (gh + ga) >= 3:
@@ -929,7 +932,7 @@ def build_predictions_payload() -> dict[str, Any]:
     predictions: list[dict[str, Any]] = []
     used_fallback = False
 
-    with httpx.Client() as client:
+    with httpx.Client(follow_redirects=True) as client:
         football_key = request_api_key_from_brainbot(
             client,
             key_name="FOOTBALL_DATA_KEY",
