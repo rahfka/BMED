@@ -162,7 +162,6 @@ def _clamp(val: float, low: float, high: float) -> float:
 
 
 def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
-    """Retourne (facteur_xg_global, avantage_domicile, biais_nul)."""
     c = (competition or "").lower()
     if any(k in c for k in ("bundesliga", "eredivisie")):
         return (1.08, 1.10, 0.90)
@@ -255,7 +254,6 @@ def _compute_football_prediction(
         draw_prob = round((p_draw / total_raw) * 100.0, 1)
         away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
 
-    # Plafond de prudence quand aucune donnée statistique détaillée n'est disponible
     max_cap = 88.0 if has_real_metrics else 68.0
     min_floor = 6.0
 
@@ -291,7 +289,7 @@ def _compute_football_prediction(
         "start_time": iso_kickoff,
         "prediction": pick,
         "reliability": rel,
-        "data_quality": "stats" if has_real_metrics else "baseline_no_stats",
+        "data_quality": "standings_stats" if has_real_metrics else "baseline_no_stats",
         "goals_prediction": goals_pick,
         "goals_reliability": goals_rel,
         "details": {
@@ -370,6 +368,75 @@ def _compute_tennis_prediction(
     }
 
 
+def _form_bonus(form_str: str | None) -> float:
+    if not form_str:
+        return 0.0
+    tokens = [t.strip().upper() for t in str(form_str).replace(",", " ").split() if t.strip()]
+    if not tokens:
+        return 0.0
+    recent = tokens[-5:]
+    pts = sum(3.0 if t == "W" else (1.0 if t == "D" else 0.0) for t in recent)
+    avg_pts = pts / len(recent)
+    return _clamp((avg_pts - 1.35) * 0.10, -0.15, 0.15)
+
+
+def _fetch_competition_team_metrics(
+    client: httpx.Client,
+    football_key: str,
+    comp_code: str,
+    cache: dict[str, dict[str, dict[str, float]]],
+) -> dict[str, dict[str, float]]:
+    if comp_code in cache:
+        return cache[comp_code]
+
+    team_map: dict[str, dict[str, float]] = {}
+    try:
+        resp = client.get(
+            f"https://api.football-data.org/v4/competitions/{comp_code}/standings",
+            headers={"X-Auth-Token": football_key},
+            timeout=15.0,
+        )
+        if resp.status_code != 200:
+            cache[comp_code] = team_map
+            return team_map
+
+        payload = resp.json() if isinstance(resp.json(), dict) else {}
+        standings = payload.get("standings") or []
+        for st in standings:
+            if not isinstance(st, dict):
+                continue
+            if str(st.get("type") or "TOTAL").upper() != "TOTAL":
+                continue
+            for row in st.get("table") or []:
+                if not isinstance(row, dict):
+                    continue
+                team_obj = row.get("team") or {}
+                played = max(1, int(row.get("playedGames") or 1))
+                gf = float(row.get("goalsFor") or 0.0)
+                ga = float(row.get("goalsAgainst") or 0.0)
+                pos = int(row.get("position") or 10)
+                attack_pg = _clamp(gf / played, 0.45, 3.10)
+                defense_pg = _clamp(ga / played, 0.40, 2.80)
+                pos_factor = _clamp(1.22 - (pos - 1) * 0.025, 0.75, 1.25)
+                form_adj = _form_bonus(row.get("form"))
+                strength = _clamp(pos_factor + form_adj, 0.70, 1.55)
+
+                entry = {
+                    "strength": round(strength, 3),
+                    "attack_xg": round(attack_pg, 3),
+                    "defense_xg": round(defense_pg, 3),
+                }
+                for name_key in ("name", "shortName", "tla"):
+                    nm = str(team_obj.get(name_key) or "").strip().lower()
+                    if nm:
+                        team_map[nm] = entry
+    except Exception as exc:
+        print(f"[BMED] Classement {comp_code} indisponible : {exc}")
+
+    cache[comp_code] = team_map
+    return team_map
+
+
 def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dict[str, Any]]:
     if not football_key:
         print("[BMED] Aucune clé football disponible.")
@@ -394,6 +461,7 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
         matches = payload.get("matches") or []
         results: list[dict[str, Any]] = []
         seen_matches: set[str] = set()
+        standings_cache: dict[str, dict[str, dict[str, float]]] = {}
 
         for m in matches:
             if not isinstance(m, dict):
@@ -402,16 +470,10 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
             if status in {"FINISHED", "CANCELLED", "POSTPONED", "SUSPENDED"}:
                 continue
 
-            home = (
-                (m.get("homeTeam") or {}).get("shortName")
-                or (m.get("homeTeam") or {}).get("name")
-                or ""
-            ).strip()
-            away = (
-                (m.get("awayTeam") or {}).get("shortName")
-                or (m.get("awayTeam") or {}).get("name")
-                or ""
-            ).strip()
+            home_obj = m.get("homeTeam") or {}
+            away_obj = m.get("awayTeam") or {}
+            home = str(home_obj.get("shortName") or home_obj.get("name") or "").strip()
+            away = str(away_obj.get("shortName") or away_obj.get("name") or "").strip()
             if not home or not away:
                 continue
 
@@ -420,8 +482,33 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
                 continue
             seen_matches.add(match_key)
 
-            comp = ((m.get("competition") or {}).get("name") or "Football").strip()
+            comp_obj = m.get("competition") or {}
+            comp = str(comp_obj.get("name") or "Football").strip()
+            comp_code = str(comp_obj.get("code") or "").strip()
             utc_date = str(m.get("utcDate") or "")
+
+            h_stats: dict[str, float] | None = None
+            a_stats: dict[str, float] | None = None
+            if comp_code and len(standings_cache) < 8:
+                comp_teams = _fetch_competition_team_metrics(
+                    client, football_key, comp_code, standings_cache
+                )
+                for k in (
+                    str(home_obj.get("shortName") or "").lower(),
+                    str(home_obj.get("name") or "").lower(),
+                    str(home_obj.get("tla") or "").lower(),
+                ):
+                    if k and k in comp_teams:
+                        h_stats = comp_teams[k]
+                        break
+                for k in (
+                    str(away_obj.get("shortName") or "").lower(),
+                    str(away_obj.get("name") or "").lower(),
+                    str(away_obj.get("tla") or "").lower(),
+                ):
+                    if k and k in comp_teams:
+                        a_stats = comp_teams[k]
+                        break
 
             pred = _compute_football_prediction(
                 home=home,
@@ -429,6 +516,12 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
                 competition=comp,
                 status=status,
                 kickoff_utc=utc_date,
+                home_strength_raw=h_stats["strength"] if h_stats else None,
+                away_strength_raw=a_stats["strength"] if a_stats else None,
+                home_attack_xg=h_stats["attack_xg"] if h_stats else None,
+                away_attack_xg=a_stats["attack_xg"] if a_stats else None,
+                home_defense_xg=h_stats["defense_xg"] if h_stats else None,
+                away_defense_xg=a_stats["defense_xg"] if a_stats else None,
             )
             results.append(pred)
 
