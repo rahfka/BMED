@@ -355,7 +355,7 @@
 
         async function fetchPredictions() {
             try {
-                const response = await fetch(API_URL);
+                const response = await fetch(API_URL, { cache: 'no-store' });
                 if (!response.ok) throw new Error('Erreur serveur');
                 const raw = await response.json();
 
