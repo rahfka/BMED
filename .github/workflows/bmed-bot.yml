@@ -37,8 +37,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add predictions.json
           if ! git diff --staged --quiet; then
+            git pull --rebase origin main || true
             git commit -m "chore(bmed): update predictions [skip ci]"
             git push
           fi
