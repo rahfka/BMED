@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-05 22:31:55 UTC",
-  "timestamp": "2026-12-05 22:31:55 UTC",
+  "generated_at": "2026-12-06 01:22:28 UTC",
+  "timestamp": "2026-12-06 01:22:28 UTC",
   "count": 33,
   "predictions": [
     {
@@ -24,29 +24,6 @@
         "elo_p2": 1612,
         "prob_p1": 50.0,
         "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "football",
-      "competition": "Primeira Liga",
-      "home": "Braga",
-      "away": "Arouca",
-      "match": "Braga vs Arouca",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-05T20:30:00+00:00",
-      "start_time": "2026-12-05T20:30:00+00:00",
-      "prediction": "1 (Braga)",
-      "reliability": 36.5,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 56.2,
-      "details": {
-        "home_win": 36.5,
-        "draw": 27.5,
-        "away_win": 36.0,
-        "xg_home": 1.22,
-        "xg_away": 1.21,
-        "over_2_5": 43.8,
-        "under_2_5": 56.2
       }
     },
     {
@@ -190,52 +167,6 @@
     {
       "sport": "football",
       "competition": "Premier League",
-      "home": "Everton",
-      "away": "Fulham",
-      "match": "Everton vs Fulham",
-      "status": "TIMED",
-      "kickoff_utc": "2026-12-06T14:00:00+00:00",
-      "start_time": "2026-12-06T14:00:00+00:00",
-      "prediction": "1 (Everton)",
-      "reliability": 57.2,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 52.4,
-      "details": {
-        "home_win": 57.2,
-        "draw": 23.8,
-        "away_win": 19.0,
-        "xg_home": 1.71,
-        "xg_away": 0.87,
-        "over_2_5": 47.6,
-        "under_2_5": 52.4
-      }
-    },
-    {
-      "sport": "football",
-      "competition": "Ligue 1",
-      "home": "Troyes",
-      "away": "Olympique Lyon",
-      "match": "Troyes vs Olympique Lyon",
-      "status": "TIMED",
-      "kickoff_utc": "2026-12-06T14:00:00+00:00",
-      "start_time": "2026-12-06T14:00:00+00:00",
-      "prediction": "1 (Troyes)",
-      "reliability": 39.7,
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 55.9,
-      "details": {
-        "home_win": 39.7,
-        "draw": 27.3,
-        "away_win": 33.0,
-        "xg_home": 1.29,
-        "xg_away": 1.15,
-        "over_2_5": 44.1,
-        "under_2_5": 55.9
-      }
-    },
-    {
-      "sport": "football",
-      "competition": "Premier League",
       "home": "Newcastle",
       "away": "Sunderland",
       "match": "Newcastle vs Sunderland",
@@ -277,6 +208,52 @@
         "xg_away": 0.8,
         "over_2_5": 49.3,
         "under_2_5": 50.7
+      }
+    },
+    {
+      "sport": "football",
+      "competition": "Ligue 1",
+      "home": "Troyes",
+      "away": "Olympique Lyon",
+      "match": "Troyes vs Olympique Lyon",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-06T14:00:00+00:00",
+      "start_time": "2026-12-06T14:00:00+00:00",
+      "prediction": "1 (Troyes)",
+      "reliability": 39.7,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 55.9,
+      "details": {
+        "home_win": 39.7,
+        "draw": 27.3,
+        "away_win": 33.0,
+        "xg_home": 1.29,
+        "xg_away": 1.15,
+        "over_2_5": 44.1,
+        "under_2_5": 55.9
+      }
+    },
+    {
+      "sport": "football",
+      "competition": "Premier League",
+      "home": "Everton",
+      "away": "Fulham",
+      "match": "Everton vs Fulham",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-06T14:00:00+00:00",
+      "start_time": "2026-12-06T14:00:00+00:00",
+      "prediction": "1 (Everton)",
+      "reliability": 57.2,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 52.4,
+      "details": {
+        "home_win": 57.2,
+        "draw": 23.8,
+        "away_win": 19.0,
+        "xg_home": 1.71,
+        "xg_away": 0.87,
+        "over_2_5": 47.6,
+        "under_2_5": 52.4
       }
     },
     {
@@ -457,29 +434,6 @@
     },
     {
       "sport": "football",
-      "competition": "Bundesliga",
-      "home": "Elversberg",
-      "away": "Stuttgart",
-      "match": "Elversberg vs Stuttgart",
-      "status": "TIMED",
-      "kickoff_utc": "2026-12-06T16:30:00+00:00",
-      "start_time": "2026-12-06T16:30:00+00:00",
-      "prediction": "1 (Elversberg)",
-      "reliability": 76.3,
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 60.8,
-      "details": {
-        "home_win": 76.3,
-        "draw": 15.3,
-        "away_win": 8.4,
-        "xg_home": 2.47,
-        "xg_away": 0.69,
-        "over_2_5": 60.8,
-        "under_2_5": 39.2
-      }
-    },
-    {
-      "sport": "football",
       "competition": "Premier League",
       "home": "Tottenham",
       "away": "Arsenal",
@@ -499,6 +453,29 @@
         "xg_away": 1.09,
         "over_2_5": 44.3,
         "under_2_5": 55.7
+      }
+    },
+    {
+      "sport": "football",
+      "competition": "Bundesliga",
+      "home": "Elversberg",
+      "away": "Stuttgart",
+      "match": "Elversberg vs Stuttgart",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-06T16:30:00+00:00",
+      "start_time": "2026-12-06T16:30:00+00:00",
+      "prediction": "1 (Elversberg)",
+      "reliability": 76.3,
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 60.8,
+      "details": {
+        "home_win": 76.3,
+        "draw": 15.3,
+        "away_win": 8.4,
+        "xg_home": 2.47,
+        "xg_away": 0.69,
+        "over_2_5": 60.8,
+        "under_2_5": 39.2
       }
     },
     {
@@ -752,6 +729,29 @@
         "xg_away": 0.86,
         "over_2_5": 47.4,
         "under_2_5": 52.6
+      }
+    },
+    {
+      "sport": "football",
+      "competition": "UEFA Champions League",
+      "home": "Viking",
+      "away": "Feyenoord",
+      "match": "Viking vs Feyenoord",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-08T17:45:00+00:00",
+      "start_time": "2026-12-08T17:45:00+00:00",
+      "prediction": "2 (Feyenoord)",
+      "reliability": 39.0,
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 51.6,
+      "details": {
+        "home_win": 34.7,
+        "draw": 26.3,
+        "away_win": 39.0,
+        "xg_home": 1.26,
+        "xg_away": 1.35,
+        "over_2_5": 48.4,
+        "under_2_5": 51.6
       }
     }
   ]
