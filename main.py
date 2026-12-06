@@ -5,7 +5,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -42,6 +42,7 @@ def health():
 @app.get("/predictions")
 def get_predictions():
     predictions_path = BASE_DIR / "predictions.json"
+    headers = {"Cache-Control": "no-store, no-cache, must-revalidate"}
     try:
         with predictions_path.open("r", encoding="utf-8") as f:
             data = json.load(f)
@@ -52,9 +53,12 @@ def get_predictions():
             )
             data["predictions"] = sorted_preds
             data["count"] = len(sorted_preds)
-        return data
+        return JSONResponse(content=data, headers=headers)
     except FileNotFoundError:
-        return {"error": "Aucune prédiction trouvée.", "count": 0, "predictions": []}
+        return JSONResponse(
+            content={"error": "Aucune prédiction trouvée.", "count": 0, "predictions": []},
+            headers=headers,
+        )
 
 
 @app.get("/")
