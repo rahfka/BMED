@@ -2,11 +2,13 @@ import json
 import math
 import os
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 import httpx
 
-PREDICTIONS_FILE = "predictions.json"
+BASE_DIR = Path(__file__).resolve().parent
+PREDICTIONS_FILE = str(BASE_DIR / "predictions.json")
 BOT_NAME = "bmed"
 LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
 ESPN_TENNIS_URLS = [
@@ -190,12 +192,12 @@ def _clamp(val: float, low: float, high: float) -> float:
 def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
     c = (competition or "").lower()
     if any(k in c for k in ("bundesliga", "eredivisie")):
-        return (1.06, 1.06, 1.12)
+        return (1.05, 1.05, 1.15)
     if any(k in c for k in ("champions", "europa", "conference")):
-        return (1.02, 1.05, 1.18)
+        return (1.00, 1.04, 1.25)
     if any(k in c for k in ("ligue 1", "serie a", "la liga", "premier league")):
-        return (0.98, 1.06, 1.28)
-    return (0.96, 1.05, 1.24)
+        return (0.96, 1.05, 1.35)
+    return (0.95, 1.04, 1.30)
 
 
 def _compute_football_prediction(
@@ -227,27 +229,27 @@ def _compute_football_prediction(
 
     if home_attack_xg is not None and away_defense_xg is not None:
         xg_home = _clamp(
-            (0.58 * float(home_attack_xg) + 0.42 * float(away_defense_xg)) * home_adv * goal_scale,
+            (0.55 * float(home_attack_xg) + 0.45 * float(away_defense_xg)) * home_adv * goal_scale,
             0.40,
             3.20,
         )
     elif home_strength_raw is not None:
         s_h = _clamp(float(home_strength_raw), 0.65, 1.85)
-        xg_home = _clamp(1.20 * s_h * home_adv * goal_scale, 0.40, 3.20)
+        xg_home = _clamp(1.15 * s_h * home_adv * goal_scale, 0.40, 3.20)
     else:
-        xg_home = _clamp(1.18 * home_adv * goal_scale, 0.50, 2.50)
+        xg_home = _clamp(1.12 * home_adv * goal_scale, 0.50, 2.50)
 
     if away_attack_xg is not None and home_defense_xg is not None:
         xg_away = _clamp(
-            (0.58 * float(away_attack_xg) + 0.42 * float(home_defense_xg)) * goal_scale,
+            (0.55 * float(away_attack_xg) + 0.45 * float(home_defense_xg)) * goal_scale,
             0.30,
             2.90,
         )
     elif away_strength_raw is not None:
         s_a = _clamp(float(away_strength_raw), 0.65, 1.85)
-        xg_away = _clamp(1.08 * s_a * goal_scale, 0.30, 2.90)
+        xg_away = _clamp(1.05 * s_a * goal_scale, 0.30, 2.90)
     else:
-        xg_away = _clamp(1.05 * goal_scale, 0.40, 2.40)
+        xg_away = _clamp(1.04 * goal_scale, 0.40, 2.40)
 
     xg_home = round(xg_home, 2)
     xg_away = round(xg_away, 2)
@@ -255,13 +257,13 @@ def _compute_football_prediction(
     # Ajustement réaliste du match nul (parité d'xG + scores bas fréquents en football)
     xg_diff = abs(xg_home - xg_away)
     total_xg = xg_home + xg_away
-    parity_draw_boost = 1.0 + max(0.0, (0.65 - xg_diff) * 0.65)
-    low_scoring_boost = 1.0 + max(0.0, (2.35 - total_xg) * 0.18)
+    parity_draw_boost = 1.0 + max(0.0, (0.75 - xg_diff) * 0.75)
+    low_scoring_boost = 1.0 + max(0.0, (2.40 - total_xg) * 0.22)
 
     max_goals = 7
-    p_home = 0.0
-    p_draw = 0.0
-    p_away = 0.0
+    p_home_raw = 0.0
+    p_draw_raw = 0.0
+    p_away_raw = 0.0
     p_over_25 = 0.0
 
     for gh in range(max_goals + 1):
@@ -270,41 +272,50 @@ def _compute_football_prediction(
             pa = _poisson_pmf(ga, xg_away)
             p_cell = ph * pa
             if gh > ga:
-                p_home += p_cell
+                p_home_raw += p_cell
             elif gh == ga:
-                score_weight = 1.18 if gh <= 1 else (1.05 if gh == 2 else 0.90)
-                p_draw += p_cell * draw_mult * parity_draw_boost * low_scoring_boost * score_weight
+                score_weight = 1.22 if gh <= 1 else (1.08 if gh == 2 else 0.90)
+                p_draw_raw += p_cell * draw_mult * parity_draw_boost * low_scoring_boost * score_weight
             else:
-                p_away += p_cell
+                p_away_raw += p_cell
             if (gh + ga) >= 3:
                 p_over_25 += p_cell
 
-    total_raw = p_home + p_draw + p_away
+    total_raw = p_home_raw + p_draw_raw + p_away_raw
     if total_raw <= 0:
-        home_win, draw_prob, away_win = 38.0, 28.0, 34.0
+        prob_h_exact, prob_d_exact, prob_a_exact = 0.36, 0.30, 0.34
     else:
-        home_win = round((p_home / total_raw) * 100.0, 1)
-        draw_prob = round((p_draw / total_raw) * 100.0, 1)
-        away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
+        prob_h_exact = p_home_raw / total_raw
+        prob_d_exact = p_draw_raw / total_raw
+        prob_a_exact = p_away_raw / total_raw
 
-    probs_sorted = sorted([home_win, draw_prob, away_win], reverse=True)
-    margin = probs_sorted[0] - probs_sorted[1]
+    home_win = round(prob_h_exact * 100.0, 1)
+    draw_prob = round(prob_d_exact * 100.0, 1)
+    away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
+
+    # Sélection du pronostic sur les probabilités exactes (évite les faux écarts dus à l'arrondi)
+    # et donne une légère prime de "match serré" au nul quand l'écart est très faible
+    close_match_bonus = 0.015 if xg_diff <= 0.25 else 0.0
+    effective_draw = prob_d_exact + close_match_bonus
+
+    sorted_exact = sorted([prob_h_exact, prob_d_exact, prob_a_exact], reverse=True)
+    margin_pct = (sorted_exact[0] - sorted_exact[1]) * 100.0
     quality_factor = 1.0 if has_real_metrics else 0.85
     max_cap = 84.0 if has_real_metrics else 62.0
     min_floor = 25.0
 
-    if home_win >= away_win and home_win >= draw_prob:
-        raw_rel = home_win * quality_factor + min(6.0, margin * 0.35)
-        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
-        pick = f"1 ({home})"
-    elif away_win >= home_win and away_win >= draw_prob:
-        raw_rel = away_win * quality_factor + min(6.0, margin * 0.35)
-        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
-        pick = f"2 ({away})"
-    else:
-        raw_rel = draw_prob * quality_factor + min(5.0, margin * 0.30)
+    if effective_draw >= prob_h_exact and effective_draw >= prob_a_exact and prob_d_exact >= 0.24:
+        raw_rel = (prob_d_exact * 100.0) * quality_factor + min(5.0, margin_pct * 0.35)
         rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
         pick = "N (Match nul)"
+    elif prob_h_exact >= prob_a_exact:
+        raw_rel = (prob_h_exact * 100.0) * quality_factor + min(6.0, margin_pct * 0.35)
+        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
+        pick = f"1 ({home})"
+    else:
+        raw_rel = (prob_a_exact * 100.0) * quality_factor + min(6.0, margin_pct * 0.35)
+        rel = round(_clamp(raw_rel, min_floor, max_cap), 1)
+        pick = f"2 ({away})"
 
     over_25_pct = round(_clamp(p_over_25 * 100.0, 15.0, 82.0 if has_real_metrics else 68.0), 1)
     under_25_pct = round(max(0.0, 100.0 - over_25_pct), 1)
