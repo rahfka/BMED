@@ -152,7 +152,25 @@ def request_api_key_from_brainbot(
 
 
 def _poisson_pmf(k: int, lam: float) -> float:
+    if lam < 0:
+        return 0.0
     return math.exp(-lam) * (lam ** k) / math.factorial(k)
+
+
+def _clamp(val: float, low: float, high: float) -> float:
+    return max(low, min(high, val))
+
+
+def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
+    """Retourne (facteur_xg_global, avantage_domicile, biais_nul)."""
+    c = (competition or "").lower()
+    if any(k in c for k in ("bundesliga", "eredivisie")):
+        return (1.08, 1.10, 0.90)
+    if any(k in c for k in ("champions", "europa", "conference")):
+        return (1.03, 1.08, 0.94)
+    if any(k in c for k in ("ligue 1", "serie a", "la liga", "premier league")):
+        return (0.98, 1.11, 1.00)
+    return (0.96, 1.10, 1.00)
 
 
 def _compute_football_prediction(
@@ -163,26 +181,51 @@ def _compute_football_prediction(
     kickoff_utc: str = "",
     home_strength_raw: float | None = None,
     away_strength_raw: float | None = None,
+    home_attack_xg: float | None = None,
+    away_attack_xg: float | None = None,
+    home_defense_xg: float | None = None,
+    away_defense_xg: float | None = None,
 ) -> dict[str, Any]:
-    seed_h = sum((idx + 1) * ord(ch) for idx, ch in enumerate(home.lower().strip()))
-    seed_a = sum((idx + 1) * ord(ch) for idx, ch in enumerate(away.lower().strip()))
+    goal_scale, home_adv, draw_mult = _competition_goal_profile(competition)
 
-    if home_strength_raw is not None:
-        att_home = max(0.75, min(1.85, float(home_strength_raw)))
+    has_real_metrics = any(
+        v is not None
+        for v in (
+            home_strength_raw,
+            away_strength_raw,
+            home_attack_xg,
+            away_attack_xg,
+            home_defense_xg,
+            away_defense_xg,
+        )
+    )
+
+    if home_attack_xg is not None and away_defense_xg is not None:
+        xg_home = _clamp(
+            (0.60 * float(home_attack_xg) + 0.40 * float(away_defense_xg)) * home_adv * goal_scale,
+            0.40,
+            3.30,
+        )
+    elif home_strength_raw is not None:
+        s_h = _clamp(float(home_strength_raw), 0.65, 1.85)
+        xg_home = _clamp(1.25 * s_h * home_adv * goal_scale, 0.40, 3.30)
     else:
-        att_home = 1.05 + ((seed_h % 29) / 45.0)
+        xg_home = _clamp(1.25 * home_adv * goal_scale, 0.50, 2.60)
 
-    if away_strength_raw is not None:
-        att_away = max(0.70, min(1.80, float(away_strength_raw)))
+    if away_attack_xg is not None and home_defense_xg is not None:
+        xg_away = _clamp(
+            (0.60 * float(away_attack_xg) + 0.40 * float(home_defense_xg)) * goal_scale,
+            0.30,
+            3.00,
+        )
+    elif away_strength_raw is not None:
+        s_a = _clamp(float(away_strength_raw), 0.65, 1.85)
+        xg_away = _clamp(1.05 * s_a * goal_scale, 0.30, 3.00)
     else:
-        att_away = 0.95 + ((seed_a % 27) / 48.0)
+        xg_away = _clamp(1.00 * goal_scale, 0.40, 2.40)
 
-    home_advantage = 1.12
-    comp_lower = competition.lower()
-    total_scale = 1.04 if any(k in comp_lower for k in ("bundesliga", "eredivisie", "champions")) else 0.97
-
-    xg_home = round(max(0.45, min(3.40, att_home * (1.22 / att_away) * home_advantage * total_scale)), 2)
-    xg_away = round(max(0.35, min(3.10, att_away * (1.15 / att_home) * total_scale)), 2)
+    xg_home = round(xg_home, 2)
+    xg_away = round(xg_away, 2)
 
     max_goals = 7
     p_home = 0.0
@@ -198,28 +241,35 @@ def _compute_football_prediction(
             if gh > ga:
                 p_home += p_cell
             elif gh == ga:
-                p_draw += p_cell
+                p_draw += p_cell * draw_mult
             else:
                 p_away += p_cell
             if (gh + ga) >= 3:
                 p_over_25 += p_cell
 
     total_raw = p_home + p_draw + p_away
-    home_win = round((p_home / total_raw) * 100.0, 1)
-    draw_prob = round((p_draw / total_raw) * 100.0, 1)
-    away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
+    if total_raw <= 0:
+        home_win, draw_prob, away_win = 38.0, 28.0, 34.0
+    else:
+        home_win = round((p_home / total_raw) * 100.0, 1)
+        draw_prob = round((p_draw / total_raw) * 100.0, 1)
+        away_win = round(max(0.0, 100.0 - home_win - draw_prob), 1)
+
+    # Plafond de prudence quand aucune donnée statistique détaillée n'est disponible
+    max_cap = 88.0 if has_real_metrics else 68.0
+    min_floor = 6.0
 
     if home_win >= away_win and home_win >= draw_prob:
+        rel = round(_clamp(home_win, min_floor, max_cap), 1)
         pick = f"1 ({home})"
-        rel = home_win
     elif away_win >= home_win and away_win >= draw_prob:
+        rel = round(_clamp(away_win, min_floor, max_cap), 1)
         pick = f"2 ({away})"
-        rel = away_win
     else:
+        rel = round(_clamp(draw_prob, min_floor, max_cap), 1)
         pick = "N (Match nul)"
-        rel = draw_prob
 
-    over_25_pct = round(min(95.0, max(5.0, p_over_25 * 100.0)), 1)
+    over_25_pct = round(_clamp(p_over_25 * 100.0, 12.0, 86.0 if has_real_metrics else 72.0), 1)
     under_25_pct = round(100.0 - over_25_pct, 1)
     if over_25_pct >= under_25_pct:
         goals_pick = "Plus de 2.5 buts"
@@ -241,6 +291,7 @@ def _compute_football_prediction(
         "start_time": iso_kickoff,
         "prediction": pick,
         "reliability": rel,
+        "data_quality": "stats" if has_real_metrics else "baseline_no_stats",
         "goals_prediction": goals_pick,
         "goals_reliability": goals_rel,
         "details": {
@@ -263,15 +314,19 @@ def _compute_tennis_prediction(
     elo_p1_raw: int | None = None,
     elo_p2_raw: int | None = None,
 ) -> dict[str, Any]:
-    seed1 = sum((idx + 1) * ord(ch) for idx, ch in enumerate(player1.lower().strip()))
-    seed2 = sum((idx + 1) * ord(ch) for idx, ch in enumerate(player2.lower().strip()))
+    has_real_elo = elo_p1_raw is not None and elo_p2_raw is not None
 
-    elo_p1 = int(elo_p1_raw) if elo_p1_raw is not None else (1520 + (seed1 % 260))
-    elo_p2 = int(elo_p2_raw) if elo_p2_raw is not None else (1520 + (seed2 % 260))
-
-    expected_p1 = 1.0 / (1.0 + 10.0 ** ((elo_p2 - elo_p1) / 400.0))
-    prob_p1 = round(min(92.0, max(8.0, expected_p1 * 100.0)), 1)
-    prob_p2 = round(100.0 - prob_p1, 1)
+    if has_real_elo:
+        elo_p1 = int(_clamp(float(elo_p1_raw), 1100.0, 2400.0))
+        elo_p2 = int(_clamp(float(elo_p2_raw), 1100.0, 2400.0))
+        expected_p1 = 1.0 / (1.0 + 10.0 ** ((elo_p2 - elo_p1) / 400.0))
+        prob_p1 = round(_clamp(expected_p1 * 100.0, 10.0, 90.0), 1)
+        prob_p2 = round(100.0 - prob_p1, 1)
+    else:
+        elo_p1 = 1500
+        elo_p2 = 1500
+        prob_p1 = 50.0
+        prob_p2 = 50.0
 
     if prob_p1 >= prob_p2:
         winner_pick = f"Victoire {player1}"
@@ -281,12 +336,15 @@ def _compute_tennis_prediction(
         winner_rel = prob_p2
 
     diff_prob = abs(prob_p1 - prob_p2)
-    if diff_prob >= 22.0:
+    if not has_real_elo:
+        sets_pick = "3 sets"
+        sets_rel = 52.0
+    elif diff_prob >= 24.0:
         sets_pick = "2 sets secs"
-        sets_rel = round(min(84.0, 56.0 + diff_prob * 0.65), 1)
+        sets_rel = round(_clamp(55.0 + diff_prob * 0.55, 55.0, 78.0), 1)
     else:
         sets_pick = "3 sets"
-        sets_rel = round(min(78.0, 54.0 + (22.0 - diff_prob) * 0.60), 1)
+        sets_rel = round(_clamp(53.0 + (24.0 - diff_prob) * 0.45, 53.0, 68.0), 1)
 
     iso_kickoff = _normalize_iso_utc(kickoff_utc)
 
@@ -300,6 +358,7 @@ def _compute_tennis_prediction(
         "start_time": iso_kickoff,
         "prediction": winner_pick,
         "reliability": winner_rel,
+        "data_quality": "elo" if has_real_elo else "baseline_no_elo",
         "sets_prediction": sets_pick,
         "sets_reliability": sets_rel,
         "details": {
