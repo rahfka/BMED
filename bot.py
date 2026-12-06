@@ -52,21 +52,47 @@ def _utc_now_str() -> str:
     return _utc_now().strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
-def _normalize_iso_utc(raw_dt: str | None) -> str:
+def _parse_iso_utc(raw_dt: str | None) -> datetime | None:
     if not raw_dt:
-        return ""
+        return None
     s = str(raw_dt).strip()
     if not s:
-        return ""
+        return None
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        else:
-            dt = dt.astimezone(timezone.utc)
-        return dt.isoformat()
+            return dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
     except ValueError:
-        return s
+        return None
+
+
+def _normalize_iso_utc(raw_dt: str | None) -> str:
+    dt = _parse_iso_utc(raw_dt)
+    if dt is not None:
+        return dt.isoformat()
+    return str(raw_dt or "").strip()
+
+
+def _is_valid_participant_name(name: str | None) -> bool:
+    cleaned = str(name or "").strip()
+    if len(cleaned) < 2:
+        return False
+    upper = cleaned.upper()
+    invalid_tokens = {"TBD", "TBA", "BYE", "UNKNOWN", "N/A", "NULL", "NONE", "QUALIFIER", "WINNER"}
+    if upper in invalid_tokens:
+        return False
+    if any(tok in upper.split() for tok in {"TBD", "TBA"}):
+        return False
+    return True
+
+
+def _is_upcoming_or_live(kickoff_utc: str | None, grace_hours: float = 3.0) -> bool:
+    dt = _parse_iso_utc(kickoff_utc)
+    if dt is None:
+        return True
+    cutoff = _utc_now() - timedelta(hours=grace_hours)
+    return dt >= cutoff
 
 
 def _build_auth_headers() -> dict[str, str]:
@@ -331,10 +357,10 @@ def _compute_tennis_prediction(
         prob_p1 = round(_clamp(expected_p1 * 100.0, 10.0, 90.0), 1)
         prob_p2 = round(100.0 - prob_p1, 1)
     else:
-        elo_p1 = 1500
-        elo_p2 = 1500
-        prob_p1 = 50.0
-        prob_p2 = 50.0
+        elo_p1 = 1520
+        elo_p2 = 1520
+        prob_p1 = 52.0
+        prob_p2 = 48.0
 
     if prob_p1 >= prob_p2:
         winner_pick = f"Victoire {player1}"
@@ -346,7 +372,7 @@ def _compute_tennis_prediction(
     diff_prob = abs(prob_p1 - prob_p2)
     if not has_real_elo:
         sets_pick = "3 sets"
-        sets_rel = 52.0
+        sets_rel = 54.0
     elif diff_prob >= 24.0:
         sets_pick = "2 sets secs"
         sets_rel = round(_clamp(55.0 + diff_prob * 0.55, 55.0, 78.0), 1)
@@ -366,7 +392,7 @@ def _compute_tennis_prediction(
         "start_time": iso_kickoff,
         "prediction": winner_pick,
         "reliability": winner_rel,
-        "data_quality": "rank_elo" if has_real_elo else "baseline_no_elo",
+        "data_quality": "rank_elo" if has_real_elo else "estimated_no_rank",
         "sets_prediction": sets_pick,
         "sets_reliability": sets_rel,
         "details": {
@@ -477,14 +503,18 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
             if not isinstance(m, dict):
                 continue
             status = str(m.get("status") or "SCHEDULED").upper()
-            if status in {"FINISHED", "CANCELLED", "POSTPONED", "SUSPENDED"}:
+            if status in {"FINISHED", "CANCELLED", "POSTPONED", "SUSPENDED", "AWARDED"}:
                 continue
 
             home_obj = m.get("homeTeam") or {}
             away_obj = m.get("awayTeam") or {}
             home = str(home_obj.get("shortName") or home_obj.get("name") or "").strip()
             away = str(away_obj.get("shortName") or away_obj.get("name") or "").strip()
-            if not home or not away:
+            if not _is_valid_participant_name(home) or not _is_valid_participant_name(away):
+                continue
+
+            utc_date = str(m.get("utcDate") or "")
+            if not _is_upcoming_or_live(utc_date, grace_hours=2.5):
                 continue
 
             match_key = f"{home.lower()}::{away.lower()}"
@@ -495,7 +525,6 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
             comp_obj = m.get("competition") or {}
             comp = str(comp_obj.get("name") or "Football").strip()
             comp_code = str(comp_obj.get("code") or "").strip()
-            utc_date = str(m.get("utcDate") or "")
 
             h_stats: dict[str, float] | None = None
             a_stats: dict[str, float] | None = None
@@ -595,7 +624,11 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                         or ((c1.get("team") or {}).get("displayName"))
                         or ""
                     ).strip()
-                    if not p1 or not p2:
+                    if not _is_valid_participant_name(p1) or not _is_valid_participant_name(p2):
+                        continue
+
+                    comp_date = str(comp.get("date") or ev_date or "")
+                    if not _is_upcoming_or_live(comp_date, grace_hours=2.5):
                         continue
 
                     match_key = f"{p1.lower()}::{p2.lower()}"
@@ -608,7 +641,6 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                     elo1 = _rank_to_elo(rank1)
                     elo2 = _rank_to_elo(rank2)
 
-                    comp_date = str(comp.get("date") or ev_date or "")
                     parsed.append(
                         _compute_tennis_prediction(
                             player1=p1,
@@ -758,6 +790,10 @@ def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> lis
         seen_matches: set[str] = set()
 
         for item in raw_items:
+            status_val = str(item.get("status") or item.get("event_status") or "").lower()
+            if any(tok in status_val for tok in ("finished", "ended", "retired", "walkover", "cancelled", "postponed")):
+                continue
+
             p1 = (
                 _extract_player_name(item.get("player1"))
                 or _extract_player_name(item.get("event_first_player"))
@@ -774,7 +810,11 @@ def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> lis
                 or _extract_player_name(item.get("p2"))
                 or _extract_player_name(item.get("second_player"))
             )
-            if not p1 or not p2:
+            if not _is_valid_participant_name(p1) or not _is_valid_participant_name(p2):
+                continue
+
+            kickoff = _extract_kickoff_from_tennis_item(item, date_iso)
+            if not _is_upcoming_or_live(kickoff, grace_hours=2.5):
                 continue
 
             match_key = f"{p1.lower()}::{p2.lower()}"
@@ -783,8 +823,6 @@ def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> lis
             seen_matches.add(match_key)
 
             tour = _extract_tournament_name(item, "ATP/WTA")
-            kickoff = _extract_kickoff_from_tennis_item(item, date_iso)
-
             rank1 = item.get("player1_rank") or item.get("p1_rank") or item.get("home_rank")
             rank2 = item.get("player2_rank") or item.get("p2_rank") or item.get("away_rank")
 
@@ -821,8 +859,10 @@ def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[st
         for item in source_list:
             p1 = str(item.get("player1") or "").lower().strip()
             p2 = str(item.get("player2") or "").lower().strip()
+            if not _is_valid_participant_name(p1) or not _is_valid_participant_name(p2):
+                continue
             pair_key = "::".join(sorted([p1, p2]))
-            if not p1 or not p2 or pair_key in seen_pairs:
+            if pair_key in seen_pairs:
                 continue
             seen_pairs.add(pair_key)
             combined.append(item)
