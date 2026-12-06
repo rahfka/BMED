@@ -59,6 +59,11 @@ def get_predictions():
             content={"error": "Aucune prédiction trouvée.", "count": 0, "predictions": []},
             headers=headers,
         )
+    except json.JSONDecodeError:
+        return JSONResponse(
+            content={"error": "Fichier de prédictions invalide.", "count": 0, "predictions": []},
+            headers=headers,
+        )
 
 
 @app.get("/")
