@@ -153,6 +153,7 @@
         .prediction-row:last-child { border-bottom: none; }
         .prediction-label { font-size: 0.95em; font-weight: 500; }
         .prediction-value { color: var(--accent-green); font-weight: 700; }
+        .prediction-value.draw-pick { color: var(--accent-orange); }
 
         .reliability-tag {
             color: var(--accent-orange);
@@ -268,6 +269,8 @@
                     : `${match.home || ''} vs ${match.away || ''}`;
                 const relVal = Number(match.reliability ?? 50);
                 const formattedDate = formatKickoff(match);
+                const predText = String(match.prediction || 'N/A');
+                const isDrawPick = !isTennis && predText.toLowerCase().includes('nul');
 
                 let extraPrediction = '';
                 let detailsHtml = '';
@@ -335,7 +338,7 @@
                         <div class="prediction-row" style="flex-direction: column; align-items: flex-start; gap: 5px; margin-bottom: 15px; border: none;">
                             <div style="display: flex; justify-content: space-between; width: 100%;">
                                 <span class="prediction-label">Vainqueur du match</span>
-                                <span class="prediction-value">${match.prediction || 'N/A'}</span>
+                                <span class="prediction-value ${isDrawPick ? 'draw-pick' : ''}">${predText}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.9em; color: var(--accent-orange);">
                                 <span>Fiabilité</span>
