@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-08 00:14:09 UTC",
-  "timestamp": "2026-12-08 00:14:09 UTC",
+  "generated_at": "2026-12-08 04:43:04 UTC",
+  "timestamp": "2026-12-08 04:43:04 UTC",
   "count": 67,
   "predictions": [
     {
@@ -585,13 +585,73 @@
     },
     {
       "sport": "tennis",
-      "competition": "La Paz ATP",
-      "player1": "F. Agamenone / N. Hollender",
-      "player2": "S. Lora / E. Solis",
-      "match": "F. Agamenone / N. Hollender vs S. Lora / E. Solis",
-      "kickoff_utc": "2026-12-07T22:00:00+00:00",
-      "start_time": "2026-12-07T22:00:00+00:00",
-      "prediction": "Victoire F. Agamenone / N. Hollender",
+      "competition": "Copenhagen atp",
+      "player1": "F. Arnaboldi",
+      "player2": "K. Miyoshi",
+      "match": "F. Arnaboldi vs K. Miyoshi",
+      "kickoff_utc": "2026-12-08T09:00:00+00:00",
+      "start_time": "2026-12-08T09:00:00+00:00",
+      "prediction": "Victoire F. Arnaboldi",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Copenhagen atp",
+      "player1": "R. Pieleanu",
+      "player2": "P. Inchauspe",
+      "match": "R. Pieleanu vs P. Inchauspe",
+      "kickoff_utc": "2026-12-08T09:00:00+00:00",
+      "start_time": "2026-12-08T09:00:00+00:00",
+      "prediction": "Victoire R. Pieleanu",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Copenhagen atp",
+      "player1": "B. Gadamauri",
+      "player2": "G. Blancaneaux",
+      "match": "B. Gadamauri vs G. Blancaneaux",
+      "kickoff_utc": "2026-12-08T10:10:00+00:00",
+      "start_time": "2026-12-08T10:10:00+00:00",
+      "prediction": "Victoire B. Gadamauri",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Copenhagen atp",
+      "player1": "J. Vasami",
+      "player2": "F. Pieczonka",
+      "match": "J. Vasami vs F. Pieczonka",
+      "kickoff_utc": "2026-12-08T10:10:00+00:00",
+      "start_time": "2026-12-08T10:10:00+00:00",
+      "prediction": "Victoire J. Vasami",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -629,73 +689,13 @@
     },
     {
       "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "A. Lakshmanan / F. Peliwo",
-      "player2": "P. Isaro / P. Sornlaksup",
-      "match": "A. Lakshmanan / F. Peliwo vs P. Isaro / P. Sornlaksup",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire A. Lakshmanan / F. Peliwo",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "C. Congcar / T. Srisen",
-      "player2": "Y. Demin / G. Lomakin",
-      "match": "C. Congcar / T. Srisen vs Y. Demin / G. Lomakin",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire C. Congcar / T. Srisen",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "C. Hoole / T. Sach",
-      "player2": "M. Jones / E. Padgham",
-      "match": "C. Hoole / T. Sach vs M. Jones / E. Padgham",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire C. Hoole / T. Sach",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "C. Lock / A. Santillan",
-      "player2": "T. Masabayashi / K. Matsuda",
-      "match": "C. Lock / A. Santillan vs T. Masabayashi / K. Matsuda",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire C. Lock / A. Santillan",
+      "competition": "Monastir 3 atp",
+      "player1": "F. Balshaw",
+      "player2": "L. Potenza",
+      "match": "F. Balshaw vs L. Potenza",
+      "kickoff_utc": "2026-12-08T10:00:00+00:00",
+      "start_time": "2026-12-08T10:00:00+00:00",
+      "prediction": "Victoire F. Balshaw",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -730,26 +730,6 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 3",
-      "player1": "J. Delaney / M. Purcell",
-      "player2": "C. Hsieh / B. Zheng",
-      "match": "J. Delaney / M. Purcell vs C. Hsieh / B. Zheng",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire J. Delaney / M. Purcell",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
       "player1": "J. Delaney",
       "player2": "S. Hong",
       "match": "J. Delaney vs S. Hong",
@@ -770,72 +750,12 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 3",
-      "player1": "L. Castelnuovo / J. Hsu",
-      "player2": "P. Delage / J. Simundza",
-      "match": "L. Castelnuovo / J. Hsu vs P. Delage / J. Simundza",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire L. Castelnuovo / J. Hsu",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
       "player1": "M. Dellavedova",
       "player2": "A. Vales",
       "match": "M. Dellavedova vs A. Vales",
       "kickoff_utc": "2026-12-08T03:00:00+00:00",
       "start_time": "2026-12-08T03:00:00+00:00",
       "prediction": "Victoire M. Dellavedova",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "S Dev / N. Sinha",
-      "player2": "J. Nedunchezhiyan / K. Singh",
-      "match": "S Dev / N. Sinha vs J. Nedunchezhiyan / K. Singh",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire S Dev / N. Sinha",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "S. Hong / Y. Uchiyama",
-      "player2": "J. Delaney / J. Trotter",
-      "match": "S. Hong / Y. Uchiyama vs J. Delaney / J. Trotter",
-      "kickoff_utc": "2026-12-08T03:00:00+00:00",
-      "start_time": "2026-12-08T03:00:00+00:00",
-      "prediction": "Victoire S. Hong / Y. Uchiyama",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -910,6 +830,26 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 3",
+      "player1": "F. Peliwo",
+      "player2": "P. Sornlaksup",
+      "match": "F. Peliwo vs P. Sornlaksup",
+      "kickoff_utc": "2026-12-08T05:20:00+00:00",
+      "start_time": "2026-12-08T05:20:00+00:00",
+      "prediction": "Victoire F. Peliwo",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 3",
       "player1": "S Dev",
       "player2": "J. Cui",
       "match": "S Dev vs J. Cui",
@@ -936,6 +876,46 @@
       "kickoff_utc": "2026-12-08T05:20:00+00:00",
       "start_time": "2026-12-08T05:20:00+00:00",
       "prediction": "Victoire T. Sach",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 3",
+      "player1": "K. Samrej",
+      "player2": "L. Castelnuovo",
+      "match": "K. Samrej vs L. Castelnuovo",
+      "kickoff_utc": "2026-12-08T06:30:00+00:00",
+      "start_time": "2026-12-08T06:30:00+00:00",
+      "prediction": "Victoire K. Samrej",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 3",
+      "player1": "N. Honda",
+      "player2": "K. Matsuda",
+      "match": "N. Honda vs K. Matsuda",
+      "kickoff_utc": "2026-12-08T06:30:00+00:00",
+      "start_time": "2026-12-08T06:30:00+00:00",
+      "prediction": "Victoire N. Honda",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -1020,26 +1000,6 @@
       }
     },
     {
-      "sport": "tennis",
-      "competition": "Rio de Janeiro atp",
-      "player1": "L. Rodriguez",
-      "player2": "F. Coria",
-      "match": "L. Rodriguez vs F. Coria",
-      "kickoff_utc": "2026-12-07T23:00:00+00:00",
-      "start_time": "2026-12-07T23:00:00+00:00",
-      "prediction": "Victoire L. Rodriguez",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
       "sport": "football",
       "competition": "Serie A",
       "home": "Udinese",
@@ -1061,6 +1021,46 @@
         "xg_away": 2.13,
         "over_2_5": 67.0,
         "under_2_5": 33.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Trnava 2 ATP",
+      "player1": "B. Bozemoj / S. Pel",
+      "player2": "J. Hrazdil / T. Lanik",
+      "match": "B. Bozemoj / S. Pel vs J. Hrazdil / T. Lanik",
+      "kickoff_utc": "2026-12-08T09:00:00+00:00",
+      "start_time": "2026-12-08T09:00:00+00:00",
+      "prediction": "Victoire B. Bozemoj / S. Pel",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Trnava 2 atp",
+      "player1": "T. Lanik",
+      "player2": "P. Makk",
+      "match": "T. Lanik vs P. Makk",
+      "kickoff_utc": "2026-12-08T10:00:00+00:00",
+      "start_time": "2026-12-08T10:00:00+00:00",
+      "prediction": "Victoire T. Lanik",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
       }
     },
     {
