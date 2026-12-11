@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-11 07:52:03 UTC",
-  "timestamp": "2026-12-11 07:52:03 UTC",
+  "generated_at": "2026-12-11 09:56:00 UTC",
+  "timestamp": "2026-12-11 09:56:00 UTC",
   "count": 70,
   "predictions": [
     {
@@ -576,6 +576,26 @@
       }
     },
     {
+      "sport": "tennis",
+      "competition": "Copenhagen atp",
+      "player1": "E. Moller",
+      "player2": "A. Cazaux",
+      "match": "E. Moller vs A. Cazaux",
+      "kickoff_utc": "2026-12-11T16:00:00+00:00",
+      "start_time": "2026-12-11T16:00:00+00:00",
+      "prediction": "Victoire E. Moller",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
       "sport": "football",
       "competition": "Eredivisie",
       "home": "Utrecht",
@@ -950,66 +970,6 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 3",
-      "player1": "M. Jones",
-      "player2": "Y. Uchiyama",
-      "match": "M. Jones vs Y. Uchiyama",
-      "kickoff_utc": "2026-12-11T06:15:00+00:00",
-      "start_time": "2026-12-11T06:15:00+00:00",
-      "prediction": "Victoire M. Jones",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "M. Purcell",
-      "player2": "F. Peliwo",
-      "match": "M. Purcell vs F. Peliwo",
-      "kickoff_utc": "2026-12-11T06:15:00+00:00",
-      "start_time": "2026-12-11T06:15:00+00:00",
-      "prediction": "Victoire M. Purcell",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "L. Castelnuovo / J. Hsu",
-      "player2": "T. Masabayashi / K. Matsuda",
-      "match": "L. Castelnuovo / J. Hsu vs T. Masabayashi / K. Matsuda",
-      "kickoff_utc": "2026-12-11T06:45:00+00:00",
-      "start_time": "2026-12-11T06:45:00+00:00",
-      "prediction": "Victoire L. Castelnuovo / J. Hsu",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
       "player1": "M. Jones / E. Padgham",
       "player2": "P. Isaro / P. Sornlaksup",
       "match": "M. Jones / E. Padgham vs P. Isaro / P. Sornlaksup",
@@ -1340,6 +1300,46 @@
       "kickoff_utc": "2026-12-11T15:10:00+00:00",
       "start_time": "2026-12-11T15:10:00+00:00",
       "prediction": "Victoire E. Ribeiro / M. Zormann",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Rio de Janeiro atp",
+      "player1": "B. Roca",
+      "player2": "M. Guillen",
+      "match": "B. Roca vs M. Guillen",
+      "kickoff_utc": "2026-12-11T16:00:00+00:00",
+      "start_time": "2026-12-11T16:00:00+00:00",
+      "prediction": "Victoire B. Roca",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Rio de Janeiro ATP",
+      "player1": "D. Huertas / D. Huertas",
+      "player2": "D. Dutra / G. Villanueva",
+      "match": "D. Huertas / D. Huertas vs D. Dutra / G. Villanueva",
+      "kickoff_utc": "2026-12-11T16:20:00+00:00",
+      "start_time": "2026-12-11T16:20:00+00:00",
+      "prediction": "Victoire D. Huertas / D. Huertas",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
