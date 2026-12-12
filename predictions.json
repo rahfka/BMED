@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-12 03:53:26 UTC",
-  "timestamp": "2026-12-12 03:53:26 UTC",
-  "count": 62,
+  "generated_at": "2026-12-12 07:56:02 UTC",
+  "timestamp": "2026-12-12 07:56:02 UTC",
+  "count": 61,
   "predictions": [
     {
       "sport": "tennis",
@@ -846,52 +846,32 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 3",
-      "player1": "M. Dellavedova",
-      "player2": "C. Hoole",
-      "match": "M. Dellavedova vs C. Hoole",
-      "kickoff_utc": "2026-12-12T04:00:00+00:00",
-      "start_time": "2026-12-12T04:00:00+00:00",
-      "prediction": "Victoire M. Dellavedova",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
-      "player1": "M. Jones",
-      "player2": "M. Purcell",
-      "match": "M. Jones vs M. Purcell",
-      "kickoff_utc": "2026-12-12T04:00:00+00:00",
-      "start_time": "2026-12-12T04:00:00+00:00",
-      "prediction": "Victoire M. Jones",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Nonthaburi 3",
       "player1": "L. Castelnuovo / J. Hsu",
       "player2": "P. Isaro / P. Sornlaksup",
       "match": "L. Castelnuovo / J. Hsu vs P. Isaro / P. Sornlaksup",
-      "kickoff_utc": "2026-12-12T05:30:00+00:00",
-      "start_time": "2026-12-12T05:30:00+00:00",
+      "kickoff_utc": "2026-12-12T05:40:00+00:00",
+      "start_time": "2026-12-12T05:40:00+00:00",
       "prediction": "Victoire L. Castelnuovo / J. Hsu",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 3",
+      "player1": "M. Dellavedova",
+      "player2": "M. Purcell",
+      "match": "M. Dellavedova vs M. Purcell",
+      "kickoff_utc": "2026-12-13T03:00:00+00:00",
+      "start_time": "2026-12-13T03:00:00+00:00",
+      "prediction": "Victoire M. Dellavedova",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
