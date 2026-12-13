@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-13 02:30:35 UTC",
-  "timestamp": "2026-12-13 02:30:35 UTC",
-  "count": 62,
+  "generated_at": "2026-12-13 06:09:06 UTC",
+  "timestamp": "2026-12-13 06:09:06 UTC",
+  "count": 64,
   "predictions": [
     {
       "sport": "tennis",
@@ -121,26 +121,6 @@
         "xg_away": 1.84,
         "over_2_5": 59.6,
         "under_2_5": 40.4
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Copenhagen atp",
-      "player1": "A. Cazaux",
-      "player2": "J. Monday",
-      "match": "A. Cazaux vs J. Monday",
-      "kickoff_utc": "2026-12-13T14:00:00+00:00",
-      "start_time": "2026-12-13T14:00:00+00:00",
-      "prediction": "Victoire A. Cazaux",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
       }
     },
     {
@@ -284,66 +264,6 @@
       }
     },
     {
-      "sport": "tennis",
-      "competition": "Guanzate atp",
-      "player1": "J. Charlton / B. Jones",
-      "player2": "A. Colombo / L. Rottoli",
-      "match": "J. Charlton / B. Jones vs A. Colombo / L. Rottoli",
-      "kickoff_utc": "2026-12-13T09:00:00+00:00",
-      "start_time": "2026-12-13T09:00:00+00:00",
-      "prediction": "Victoire J. Charlton / B. Jones",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Jeddah Next Gen",
-      "player1": "M. Landaluce",
-      "player2": "D. Blanch",
-      "match": "M. Landaluce vs D. Blanch",
-      "kickoff_utc": "2026-12-13T16:00:00+00:00",
-      "start_time": "2026-12-13T16:00:00+00:00",
-      "prediction": "Victoire M. Landaluce",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "La Paz atp",
-      "player1": "V. Alvarez",
-      "player2": "D. Andrade",
-      "match": "V. Alvarez vs D. Andrade",
-      "kickoff_utc": "2026-12-13T15:30:00+00:00",
-      "start_time": "2026-12-13T15:30:00+00:00",
-      "prediction": "Victoire V. Alvarez",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
       "sport": "football",
       "competition": "Ligue 1",
       "home": "Lorient",
@@ -417,26 +337,6 @@
     },
     {
       "sport": "tennis",
-      "competition": "Monastir 3 atp",
-      "player1": "F. Balshaw",
-      "player2": "B. Carballes",
-      "match": "F. Balshaw vs B. Carballes",
-      "kickoff_utc": "2026-12-13T11:00:00+00:00",
-      "start_time": "2026-12-13T11:00:00+00:00",
-      "prediction": "Victoire F. Balshaw",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      }
-    },
-    {
-      "sport": "tennis",
       "competition": "Nonthaburi 3",
       "player1": "M. Dellavedova",
       "player2": "M. Purcell",
@@ -458,12 +358,12 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 4 atp",
-      "player1": "M. Leong",
-      "player2": "P. Sornlaksup",
-      "match": "M. Leong vs P. Sornlaksup",
-      "kickoff_utc": "2026-12-14T03:00:00+00:00",
-      "start_time": "2026-12-14T03:00:00+00:00",
-      "prediction": "Victoire M. Leong",
+      "player1": "T. Sach",
+      "player2": "A. Lakshmanan",
+      "match": "T. Sach vs A. Lakshmanan",
+      "kickoff_utc": "2026-12-13T04:35:00+00:00",
+      "start_time": "2026-12-13T04:35:00+00:00",
+      "prediction": "Victoire T. Sach",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -478,12 +378,12 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 4 atp",
-      "player1": "M. Malaszszak",
-      "player2": "M. Sharipov",
-      "match": "M. Malaszszak vs M. Sharipov",
-      "kickoff_utc": "2026-12-14T03:00:00+00:00",
-      "start_time": "2026-12-14T03:00:00+00:00",
-      "prediction": "Victoire M. Malaszszak",
+      "player1": "N. Sinha",
+      "player2": "S. Hong",
+      "match": "N. Sinha vs S. Hong",
+      "kickoff_utc": "2026-12-13T04:55:00+00:00",
+      "start_time": "2026-12-13T04:55:00+00:00",
+      "prediction": "Victoire N. Sinha",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -498,12 +398,172 @@
     {
       "sport": "tennis",
       "competition": "Nonthaburi 4 atp",
-      "player1": "Y. Demin",
-      "player2": "M. Dellavedova",
-      "match": "Y. Demin vs M. Dellavedova",
-      "kickoff_utc": "2026-12-14T03:00:00+00:00",
-      "start_time": "2026-12-14T03:00:00+00:00",
-      "prediction": "Victoire Y. Demin",
+      "player1": "K. Pantaratorn",
+      "player2": "D. Klok",
+      "match": "K. Pantaratorn vs D. Klok",
+      "kickoff_utc": "2026-12-13T05:30:00+00:00",
+      "start_time": "2026-12-13T05:30:00+00:00",
+      "prediction": "Victoire K. Pantaratorn",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "N. Honda",
+      "player2": "A. Habib",
+      "match": "N. Honda vs A. Habib",
+      "kickoff_utc": "2026-12-13T06:05:00+00:00",
+      "start_time": "2026-12-13T06:05:00+00:00",
+      "prediction": "Victoire N. Honda",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "C. Papa",
+      "player2": "J. Simundza",
+      "match": "C. Papa vs J. Simundza",
+      "kickoff_utc": "2026-12-13T06:20:00+00:00",
+      "start_time": "2026-12-13T06:20:00+00:00",
+      "prediction": "Victoire C. Papa",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "F. Peliwo",
+      "player2": "T. Srisen",
+      "match": "F. Peliwo vs T. Srisen",
+      "kickoff_utc": "2026-12-13T06:40:00+00:00",
+      "start_time": "2026-12-13T06:40:00+00:00",
+      "prediction": "Victoire F. Peliwo",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "P. Aggarwal",
+      "player2": "T. Srisen",
+      "match": "P. Aggarwal vs T. Srisen",
+      "kickoff_utc": "2026-12-13T06:40:00+00:00",
+      "start_time": "2026-12-13T06:40:00+00:00",
+      "prediction": "Victoire P. Aggarwal",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "Y. Uchiyama",
+      "player2": "J. Delaney",
+      "match": "Y. Uchiyama vs J. Delaney",
+      "kickoff_utc": "2026-12-13T06:55:00+00:00",
+      "start_time": "2026-12-13T06:55:00+00:00",
+      "prediction": "Victoire Y. Uchiyama",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "G. Lomakin",
+      "player2": "S Dev",
+      "match": "G. Lomakin vs S Dev",
+      "kickoff_utc": "2026-12-13T07:15:00+00:00",
+      "start_time": "2026-12-13T07:15:00+00:00",
+      "prediction": "Victoire G. Lomakin",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "T. Loof",
+      "player2": "J. Delaney",
+      "match": "T. Loof vs J. Delaney",
+      "kickoff_utc": "2026-12-13T07:30:00+00:00",
+      "start_time": "2026-12-13T07:30:00+00:00",
+      "prediction": "Victoire T. Loof",
+      "reliability": 42.5,
+      "data_quality": "estimated_no_rank",
+      "sets_prediction": "3 sets",
+      "sets_reliability": 52.0,
+      "details": {
+        "elo_p1": 1520,
+        "elo_p2": 1520,
+        "prob_p1": 50.0,
+        "prob_p2": 50.0
+      }
+    },
+    {
+      "sport": "tennis",
+      "competition": "Nonthaburi 4 atp",
+      "player1": "V. Iakubenko",
+      "player2": "D. Sarksian",
+      "match": "V. Iakubenko vs D. Sarksian",
+      "kickoff_utc": "2026-12-13T08:40:00+00:00",
+      "start_time": "2026-12-13T08:40:00+00:00",
+      "prediction": "Victoire V. Iakubenko",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
       "sets_prediction": "3 sets",
@@ -1041,26 +1101,6 @@
         "xg_away": 1.29,
         "over_2_5": 60.7,
         "under_2_5": 39.3
-      }
-    },
-    {
-      "sport": "tennis",
-      "competition": "Trnava 2 atp",
-      "player1": "M. Karol",
-      "player2": "L. Maxted",
-      "match": "M. Karol vs L. Maxted",
-      "kickoff_utc": "2026-12-13T10:00:00+00:00",
-      "start_time": "2026-12-13T10:00:00+00:00",
-      "prediction": "Victoire M. Karol",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
       }
     },
     {
