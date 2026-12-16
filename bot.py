@@ -10,8 +10,11 @@ from typing import Any
 
 import httpx
 
+from journal import append_predictions_to_journal, football_match_id, tennis_match_id
+
 BASE_DIR = Path(__file__).resolve().parent
 PREDICTIONS_FILE = str(BASE_DIR / "predictions.json")
+JOURNAL_FILE = BASE_DIR / "history" / "predictions.jsonl"
 BOT_NAME = "bmed"
 LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
 ESPN_TENNIS_URLS = [
@@ -324,6 +327,8 @@ def _compute_football_prediction(
     away_attack_xg: float | None = None,
     home_defense_xg: float | None = None,
     away_defense_xg: float | None = None,
+    source_match_id: Any = None,
+    source: str = "football-data.org",
 ) -> dict[str, Any]:
     goal_scale, home_adv, draw_mult = _competition_goal_profile(competition)
 
@@ -442,6 +447,15 @@ def _compute_football_prediction(
 
     return {
         "sport": "football",
+        "match_id": football_match_id(
+            source_match_id=source_match_id,
+            competition=competition,
+            home=home,
+            away=away,
+            kickoff_utc=iso_kickoff,
+        ),
+        "source": source,
+        "source_match_id": source_match_id,
         "competition": competition or "Football",
         "home": home,
         "away": away,
@@ -483,6 +497,8 @@ def _compute_tennis_prediction(
     kickoff_utc: str = "",
     elo_p1_raw: int | None = None,
     elo_p2_raw: int | None = None,
+    source: str = "tennis",
+    source_match_id: Any = None,
 ) -> dict[str, Any]:
     has_real_elo = elo_p1_raw is not None and elo_p2_raw is not None
 
@@ -520,6 +536,15 @@ def _compute_tennis_prediction(
 
     return {
         "sport": "tennis",
+        "match_id": tennis_match_id(
+            source=source,
+            player1=player1,
+            player2=player2,
+            kickoff_utc=iso_kickoff,
+            tournament=tournament,
+        ),
+        "source": source,
+        "source_match_id": source_match_id,
         "competition": tournament or "ATP/WTA",
         "player1": player1,
         "player2": player2,
@@ -683,6 +708,7 @@ def _fetch_football_matches(client: httpx.Client, football_key: str) -> list[dic
                 away_attack_xg=a_stats["attack_xg"] if a_stats else None,
                 home_defense_xg=h_stats["defense_xg"] if h_stats else None,
                 away_defense_xg=a_stats["defense_xg"] if a_stats else None,
+                source_match_id=m.get("id"),
             )
             results.append(pred)
 
@@ -771,6 +797,8 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
                             kickoff_utc=comp_date,
                             elo_p1_raw=elo1,
                             elo_p2_raw=elo2,
+                            source=f"espn-{tour_label.lower()}",
+                            source_match_id=comp.get("id"),
                         )
                     )
                     if len(parsed) >= 30:
@@ -956,6 +984,8 @@ def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> lis
                     kickoff_utc=kickoff,
                     elo_p1_raw=_rank_to_elo(rank1),
                     elo_p2_raw=_rank_to_elo(rank2),
+                    source="live-tennis-api",
+                    source_match_id=item.get("id") or item.get("match_id") or item.get("event_key"),
                 )
             )
 
@@ -1015,6 +1045,7 @@ def _fallback_sample_predictions() -> list[dict[str, Any]]:
             kickoff_utc=(now + timedelta(hours=3)).isoformat(),
             home_strength_raw=1.45,
             away_strength_raw=1.02,
+            source="fallback",
         ),
         _compute_tennis_prediction(
             player1="Carlos Alcaraz",
@@ -1023,6 +1054,7 @@ def _fallback_sample_predictions() -> list[dict[str, Any]]:
             kickoff_utc=(now + timedelta(hours=6)).isoformat(),
             elo_p1_raw=1740,
             elo_p2_raw=1725,
+            source="fallback",
         ),
         _compute_football_prediction(
             home="Real Madrid",
@@ -1032,6 +1064,7 @@ def _fallback_sample_predictions() -> list[dict[str, Any]]:
             kickoff_utc=(now + timedelta(hours=12)).isoformat(),
             home_strength_raw=1.42,
             away_strength_raw=1.38,
+            source="fallback",
         ),
     ]
 
@@ -1123,9 +1156,43 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
     return ok
 
 
+def _current_run_id(generated_at: str) -> str:
+    github_run = (os.getenv("GITHUB_RUN_ID") or "").strip()
+    if github_run:
+        return f"github-{github_run}"
+    return f"local-{generated_at}"
+
+
+def write_journal(payload: dict[str, Any]) -> None:
+    """Ajoute les pronostics du run au journal append-only.
+
+    Un échec d'écriture du journal ne doit jamais empêcher l'envoi
+    des pronostics à brainbot : on journalise l'erreur et on continue.
+    Les pronostics de test (fallback) ne sont pas journalisés, pour
+    ne pas polluer la mesure.
+    """
+    if payload.get("used_fallback"):
+        print("[BMED] Journal ignoré : pronostics de test (fallback).")
+        return
+    try:
+        summary = append_predictions_to_journal(
+            payload.get("predictions", []),
+            journal_path=JOURNAL_FILE,
+            generated_at=str(payload.get("generated_at") or ""),
+            run_id=_current_run_id(str(payload.get("generated_at") or "")),
+        )
+        print(
+            f"[BMED] Journal : {summary['written']} pronostic(s) ajouté(s), "
+            f"{summary['evaluated']} évalué(s) -> {summary['journal_path']}"
+        )
+    except Exception as exc:
+        print(f"[BMED] Échec d'écriture du journal (envoi poursuivi) : {exc}")
+
+
 def main() -> None:
     payload = build_predictions_payload()
     save_local_predictions(payload)
+    write_journal(payload)
     sent = send_to_brainbot(payload)
     print(f"[BMED] Terminé : {payload['count']} pronostic(s), envoyé à BrainBot={sent}")
 
