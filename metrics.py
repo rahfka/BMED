@@ -200,18 +200,30 @@ def _market_observations(record: dict[str, Any]) -> list[dict[str, Any]]:
             )
             baseline_hit = p1_won if baseline_picks_p1 else not p1_won
             baseline_p1_prob = 1.0 if baseline_picks_p1 else 0.0
-            obs.append(
-                {
-                    "market": "tennis_winner",
-                    "pick_hit": pick_hit,
-                    "brier": brier_binary(float(p1), p1_won),
-                    "log_loss": log_loss(float(p1) if p1_won else 1.0 - float(p1)),
-                    "calib_pair": (float(p1), p1_won),
-                    "baseline_hit": baseline_hit,
-                    "baseline_brier": brier_binary(baseline_p1_prob, p1_won),
-                    "baseline_log_loss": log_loss(1.0 if baseline_hit else EPS),
-                }
-            )
+            winner_obs = {
+                "market": "tennis_winner",
+                "pick_hit": pick_hit,
+                "brier": brier_binary(float(p1), p1_won),
+                "log_loss": log_loss(float(p1) if p1_won else 1.0 - float(p1)),
+                "calib_pair": (float(p1), p1_won),
+                "baseline_hit": baseline_hit,
+                "baseline_brier": brier_binary(baseline_p1_prob, p1_won),
+                "baseline_log_loss": log_loss(1.0 if baseline_hit else EPS),
+            }
+            # Shadow v2 (classements réels) : noté sur le même match réglé,
+            # comparé au Brier v1 du même sous-ensemble dans le résumé.
+            shadow = record.get("shadow") or {}
+            shadow_p1 = shadow.get("prob_p1")
+            if shadow.get("available") and isinstance(shadow_p1, (int, float)):
+                shadow_pick = str(shadow.get("pick") or "")
+                winner_obs["shadow_brier"] = brier_binary(float(shadow_p1), p1_won)
+                winner_obs["shadow_log_loss"] = log_loss(
+                    float(shadow_p1) if p1_won else 1.0 - float(shadow_p1)
+                )
+                winner_obs["shadow_hit"] = (
+                    p1_won if shadow_pick == "p1" else (not p1_won if shadow_pick == "p2" else None)
+                )
+            obs.append(winner_obs)
         sets_played = result.get("sets_played")
         sets_pick = str(record.get("sets_pick") or "")
         sets_pick_prob = record.get("sets_pick_prob")
@@ -250,7 +262,7 @@ def _summarize_observations(observations: list[dict[str, Any]]) -> dict[str, Any
     baseline_hits = sum(1 for o in observations if o.get("baseline_hit") is True)
     calib_pairs = [o["calib_pair"] for o in observations if o.get("calib_pair") is not None]
     lo, hi = wilson_interval(len(hits), pick_n) if pick_n else (0.0, 1.0)
-    return {
+    summary = {
         "n": n,
         "pick_n": pick_n,
         "hit_rate": round(len(hits) / pick_n, 4) if pick_n else None,
@@ -262,6 +274,22 @@ def _summarize_observations(observations: list[dict[str, Any]]) -> dict[str, Any
         "baseline_log_loss": round(sum(o["baseline_log_loss"] for o in observations) / n, 4),
         "calibration": calibration_buckets(calib_pairs),
     }
+    shadow_obs = [o for o in observations if o.get("shadow_brier") is not None]
+    if shadow_obs:
+        sn = len(shadow_obs)
+        shadow_hits = sum(1 for o in shadow_obs if o.get("shadow_hit") is True)
+        shadow_brier = sum(o["shadow_brier"] for o in shadow_obs) / sn
+        v1_brier_same = sum(o["brier"] for o in shadow_obs) / sn
+        summary["shadow"] = {
+            "n": sn,
+            "hit_rate": round(shadow_hits / sn, 4),
+            "brier": round(shadow_brier, 4),
+            "log_loss": round(sum(o["shadow_log_loss"] for o in shadow_obs) / sn, 4),
+            "v1_brier_same_subset": round(v1_brier_same, 4),
+            # Positif = le shadow est meilleur que la v1 sur ces matchs.
+            "brier_improvement_vs_v1": round(v1_brier_same - shadow_brier, 4),
+        }
+    return summary
 
 
 def compute_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -327,6 +355,14 @@ def format_summary(metrics: dict[str, Any]) -> str:
                 )
                 if s["n"] < 200:
                     lines.append("  -> échantillon < 200 : pas encore de verdict, on continue de mesurer.")
+                shadow = s.get("shadow")
+                if shadow:
+                    lines.append(
+                        f"  shadow v2 (classements) : n={shadow['n']}, "
+                        f"réussite {shadow['hit_rate'] * 100:.0f}%, "
+                        f"Brier {shadow['brier']:.3f} contre v1 {shadow['v1_brier_same_subset']:.3f} "
+                        f"(écart {shadow['brier_improvement_vs_v1']:+.3f}, positif = shadow meilleur)"
+                    )
     return "\n".join(lines)
 
 

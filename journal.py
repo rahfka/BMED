@@ -271,6 +271,18 @@ def build_journal_record(
         sets_pick = "3_sets" if sets_raw.strip().startswith("3") else (
             "2_sets" if sets_raw.strip().startswith("2") else ""
         )
+        shadow_raw = pred.get("shadow") or {}
+        shadow = {
+            "model": str(shadow_raw.get("model") or "shadow_rank_v2"),
+            "available": bool(shadow_raw.get("available")),
+            "rank_p1": shadow_raw.get("rank_p1"),
+            "rank_p2": shadow_raw.get("rank_p2"),
+            "elo_p1": shadow_raw.get("elo_p1"),
+            "elo_p2": shadow_raw.get("elo_p2"),
+            "prob_p1": _pct_to_prob(shadow_raw.get("prob_p1")),
+            "prob_p2": _pct_to_prob(shadow_raw.get("prob_p2")),
+            "pick": str(shadow_raw.get("pick") or ""),
+        }
         record.update(
             {
                 "home": player1,
@@ -278,6 +290,7 @@ def build_journal_record(
                 "probs": probs,
                 "pick": pick,
                 "pick_prob": probs.get(pick) if pick else None,
+                "shadow": shadow,
                 "sets_pick": sets_pick,
                 "sets_pick_prob": _pct_to_prob(pred.get("sets_reliability")),
                 "sets_pick_raw": sets_raw,

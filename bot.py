@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 
 from journal import append_predictions_to_journal, football_match_id, tennis_match_id
+from tennis_rankings import compute_shadow
 
 BASE_DIR = Path(__file__).resolve().parent
 PREDICTIONS_FILE = str(BASE_DIR / "predictions.json")
@@ -562,6 +563,9 @@ def _compute_tennis_prediction(
             "prob_p1": prob_p1,
             "prob_p2": prob_p2,
         },
+        # Shadow v2 (classements réels ATP/WTA) : mesuré en parallèle
+        # dans le journal, ne change ni le pick v1 ni l'envoi brainbot.
+        "shadow": compute_shadow(player1, player2, _rank_to_elo),
     }
 
 
