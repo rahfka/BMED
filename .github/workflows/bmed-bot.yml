@@ -23,7 +23,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install httpx
+        run: pip install httpx pypdf
 
       - name: Run bot.py
         env:
