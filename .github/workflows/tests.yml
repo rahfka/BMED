@@ -17,8 +17,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install httpx
-
+        run: pip install httpx pypdf
+        
       - name: Compile check
         run: python -m py_compile bot.py journal.py settle.py metrics.py main.py
 
