@@ -33,11 +33,18 @@ jobs:
           BRAIN_TOKEN: ${{ secrets.BRAIN_TOKEN }}
         run: python bot.py
 
+      - name: Settle finished matches in journal
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
+        run: python settle.py || true
+
       - name: Commit updated predictions
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add predictions.json
+          git add history/predictions.jsonl 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git pull --rebase origin main || true
             git commit -m "chore(bmed): update predictions [skip ci]"
