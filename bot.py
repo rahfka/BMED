@@ -10,7 +10,8 @@ from typing import Any
 
 import httpx
 
-from journal import append_predictions_to_journal, football_match_id, tennis_match_id
+from journal import append_predictions_to_journal, football_match_id, read_journal, tennis_match_id
+from metrics import compact_summary
 from tennis_rankings import compute_shadow
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -1136,6 +1137,12 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
         except Exception as exc:
             print(f"[BMED] Erreur POST {predictions_url} : {exc}")
 
+        metrics_summary = None
+        try:
+            metrics_summary = compact_summary(read_journal(JOURNAL_FILE))
+        except Exception as exc:
+            print(f"[BMED] Métriques compactes indisponibles : {exc}")
+
         report_body = {
             "bot": BOT_NAME,
             "status": "ok" if payload.get("count", 0) > 0 else "warning",
@@ -1147,6 +1154,7 @@ def send_to_brainbot(payload: dict[str, Any]) -> bool:
                 "generated_at": payload.get("generated_at"),
                 "used_fallback": payload.get("used_fallback", False),
                 "predictions": payload.get("predictions", []),
+                "metrics": metrics_summary,
             },
         }
         try:
