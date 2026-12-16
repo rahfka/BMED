@@ -322,6 +322,46 @@ def compute_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def compact_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Résumé compact des métriques pour l'affichage brainbot.
+
+    Agrège les observations des marchés « winner » (le marché principal
+    de chaque sport) : nombre réglé, taux de réussite, Brier moyen, et
+    le comparatif shadow tennis vs v1 sur le même sous-ensemble.
+    """
+    usable = settled_evaluated(records)
+    hits = sum(1 for r in usable if r.get("outcome") == "hit")
+    winner_obs: list[dict[str, Any]] = []
+    for record in usable:
+        for obs in _market_observations(record):
+            if obs.get("market") in {"1N2", "tennis_winner"}:
+                winner_obs.append(obs)
+    summary: dict[str, Any] = {
+        "settled": len(usable),
+        "hits": hits,
+        "hit_rate": round(hits / len(usable), 4) if usable else None,
+        "brier": (
+            round(sum(o["brier"] for o in winner_obs) / len(winner_obs), 4)
+            if winner_obs
+            else None
+        ),
+        "shadow": None,
+    }
+    shadow_obs = [o for o in winner_obs if o.get("shadow_brier") is not None]
+    if shadow_obs:
+        sn = len(shadow_obs)
+        shadow_brier = sum(o["shadow_brier"] for o in shadow_obs) / sn
+        v1_brier = sum(o["brier"] for o in shadow_obs) / sn
+        summary["shadow"] = {
+            "n": sn,
+            "target": 200,
+            "brier": round(shadow_brier, 4),
+            "v1_brier_same_subset": round(v1_brier, 4),
+            "brier_improvement_vs_v1": round(v1_brier - shadow_brier, 4),
+        }
+    return summary
+
+
 def format_summary(metrics: dict[str, Any]) -> str:
     """Résumé texte lisible sur téléphone."""
     lines: list[str] = []
