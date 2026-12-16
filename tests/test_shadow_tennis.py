@@ -1,56 +1,87 @@
-"""Tests du shadow tennis v2 (classements réels, mesure parallèle)."""
+"""Tests du shadow tennis v2 (classements officiels, mesure parallèle)."""
 
 import journal
 import metrics
 import tennis_rankings
 from bot import _compute_tennis_prediction, _rank_to_elo
 
-PLAYERS_CSV = """player_id,name_first,name_last,hand,dob,ioc,height,wikidata_id
-104745,Novak,Djokovic,R,19870522,SRB,188,Q5812
-104918,Rafael,Nadal,L,19860603,ESP,185,Q10132
-200001,Élise,Mertens,R,19951117,BEL,179,
-"""
+WTA_ROWS = [
+    {"player": {"fullName": "Elena Rybakina"}, "ranking": 1},
+    {"player": {"fullName": "Shuai Zhang"}, "ranking": 95},
+    {"player": {"fullName": "Sara Sorribes Tormo"}, "ranking": 184},
+    {"player": {"fullName": "Joueuse Sans Rang"}, "ranking": 0},
+    {"player": {}, "ranking": 12},
+    "ligne invalide",
+]
 
-RANKINGS_CSV = """ranking_date,ranking,player_id,ranking_points
-20261214,2,104745,8000
-20261214,50,104918,1000
-20261207,1,104745,9000
+ATP_TEXT = """Rankings Date:
+Rank # Player
+Dec 14, 2026 Grand Slam
+1 Zverev, Alexander (GER) 10350 6100 0 0202460 1790
+2 Sinner, Jannik (ITA) 7950 2850 0 0165000 100
+5 Medvedev, Daniil 4220 510 0 0251660 2050
+16 Davidovich Fokina, Alejandro (ESP) 2510 300 0 021000 500
+417  Moriya, Hiroki (JPN) 119 0 0 0280 119
+824 Dev, S D Prajwal (IND) 40 0 0 020 40
+1000 Points
 """
 
 
 def _rankings():
-    return tennis_rankings.parse_rankings_csv(
-        RANKINGS_CSV, tennis_rankings.parse_players_csv(PLAYERS_CSV)
-    )
+    rankings = tennis_rankings.parse_atp_rankings_text(ATP_TEXT)
+    rankings.update(tennis_rankings.parse_wta_rankings(WTA_ROWS))
+    return rankings
 
 
-def test_parse_classements_derniere_date():
-    rankings = _rankings()
-    assert rankings["novak djokovic"] == 2
-    assert rankings["rafael nadal"] == 50
+def test_parse_wta_api():
+    rankings = tennis_rankings.parse_wta_rankings(WTA_ROWS)
+    assert rankings["elena rybakina"] == 1
+    assert rankings["shuai zhang"] == 95
+    assert rankings["sara sorribes tormo"] == 184
+    assert "joueuse sans rang" not in rankings
+
+
+def test_parse_atp_pdf_texte():
+    rankings = tennis_rankings.parse_atp_rankings_text(ATP_TEXT)
+    assert rankings["alexander zverev"] == 1
+    assert rankings["daniil medvedev"] == 5  # ligne sans nationalité
+    assert rankings["alejandro davidovich fokina"] == 16  # nom composé
+    assert rankings["hiroki moriya"] == 417
+    assert len(rankings) == 6  # l'en-tête « 1000 Points » n'est pas un joueur
 
 
 def test_appariement_accents_et_inverse():
     rankings = _rankings()
-    assert tennis_rankings.find_rank("Élise Mertens", rankings) is None  # pas classée ici
-    assert tennis_rankings.find_rank("Djokovic Novak", rankings) == 2
-    assert tennis_rankings.find_rank("NOVAK DJOKOVIC", rankings) == 2
+    assert tennis_rankings.find_rank("Zverev Alexander", rankings) == 1
+    assert tennis_rankings.find_rank("ALEXANDER ZVEREV", rankings) == 1
+    # ESPN écrit « Zhang Shuai », l'API WTA « Shuai Zhang ».
+    assert tennis_rankings.find_rank("Zhang Shuai", rankings) == 95
     assert tennis_rankings.find_rank("Inconnu", rankings) is None
+
+
+def test_appariement_initiale():
+    rankings = _rankings()
+    # live-tennis-api donne souvent « H. Moriya ».
+    assert tennis_rankings.find_rank("H. Moriya", rankings) == 417
+    # « S Dev » désigne S D Prajwal Dev, pas un homonyme.
+    assert tennis_rankings.find_rank("S Dev", rankings) == 824
+    # Initiale qui ne désigne personne : rien d'inventé.
+    assert tennis_rankings.find_rank("X. Moriya", rankings) is None
 
 
 def test_shadow_probabilites():
     shadow = tennis_rankings.compute_shadow(
-        "Novak Djokovic", "Rafael Nadal", _rank_to_elo, rankings=_rankings()
+        "Alexander Zverev", "Hiroki Moriya", _rank_to_elo, rankings=_rankings()
     )
     assert shadow["available"] is True
-    assert shadow["rank_p1"] == 2
+    assert shadow["rank_p1"] == 1
     assert shadow["prob_p1"] > 60.0
     assert shadow["pick"] == "p1"
 
 
 def test_shadow_indisponible_sans_classement():
     shadow = tennis_rankings.compute_shadow(
-        "Novak Djokovic", "Joueur Inconnu", _rank_to_elo, rankings=_rankings()
+        "Alexander Zverev", "Joueur Inconnu", _rank_to_elo, rankings=_rankings()
     )
     assert shadow["available"] is False
     assert shadow["prob_p1"] is None
@@ -61,14 +92,14 @@ def test_prediction_v1_inchangee_avec_shadow(monkeypatch):
         tennis_rankings, "_RANKINGS_CACHE", _rankings()
     )
     pred = _compute_tennis_prediction(
-        "Novak Djokovic",
-        "Rafael Nadal",
+        "Alexander Zverev",
+        "Hiroki Moriya",
         tournament="Test",
         kickoff_utc="2026-12-20T10:00:00Z",
     )
     # v1 sans Elo réel : toujours le pile ou face, pick joueur 1.
     assert pred["details"]["prob_p1"] == 50.0
-    assert pred["prediction"] == "Victoire Novak Djokovic"
+    assert pred["prediction"] == "Victoire Alexander Zverev"
     # Shadow : probabilité informative, séparée.
     assert pred["shadow"]["available"] is True
     assert pred["shadow"]["prob_p1"] > 60.0
@@ -114,19 +145,19 @@ def test_metriques_shadow_bat_la_piece():
 def test_journal_champs_shadow():
     pred = {
         "sport": "tennis",
-        "player1": "Novak Djokovic",
-        "player2": "Rafael Nadal",
-        "prediction": "Victoire Novak Djokovic",
+        "player1": "Alexander Zverev",
+        "player2": "Hiroki Moriya",
+        "prediction": "Victoire Alexander Zverev",
         "kickoff_utc": "2026-12-20T10:00:00Z",
         "data_quality": "estimated_no_rank",
         "details": {"elo_p1": 1520, "elo_p2": 1520, "prob_p1": 50.0, "prob_p2": 50.0},
         "shadow": {
             "model": "shadow_rank_v2",
             "available": True,
-            "rank_p1": 2,
-            "rank_p2": 50,
-            "elo_p1": 1800,
-            "elo_p2": 1550,
+            "rank_p1": 1,
+            "rank_p2": 417,
+            "elo_p1": 1900,
+            "elo_p2": 1500,
             "prob_p1": 76.0,
             "prob_p2": 24.0,
             "pick": "p1",
@@ -135,6 +166,6 @@ def test_journal_champs_shadow():
     record = journal.build_journal_record(pred, generated_at="2026-12-19T08:00:00Z", run_id="test", is_evaluated=True)
     assert record["shadow"]["available"] is True
     assert record["shadow"]["prob_p1"] == 0.76
-    assert record["shadow"]["rank_p2"] == 50
+    assert record["shadow"]["rank_p2"] == 417
     # La v1 reste la pièce équilibrée.
     assert record["probs"]["p1"] == 0.5
