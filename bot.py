@@ -26,7 +26,7 @@ ESPN_TENNIS_URLS = [
 
 
 def _normalize_brainbot_url(raw_url: str | None) -> str:
-    cleaned = (raw_url or "https://brainbot-4wcm.onrender.com").strip().rstrip("/")
+    cleaned = (raw_url or "https://brainbot-wknq.onrender.com").strip().rstrip("/")
     for suffix in (
         "/api/predictions",
         "/api/report",
