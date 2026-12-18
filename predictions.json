@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-18 19:51:21 UTC",
-  "timestamp": "2026-12-18 19:51:21 UTC",
+  "generated_at": "2026-12-18 20:13:46 UTC",
+  "timestamp": "2026-12-18 20:13:46 UTC",
   "count": 47,
   "predictions": [
     {
@@ -212,7 +212,7 @@
       "home": "West Brom",
       "away": "Sheffield Utd",
       "match": "West Brom vs Sheffield Utd",
-      "status": "SCHEDULED",
+      "status": "IN_PLAY",
       "kickoff_utc": "2026-12-18T20:00:00+00:00",
       "start_time": "2026-12-18T20:00:00+00:00",
       "prediction": "N (Match nul)",
@@ -1135,18 +1135,18 @@
       "kickoff_utc": "2026-12-18T19:45:00+00:00",
       "start_time": "2026-12-18T19:45:00+00:00",
       "prediction": "2 (Inter)",
-      "reliability": 60.2,
+      "reliability": 62.5,
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 64.9,
+      "goals_reliability": 66.9,
       "details": {
-        "home_win": 17.7,
-        "draw": 28.1,
-        "away_win": 54.2,
+        "home_win": 16.6,
+        "draw": 26.9,
+        "away_win": 56.5,
         "xg_home": 1.17,
-        "xg_away": 2.18,
-        "over_2_5": 64.9,
-        "under_2_5": 35.1
+        "xg_away": 2.29,
+        "over_2_5": 66.9,
+        "under_2_5": 33.1
       }
     },
     {
