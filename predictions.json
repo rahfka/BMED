@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-19 19:24:39 UTC",
-  "timestamp": "2026-12-19 19:24:39 UTC",
-  "count": 47,
+  "generated_at": "2026-12-19 20:00:47 UTC",
+  "timestamp": "2026-12-19 20:00:47 UTC",
+  "count": 44,
   "predictions": [
     {
       "sport": "tennis",
@@ -77,33 +77,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:565898",
-      "source": "football-data.org",
-      "source_match_id": 565898,
-      "competition": "Bundesliga",
-      "home": "RB Leipzig",
-      "away": "Dortmund",
-      "match": "RB Leipzig vs Dortmund",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-19T17:30:00+00:00",
-      "start_time": "2026-12-19T17:30:00+00:00",
-      "prediction": "1 (RB Leipzig)",
-      "reliability": 45.4,
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 73.6,
-      "details": {
-        "home_win": 41.4,
-        "draw": 30.2,
-        "away_win": 28.4,
-        "xg_home": 2.11,
-        "xg_away": 1.73,
-        "over_2_5": 73.6,
-        "under_2_5": 26.4
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:565897",
       "source": "football-data.org",
       "source_match_id": 565897,
@@ -116,6 +89,14 @@
       "start_time": "2026-12-20T14:30:00+00:00",
       "prediction": "1 (Freiburg)",
       "reliability": 57.1,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.5121,
+        "draw": 0.2512,
+        "away": 0.2367,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 69.9,
@@ -143,6 +124,14 @@
       "start_time": "2026-12-20T16:30:00+00:00",
       "prediction": "2 (Hoffenheim)",
       "reliability": 53.4,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2513,
+        "draw": 0.2622,
+        "away": 0.4865,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 67.4,
@@ -170,6 +159,14 @@
       "start_time": "2026-12-20T18:30:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 36.8,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3833,
+        "draw": 0.2951,
+        "away": 0.3216,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 63.6,
@@ -192,22 +189,30 @@
       "home": "Sittard",
       "away": "Sparta",
       "match": "Sittard vs Sparta",
-      "status": "IN_PLAY",
+      "status": "TIMED",
       "kickoff_utc": "2026-12-19T17:45:00+00:00",
       "start_time": "2026-12-19T17:45:00+00:00",
       "prediction": "1 (Sittard)",
-      "reliability": 49.1,
+      "reliability": 46.8,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4435,
+        "draw": 0.2706,
+        "away": 0.2858,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 70.1,
+      "goals_reliability": 71.1,
       "details": {
-        "home_win": 44.0,
-        "draw": 29.5,
-        "away_win": 26.5,
+        "home_win": 42.5,
+        "draw": 30.2,
+        "away_win": 27.3,
         "xg_home": 2.06,
-        "xg_away": 1.57,
-        "over_2_5": 70.1,
-        "under_2_5": 29.9
+        "xg_away": 1.63,
+        "over_2_5": 71.1,
+        "under_2_5": 28.9
       }
     },
     {
@@ -223,18 +228,26 @@
       "kickoff_utc": "2026-12-19T20:00:00+00:00",
       "start_time": "2026-12-19T20:00:00+00:00",
       "prediction": "2 (Heerenveen)",
-      "reliability": 60.1,
+      "reliability": 59.1,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2306,
+        "draw": 0.2444,
+        "away": 0.5249,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 78.2,
+      "goals_reliability": 74.8,
       "details": {
-        "home_win": 23.4,
-        "draw": 22.6,
-        "away_win": 54.0,
-        "xg_home": 1.65,
-        "xg_away": 2.53,
-        "over_2_5": 78.2,
-        "under_2_5": 21.8
+        "home_win": 23.3,
+        "draw": 23.6,
+        "away_win": 53.1,
+        "xg_home": 1.55,
+        "xg_away": 2.38,
+        "over_2_5": 74.8,
+        "under_2_5": 25.2
       }
     },
     {
@@ -251,6 +264,14 @@
       "start_time": "2026-12-20T11:15:00+00:00",
       "prediction": "1 (NEC)",
       "reliability": 49.5,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4616,
+        "draw": 0.2691,
+        "away": 0.2693,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 68.0,
@@ -278,6 +299,14 @@
       "start_time": "2026-12-20T13:30:00+00:00",
       "prediction": "2 (Groningen)",
       "reliability": 35.2,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3608,
+        "draw": 0.2721,
+        "away": 0.3671,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 82.0,
@@ -305,6 +334,14 @@
       "start_time": "2026-12-20T13:30:00+00:00",
       "prediction": "1 (Feyenoord)",
       "reliability": 34.7,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3656,
+        "draw": 0.2787,
+        "away": 0.3557,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 80.7,
@@ -332,6 +369,14 @@
       "start_time": "2026-12-20T15:45:00+00:00",
       "prediction": "2 (Ajax)",
       "reliability": 63.4,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2021,
+        "draw": 0.2376,
+        "away": 0.5603,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 77.9,
@@ -359,6 +404,14 @@
       "start_time": "2026-12-20T19:00:00+00:00",
       "prediction": "1 (PSV)",
       "reliability": 73.7,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.6496,
+        "draw": 0.2282,
+        "away": 0.1222,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 73.8,
@@ -415,8 +468,8 @@
       "player1": "J. Gomez / B. Perez",
       "player2": "R. Dickerson / J. Osorio",
       "match": "J. Gomez / B. Perez vs R. Dickerson / J. Osorio",
-      "kickoff_utc": "2026-12-19T19:50:00+00:00",
-      "start_time": "2026-12-19T19:50:00+00:00",
+      "kickoff_utc": "2026-12-19T19:45:00+00:00",
+      "start_time": "2026-12-19T19:45:00+00:00",
       "prediction": "Victoire J. Gomez / B. Perez",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
@@ -510,33 +563,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:560700",
-      "source": "football-data.org",
-      "source_match_id": 560700,
-      "competition": "Premier League",
-      "home": "Liverpool",
-      "away": "Tottenham",
-      "match": "Liverpool vs Tottenham",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-19T17:30:00+00:00",
-      "start_time": "2026-12-19T17:30:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 51.7,
-      "data_quality": "standings_stats",
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 60.4,
-      "details": {
-        "home_win": 32.0,
-        "draw": 46.7,
-        "away_win": 21.3,
-        "xg_home": 1.28,
-        "xg_away": 0.99,
-        "over_2_5": 39.6,
-        "under_2_5": 60.4
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:560693",
       "source": "football-data.org",
       "source_match_id": 560693,
@@ -549,6 +575,14 @@
       "start_time": "2026-12-20T14:00:00+00:00",
       "prediction": "1 (Brighton Hove)",
       "reliability": 60.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.5669,
+        "draw": 0.2701,
+        "away": 0.163,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 55.8,
@@ -576,6 +610,14 @@
       "start_time": "2026-12-20T14:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 54.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3309,
+        "draw": 0.347,
+        "away": 0.3221,
+        "pick": "N"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 58.0,
@@ -603,6 +645,14 @@
       "start_time": "2026-12-20T14:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 46.6,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3718,
+        "draw": 0.3206,
+        "away": 0.3075,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 55.4,
@@ -630,6 +680,14 @@
       "start_time": "2026-12-20T16:30:00+00:00",
       "prediction": "1 (Arsenal)",
       "reliability": 57.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.5403,
+        "draw": 0.2745,
+        "away": 0.1852,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 55.3,
@@ -657,6 +715,14 @@
       "start_time": "2026-12-21T20:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 42.6,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3583,
+        "draw": 0.3087,
+        "away": 0.333,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 68.4,
@@ -679,22 +745,30 @@
       "home": "Alverca",
       "away": "Gil Vicente",
       "match": "Alverca vs Gil Vicente",
-      "status": "IN_PLAY",
+      "status": "TIMED",
       "kickoff_utc": "2026-12-19T18:00:00+00:00",
       "start_time": "2026-12-19T18:00:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 53.8,
+      "reliability": 53.7,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3411,
+        "draw": 0.3449,
+        "away": 0.314,
+        "pick": "N"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 61.2,
+      "goals_reliability": 59.6,
       "details": {
-        "home_win": 27.7,
-        "draw": 48.8,
-        "away_win": 23.5,
+        "home_win": 26.7,
+        "draw": 48.7,
+        "away_win": 24.6,
         "xg_home": 1.18,
-        "xg_away": 1.06,
-        "over_2_5": 38.8,
-        "under_2_5": 61.2
+        "xg_away": 1.12,
+        "over_2_5": 40.4,
+        "under_2_5": 59.6
       }
     },
     {
@@ -711,6 +785,14 @@
       "start_time": "2026-12-19T20:30:00+00:00",
       "prediction": "1 (Arouca)",
       "reliability": 45.2,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.5076,
+        "draw": 0.3116,
+        "away": 0.1808,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 65.5,
@@ -738,6 +820,14 @@
       "start_time": "2026-12-20T15:30:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 50.0,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3349,
+        "draw": 0.3302,
+        "away": 0.3349,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 51.6,
@@ -765,6 +855,14 @@
       "start_time": "2026-12-20T18:00:00+00:00",
       "prediction": "1 (Amadora)",
       "reliability": 41.7,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4424,
+        "draw": 0.2934,
+        "away": 0.2642,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 59.6,
@@ -792,6 +890,14 @@
       "start_time": "2026-12-20T20:30:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 52.5,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4086,
+        "draw": 0.3399,
+        "away": 0.2515,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 64.7,
@@ -819,6 +925,14 @@
       "start_time": "2026-12-21T18:45:00+00:00",
       "prediction": "2 (SL Benfica)",
       "reliability": 70.2,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.114,
+        "draw": 0.2472,
+        "away": 0.6388,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 62.7,
@@ -846,6 +960,14 @@
       "start_time": "2026-12-21T20:45:00+00:00",
       "prediction": "2 (Porto)",
       "reliability": 57.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.1939,
+        "draw": 0.2706,
+        "away": 0.5355,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 56.9,
@@ -873,6 +995,14 @@
       "start_time": "2026-12-22T18:45:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 49.8,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3679,
+        "draw": 0.3293,
+        "away": 0.3028,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 53.6,
@@ -900,6 +1030,14 @@
       "start_time": "2026-12-22T20:45:00+00:00",
       "prediction": "1 (Sporting CP)",
       "reliability": 65.2,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.6086,
+        "draw": 0.2636,
+        "away": 0.1278,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 52.2,
@@ -915,33 +1053,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:564792",
-      "source": "football-data.org",
-      "source_match_id": 564792,
-      "competition": "Primera Division",
-      "home": "Osasuna",
-      "away": "Villarreal",
-      "match": "Osasuna vs Villarreal",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-19T17:30:00+00:00",
-      "start_time": "2026-12-19T17:30:00+00:00",
-      "prediction": "2 (Villarreal)",
-      "reliability": 47.7,
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 52.8,
-      "details": {
-        "home_win": 20.9,
-        "draw": 34.8,
-        "away_win": 44.3,
-        "xg_home": 1.09,
-        "xg_away": 1.7,
-        "over_2_5": 52.8,
-        "under_2_5": 47.2
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:564793",
       "source": "football-data.org",
       "source_match_id": 564793,
@@ -953,18 +1064,26 @@
       "kickoff_utc": "2026-12-19T20:00:00+00:00",
       "start_time": "2026-12-19T20:00:00+00:00",
       "prediction": "1 (Barça)",
-      "reliability": 65.6,
+      "reliability": 66.0,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.5962,
+        "draw": 0.2465,
+        "away": 0.1573,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 73.9,
+      "goals_reliability": 72.0,
       "details": {
-        "home_win": 59.6,
-        "draw": 23.9,
-        "away_win": 16.5,
-        "xg_home": 2.57,
-        "xg_away": 1.31,
-        "over_2_5": 73.9,
-        "under_2_5": 26.1
+        "home_win": 60.0,
+        "draw": 24.1,
+        "away_win": 15.9,
+        "xg_home": 2.52,
+        "xg_away": 1.24,
+        "over_2_5": 72.0,
+        "under_2_5": 28.0
       }
     },
     {
@@ -981,6 +1100,14 @@
       "start_time": "2026-12-20T13:00:00+00:00",
       "prediction": "1 (Rayo Vallecano)",
       "reliability": 42.7,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4524,
+        "draw": 0.2941,
+        "away": 0.2535,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 56.5,
@@ -1008,6 +1135,14 @@
       "start_time": "2026-12-20T15:15:00+00:00",
       "prediction": "2 (Atleti)",
       "reliability": 46.1,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2276,
+        "draw": 0.2934,
+        "away": 0.479,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 50.4,
@@ -1035,6 +1170,14 @@
       "start_time": "2026-12-20T17:30:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 40.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4234,
+        "draw": 0.3077,
+        "away": 0.2689,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 52.3,
@@ -1062,6 +1205,14 @@
       "start_time": "2026-12-20T17:30:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 45.5,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2742,
+        "draw": 0.3204,
+        "away": 0.4054,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 53.9,
@@ -1089,6 +1240,14 @@
       "start_time": "2026-12-20T20:00:00+00:00",
       "prediction": "2 (Real Madrid)",
       "reliability": 59.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.1816,
+        "draw": 0.2668,
+        "away": 0.5516,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 58.5,
@@ -1116,6 +1275,14 @@
       "start_time": "2026-12-21T20:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 45.6,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3714,
+        "draw": 0.3178,
+        "away": 0.3108,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 55.1,
@@ -1142,18 +1309,26 @@
       "kickoff_utc": "2026-12-19T19:45:00+00:00",
       "start_time": "2026-12-19T19:45:00+00:00",
       "prediction": "1 (Roma)",
-      "reliability": 55.5,
+      "reliability": 53.9,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.5072,
+        "draw": 0.2756,
+        "away": 0.2172,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 63.5,
+      "goals_reliability": 59.1,
       "details": {
-        "home_win": 49.5,
-        "draw": 29.7,
-        "away_win": 20.8,
-        "xg_home": 2.03,
-        "xg_away": 1.25,
-        "over_2_5": 63.5,
-        "under_2_5": 36.5
+        "home_win": 48.0,
+        "draw": 31.4,
+        "away_win": 20.6,
+        "xg_home": 1.9,
+        "xg_away": 1.17,
+        "over_2_5": 59.1,
+        "under_2_5": 40.9
       }
     },
     {
@@ -1170,6 +1345,14 @@
       "start_time": "2026-12-20T11:30:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 43.2,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2791,
+        "draw": 0.3142,
+        "away": 0.4067,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 53.3,
@@ -1197,6 +1380,14 @@
       "start_time": "2026-12-20T14:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 47.0,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4032,
+        "draw": 0.3241,
+        "away": 0.2727,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 53.9,
@@ -1224,6 +1415,14 @@
       "start_time": "2026-12-20T14:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 42.5,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2807,
+        "draw": 0.3124,
+        "away": 0.4069,
+        "pick": "2"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 54.7,
@@ -1251,6 +1450,14 @@
       "start_time": "2026-12-20T17:00:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 44.2,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3972,
+        "draw": 0.3161,
+        "away": 0.2867,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 53.7,
@@ -1278,6 +1485,14 @@
       "start_time": "2026-12-20T19:45:00+00:00",
       "prediction": "N (Match nul)",
       "reliability": 48.5,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3458,
+        "draw": 0.3241,
+        "away": 0.3301,
+        "pick": "1"
+      },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
       "goals_reliability": 57.6,
