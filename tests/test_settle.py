@@ -269,3 +269,24 @@ class TestParseLiveTennisResults(unittest.TestCase):
     def test_sans_vainqueur_ignore(self):
         payload = [{"player1": "K. Noir", "player2": "L. Gris", "status": "Finished"}]
         self.assertEqual(settle.parse_live_tennis_results(payload), {})
+
+
+class TestAppariementSurnoms(unittest.TestCase):
+    def test_surname_pair_key_double_initiales(self):
+        self.assertEqual(
+            settle.surname_pair_key("D. Vega / K. Wehnelt", "G. Debru / K. Miyoshi"),
+            settle.surname_pair_key("Daniel Vega / Kai Wehnelt", "Gabriel Debru / Kaito Miyoshi"),
+        )
+
+    def test_attach_par_surnom(self):
+        record = {"home": "D. Vega / K. Wehnelt", "away": "G. Debru / K. Miyoshi"}
+        res = settle.attach_tennis_winner(
+            record, {"winner_name": "Gabriel Debru / Kaito Miyoshi", "sets_played": 2}
+        )
+        self.assertEqual(res["winner"], "away")
+
+    def test_attach_surnom_ambigu_refuse(self):
+        record = {"home": "A. Martin", "away": "B. Lopez"}
+        self.assertIsNone(
+            settle.attach_tennis_winner(record, {"winner_name": "C. Garcia"})
+        )
