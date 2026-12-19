@@ -232,6 +232,23 @@ def build_journal_record(
         goals_pick = "over_2_5" if "plus" in goals_raw.lower() else (
             "under_2_5" if "moins" in goals_raw.lower() else ""
         )
+        # Shadow nul recalibré (bot.recalibrate_draw_probs) : probabilités
+        # déjà en 0-1, journalisées pour la mesure, sans effet sur le pick.
+        shadow_raw = pred.get("shadow_foot") or {}
+
+        def _prob01(value: Any) -> float | None:
+            if isinstance(value, (int, float)) and 0.0 <= float(value) <= 1.0:
+                return round(float(value), 4)
+            return None
+
+        shadow_foot = {
+            "model": str(shadow_raw.get("model") or "shadow_draw_v1"),
+            "available": bool(shadow_raw.get("available")),
+            "home": _prob01(shadow_raw.get("home")),
+            "draw": _prob01(shadow_raw.get("draw")),
+            "away": _prob01(shadow_raw.get("away")),
+            "pick": str(shadow_raw.get("pick") or ""),
+        }
         record.update(
             {
                 "home": home,
@@ -239,6 +256,7 @@ def build_journal_record(
                 "probs": probs,
                 "pick": pick,
                 "pick_prob": pick_prob,
+                "shadow_foot": shadow_foot,
                 "goals_pick": goals_pick,
                 "goals_pick_prob": probs.get(goals_pick) if goals_pick else None,
                 "goals_pick_raw": goals_raw,

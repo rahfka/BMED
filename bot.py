@@ -323,6 +323,48 @@ def _competition_goal_profile(competition: str) -> tuple[float, float, float]:
     return (0.95, 1.04, 1.30)
 
 
+def recalibrate_draw_probs(
+    prob_home: float, prob_draw: float, prob_away: float
+) -> dict[str, Any]:
+    """Shadow football : recalibre la probabilité de nul vers la fréquence réelle.
+
+    Mesure du 19/12/2026 : v1 annonce en moyenne 0,359 de nul sur
+    670 pronostics, contre ~0,25 de nuls réels dans les championnats
+    suivis. Le shadow ramène la probabilité de nul vers 0,25
+    (``0,4 × p_nul + 0,6 × 0,25``) et renormalise domicile/extérieur
+    au prorata. Il est journalisé à côté de v1 sans changer ni le
+    pick publié ni l'envoi brainbot. Activation seulement si, sur
+    ≥ 200 matchs réglés couverts, son Brier 1X2 bat v1 d'au moins
+    0,01 (critère suivi par metrics.py).
+    """
+    ph = _clamp(float(prob_home), 0.0, 1.0)
+    pd = _clamp(float(prob_draw), 0.0, 1.0)
+    pa = _clamp(float(prob_away), 0.0, 1.0)
+    total = ph + pd + pa
+    if total <= 0:
+        return {"model": "shadow_draw_v1", "available": False}
+    ph, pd, pa = ph / total, pd / total, pa / total
+    new_draw = 0.4 * pd + 0.6 * 0.25
+    rest = ph + pa
+    if rest <= 0:
+        new_home = new_away = (1.0 - new_draw) / 2.0
+    else:
+        scale = (1.0 - new_draw) / rest
+        new_home, new_away = ph * scale, pa * scale
+    best = max(
+        (("1", new_home), ("N", new_draw), ("2", new_away)),
+        key=lambda item: item[1],
+    )[0]
+    return {
+        "model": "shadow_draw_v1",
+        "available": True,
+        "home": round(new_home, 4),
+        "draw": round(new_draw, 4),
+        "away": round(new_away, 4),
+        "pick": best,
+    }
+
+
 def _compute_football_prediction(
     home: str,
     away: str,
@@ -473,6 +515,11 @@ def _compute_football_prediction(
         "start_time": iso_kickoff,
         "prediction": pick,
         "reliability": rel,
+        # Shadow nul recalibré : journalisé seulement, ne change ni
+        # le pick v1 ni l'envoi brainbot (voir recalibrate_draw_probs).
+        "shadow_foot": recalibrate_draw_probs(
+            prob_h_exact, prob_d_exact, prob_a_exact
+        ),
         "data_quality": "standings_stats" if has_real_metrics else "baseline_no_stats",
         "goals_prediction": goals_pick,
         "goals_reliability": goals_rel,
