@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from journal import append_predictions_to_journal, read_journal
+import settle
 from settle import (
     apply_result,
     attach_tennis_winner,
