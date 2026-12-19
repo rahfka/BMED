@@ -44,7 +44,7 @@ import argparse
 import json
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -264,6 +264,110 @@ def attach_tennis_winner(record: dict[str, Any], espn_result: dict[str, Any]) ->
     return result
 
 
+def _live_tennis_player_name(value: Any) -> str:
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict):
+        for k in ("name", "displayName", "full_name", "player_name"):
+            if str(value.get(k) or "").strip():
+                return str(value[k]).strip()
+    return ""
+
+
+def _live_tennis_sets_played(item: dict[str, Any]) -> int | None:
+    """Nombre de sets joués d'après les champs de score usuels, ou None."""
+    for k in ("sets_played", "total_sets", "sets"):
+        v = item.get(k)
+        if isinstance(v, int) and v > 0:
+            return v
+    for k in ("event_final_result", "final_result", "final_score", "score", "result"):
+        v = item.get(k)
+        if isinstance(v, str) and v.strip():
+            parts = [p for p in v.replace(",", " ").split() if "-" in p]
+            if parts:
+                return len(parts)
+    return None
+
+
+def parse_live_tennis_results(payload: Any) -> dict[str, dict[str, Any]]:
+    """Extrait les résultats terminés d'une réponse live-tennis-api.
+
+    Même format de sortie que :func:`parse_espn_tennis_results`
+    (``pair_key -> {winner_name, sets_played, void?, sets_void?}``) :
+    le règlement ne dépend pas de la source. Un match sans vainqueur
+    identifiable est ignoré (jamais inventé).
+    """
+    items: list[dict[str, Any]] = []
+
+    def _collect(node: Any) -> None:
+        if isinstance(node, list):
+            for x in node:
+                _collect(x)
+        elif isinstance(node, dict):
+            if any(k in node for k in ("player1", "event_first_player", "first_player", "p1")):
+                items.append(node)
+            for k in ("data", "matches", "results", "events", "items"):
+                if k in node:
+                    _collect(node[k])
+
+    _collect(payload)
+    results: dict[str, dict[str, Any]] = {}
+    for item in items:
+        status = str(item.get("status") or item.get("event_status") or "").lower()
+        p1 = (
+            _live_tennis_player_name(item.get("player1"))
+            or _live_tennis_player_name(item.get("event_first_player"))
+            or _live_tennis_player_name(item.get("first_player"))
+            or _live_tennis_player_name(item.get("p1"))
+        )
+        p2 = (
+            _live_tennis_player_name(item.get("player2"))
+            or _live_tennis_player_name(item.get("event_second_player"))
+            or _live_tennis_player_name(item.get("second_player"))
+            or _live_tennis_player_name(item.get("p2"))
+        )
+        if not p1 or not p2:
+            continue
+        is_walkover = "walkover" in status or "w/o" in status
+        is_retired = "retir" in status
+        finished = any(t in status for t in ("finish", "ended", "completed", "post")) or is_walkover or is_retired
+        if not finished:
+            continue
+        winner_raw = (
+            item.get("winner")
+            or item.get("winner_name")
+            or item.get("event_winner")
+            or item.get("winning_player")
+            or ""
+        )
+        winner_name = _live_tennis_player_name(winner_raw)
+        if not winner_name and isinstance(winner_raw, str):
+            w = winner_raw.strip().lower()
+            if w in ("player1", "p1", "home", "first", "1"):
+                winner_name = p1
+            elif w in ("player2", "p2", "away", "second", "2"):
+                winner_name = p2
+        if not winner_name:
+            # Repli : sets gagnés par joueur quand ils sont fournis.
+            s1 = item.get("player1_sets") or item.get("p1_sets")
+            s2 = item.get("player2_sets") or item.get("p2_sets")
+            if isinstance(s1, int) and isinstance(s2, int) and s1 != s2:
+                winner_name = p1 if s1 > s2 else p2
+        if not winner_name and not is_walkover:
+            continue
+        result: dict[str, Any] = {
+            "winner_name": winner_name,
+            "sets_played": _live_tennis_sets_played(item),
+            "status_detail": status.strip(),
+        }
+        if is_walkover:
+            result["void"] = True
+        if is_retired:
+            result["sets_void"] = True
+        results[pair_key(p1, p2)] = result
+    return results
+
+
 # ---------------------------------------------------------------------------
 # Récupération réseau (jamais appelée par les tests)
 # ---------------------------------------------------------------------------
@@ -385,12 +489,36 @@ def settle_journal_file(
     return {"settled": settled, "pending": still_pending, "journal_path": str(path)}
 
 
+def fetch_live_tennis_results(client: Any, tennis_key: str, date_iso: str) -> dict[str, dict[str, Any]]:
+    if not tennis_key or not date_iso:
+        return {}
+    try:
+        resp = client.get(
+            LIVE_TENNIS_URL,
+            params={"api_key": tennis_key, "lang": "en", "date": date_iso},
+            headers={"Accept": "application/json"},
+            timeout=20.0,
+        )
+        if resp.status_code == 200:
+            return parse_live_tennis_results(resp.json())
+    except Exception:
+        return {}
+    return {}
+
+
 def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | None]:
     """Fournisseur de résultats réel (réseau). Import paresseux de httpx."""
     import httpx
 
     football_key = (os.getenv("FOOTBALL_DATA_KEY") or os.getenv("FOOTBALL_API_KEY") or "").strip()
+    tennis_key = (
+        os.getenv("LIVE_TENNIS_API_KEY")
+        or os.getenv("TENNIS_API_KEY")
+        or os.getenv("API_TENNIS_KEY")
+        or ""
+    ).strip()
     espn_cache: dict[str, dict[str, dict[str, Any]]] = {}
+    live_tennis_cache: dict[str, dict[str, dict[str, Any]]] = {}
     client_holder: dict[str, Any] = {}
 
     def get_client() -> Any:
@@ -409,15 +537,32 @@ def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | 
                 return fetch_football_result(client, football_key, inputs.get("source_match_id"))
             if sport == "tennis":
                 kickoff = parse_datetime(record.get("kickoff_utc"))
-                date_key = kickoff.strftime("%Y%m%d") if kickoff else ""
-                if date_key not in espn_cache:
-                    espn_cache[date_key] = fetch_espn_tennis_results(client, date_key) if date_key else {}
-                found = espn_cache[date_key].get(
-                    pair_key(str(record.get("home") or ""), str(record.get("away") or ""))
-                )
-                if found is None:
-                    return None
-                return attach_tennis_winner(record, found)
+                key = pair_key(str(record.get("home") or ""), str(record.get("away") or ""))
+                # ESPN d'abord (J et J+1 : un match tardif bascule souvent
+                # sur le scoreboard du lendemain), puis repli
+                # live-tennis-api (challengers/ITF absents d'ESPN).
+                date_keys = []
+                if kickoff:
+                    date_keys = [
+                        kickoff.strftime("%Y%m%d"),
+                        (kickoff + timedelta(days=1)).strftime("%Y%m%d"),
+                    ]
+                for date_key in date_keys:
+                    if date_key not in espn_cache:
+                        espn_cache[date_key] = fetch_espn_tennis_results(client, date_key)
+                    found = espn_cache[date_key].get(key)
+                    if found is not None:
+                        return attach_tennis_winner(record, found)
+                if kickoff:
+                    date_iso = kickoff.strftime("%Y-%m-%d")
+                    if date_iso not in live_tennis_cache:
+                        live_tennis_cache[date_iso] = fetch_live_tennis_results(
+                            client, tennis_key, date_iso
+                        )
+                    found = live_tennis_cache[date_iso].get(key)
+                    if found is not None:
+                        return attach_tennis_winner(record, found)
+                return None
         except Exception as exc:  # un échec API laisse le pronostic en attente
             print(f"[BMED settle] Résultat introuvable pour {record.get('match_id')} : {exc}")
             return None

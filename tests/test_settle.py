@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from journal import append_predictions_to_journal, read_journal
+import settle
 from settle import (
     apply_result,
     attach_tennis_winner,
@@ -225,3 +226,46 @@ class TestApplyAndSettleFile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestParseLiveTennisResults(unittest.TestCase):
+    def test_match_termine_vainqueur_nom(self):
+        payload = {"data": [{
+            "player1": "A. Martin", "player2": "B. Lopez",
+            "status": "Finished", "winner": "B. Lopez",
+            "event_final_result": "6-4 3-6 6-2",
+        }]}
+        out = settle.parse_live_tennis_results(payload)
+        res = out[settle.pair_key("A. Martin", "B. Lopez")]
+        self.assertEqual(res["winner_name"], "B. Lopez")
+        self.assertEqual(res["sets_played"], 3)
+
+    def test_vainqueur_par_sets(self):
+        payload = [{"player1": "C. Petit", "player2": "D. Roy",
+                    "status": "ended", "player1_sets": 2, "player2_sets": 0}]
+        out = settle.parse_live_tennis_results(payload)
+        res = out[settle.pair_key("C. Petit", "D. Roy")]
+        self.assertEqual(res["winner_name"], "C. Petit")
+
+    def test_walkover_void(self):
+        payload = [{"event_first_player": "E. Brun", "event_second_player": "F. Adam",
+                    "event_status": "Walkover"}]
+        out = settle.parse_live_tennis_results(payload)
+        res = out[settle.pair_key("E. Brun", "F. Adam")]
+        self.assertTrue(res["void"])
+
+    def test_retired_sets_void(self):
+        payload = [{"player1": "G. Faure", "player2": "H. Colin",
+                    "status": "Retired", "winner": "player2"}]
+        out = settle.parse_live_tennis_results(payload)
+        res = out[settle.pair_key("G. Faure", "H. Colin")]
+        self.assertEqual(res["winner_name"], "H. Colin")
+        self.assertTrue(res["sets_void"])
+
+    def test_match_non_termine_ignore(self):
+        payload = [{"player1": "I. Roux", "player2": "J. Blanc", "status": "Live"}]
+        self.assertEqual(settle.parse_live_tennis_results(payload), {})
+
+    def test_sans_vainqueur_ignore(self):
+        payload = [{"player1": "K. Noir", "player2": "L. Gris", "status": "Finished"}]
+        self.assertEqual(settle.parse_live_tennis_results(payload), {})
