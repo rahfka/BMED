@@ -18,6 +18,7 @@ BASE_DIR = Path(__file__).resolve().parent
 PREDICTIONS_FILE = str(BASE_DIR / "predictions.json")
 JOURNAL_FILE = BASE_DIR / "history" / "predictions.jsonl"
 BOT_NAME = "bmed"
+BRAINBOT_BOT_TOKEN = (os.getenv("BRAINBOT_BOT_TOKEN") or "").strip()
 LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
 ESPN_TENNIS_URLS = [
     ("ATP", "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard"),
@@ -110,6 +111,11 @@ def _build_auth_headers() -> dict[str, str]:
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
+    if BRAINBOT_BOT_TOKEN:
+        # Token par bot : requis pour les clés du coffre brainbot
+        # (le secret partagé y est refusé) ; accepté aussi sur
+        # /api/predictions et /api/report pour le bot bmed.
+        headers["X-Bot-Token"] = BRAINBOT_BOT_TOKEN
     if BRAIN_TOKEN:
         headers["Authorization"] = f"Bearer {BRAIN_TOKEN}"
         headers["X-Orchestrator-Secret"] = BRAIN_TOKEN
