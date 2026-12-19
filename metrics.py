@@ -137,24 +137,42 @@ def _market_observations(record: dict[str, Any]) -> list[dict[str, Any]]:
         if idx is not None and all(isinstance(x, (int, float)) for x in p):
             pick = str(record.get("pick") or "")
             pick_idx = {"1": 0, "N": 1, "2": 2}.get(pick)
-            obs.append(
-                {
-                    "market": "1N2",
-                    "pick_hit": (pick_idx == idx) if pick_idx is not None else None,
-                    "brier": brier_multiclass([float(x) for x in p], idx),
-                    "log_loss": log_loss(float(p[idx])),
-                    "calib_pair": (
-                        float(record["pick_prob"]),
-                        pick_idx == idx,
-                    )
-                    if isinstance(record.get("pick_prob"), (int, float)) and pick_idx is not None
-                    else None,
-                    # Étalon « toujours domicile » : pick = 1, probas one-hot.
-                    "baseline_hit": idx == 0,
-                    "baseline_brier": brier_multiclass([1.0, 0.0, 0.0], idx),
-                    "baseline_log_loss": log_loss(1.0 if idx == 0 else EPS),
-                }
-            )
+            winner_obs: dict[str, Any] = {
+                "market": "1N2",
+                "pick_hit": (pick_idx == idx) if pick_idx is not None else None,
+                "brier": brier_multiclass([float(x) for x in p], idx),
+                "log_loss": log_loss(float(p[idx])),
+                "calib_pair": (
+                    float(record["pick_prob"]),
+                    pick_idx == idx,
+                )
+                if isinstance(record.get("pick_prob"), (int, float)) and pick_idx is not None
+                else None,
+                # Étalon « toujours domicile » : pick = 1, probas one-hot.
+                "baseline_hit": idx == 0,
+                "baseline_brier": brier_multiclass([1.0, 0.0, 0.0], idx),
+                "baseline_log_loss": log_loss(1.0 if idx == 0 else EPS),
+            }
+            # Shadow nul recalibré : noté sur le même match réglé,
+            # comparé au Brier v1 du même sous-ensemble dans le résumé.
+            shadow = record.get("shadow_foot") or {}
+            sp = [shadow.get("home"), shadow.get("draw"), shadow.get("away")]
+            if shadow.get("available") and all(
+                isinstance(x, (int, float)) for x in sp
+            ):
+                shadow_pick_idx = {"1": 0, "N": 1, "2": 2}.get(
+                    str(shadow.get("pick") or "")
+                )
+                winner_obs["shadow_foot_brier"] = brier_multiclass(
+                    [float(x) for x in sp], idx
+                )
+                winner_obs["shadow_foot_log_loss"] = log_loss(float(sp[idx]))
+                winner_obs["shadow_foot_hit"] = (
+                    shadow_pick_idx == idx if shadow_pick_idx is not None else None
+                )
+                winner_obs["shadow_foot_draw_pair"] = (float(sp[1]), idx == 1)
+                winner_obs["v1_draw_pair"] = (float(p[1]), idx == 1)
+            obs.append(winner_obs)
         over = result.get("over_2_5")
         p_over = probs.get("over_2_5")
         if isinstance(over, bool) and isinstance(p_over, (int, float)):
@@ -288,6 +306,55 @@ def _summarize_observations(observations: list[dict[str, Any]]) -> dict[str, Any
             "v1_brier_same_subset": round(v1_brier_same, 4),
             # Positif = le shadow est meilleur que la v1 sur ces matchs.
             "brier_improvement_vs_v1": round(v1_brier_same - shadow_brier, 4),
+        }
+    shadow_foot_obs = [
+        o for o in observations if o.get("shadow_foot_brier") is not None
+    ]
+    if shadow_foot_obs:
+        sn = len(shadow_foot_obs)
+        sf_brier = sum(o["shadow_foot_brier"] for o in shadow_foot_obs) / sn
+        v1_brier_same = sum(o["brier"] for o in shadow_foot_obs) / sn
+        improvement = v1_brier_same - sf_brier
+        sf_hits = sum(1 for o in shadow_foot_obs if o.get("shadow_foot_hit") is True)
+        sf_pick_n = sum(
+            1 for o in shadow_foot_obs if o.get("shadow_foot_hit") is not None
+        )
+        draw_pairs = [
+            o["shadow_foot_draw_pair"]
+            for o in shadow_foot_obs
+            if o.get("shadow_foot_draw_pair") is not None
+        ]
+        v1_draw_pairs = [
+            o["v1_draw_pair"] for o in shadow_foot_obs if o.get("v1_draw_pair")
+        ]
+        summary["shadow_foot"] = {
+            "n": sn,
+            "hit_rate": round(sf_hits / sf_pick_n, 4) if sf_pick_n else None,
+            "brier": round(sf_brier, 4),
+            "log_loss": round(
+                sum(o["shadow_foot_log_loss"] for o in shadow_foot_obs) / sn, 4
+            ),
+            "v1_brier_same_subset": round(v1_brier_same, 4),
+            # Positif = le shadow est meilleur que la v1 sur ces matchs.
+            "brier_improvement_vs_v1": round(improvement, 4),
+            "draw_announced_avg": round(
+                sum(x for x, _ in draw_pairs) / len(draw_pairs), 4
+            )
+            if draw_pairs
+            else None,
+            "draw_real_rate": round(
+                sum(1 for _, happened in draw_pairs if happened) / len(draw_pairs), 4
+            )
+            if draw_pairs
+            else None,
+            "v1_draw_announced_avg": round(
+                sum(x for x, _ in v1_draw_pairs) / len(v1_draw_pairs), 4
+            )
+            if v1_draw_pairs
+            else None,
+            # Critère d'activation pré-enregistré : ≥ 200 réglés couverts
+            # et Brier meilleur que v1 d'au moins 0,01.
+            "activation_criterion_met": bool(sn >= 200 and improvement >= 0.01),
         }
     return summary
 
