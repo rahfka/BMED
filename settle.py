@@ -248,16 +248,45 @@ def parse_espn_tennis_results(payload: dict[str, Any]) -> dict[str, dict[str, An
     return results
 
 
+def _surname_set(name: str) -> frozenset[str]:
+    """Noms de famille d'un joueur ou d'une équipe de double.
+
+    Le journal écrit « D. Vega / K. Wehnelt », les API renvoient tantôt
+    des noms complets, tantôt des initiales : le nom de famille est le
+    dénominateur commun stable."""
+    surnames = set()
+    for part in str(name or "").replace("/", " / ").split("/"):
+        tokens = normalize_name(part).split()
+        if tokens:
+            surnames.add(tokens[-1])
+    return frozenset(surnames)
+
+
+def surname_pair_key(name_a: str, name_b: str) -> str:
+    """Clé de rapprochement par noms de famille (repli de pair_key)."""
+    return "::".join(sorted(["+".join(sorted(_surname_set(name_a))), "+".join(sorted(_surname_set(name_b)))]))
+
+
 def attach_tennis_winner(record: dict[str, Any], espn_result: dict[str, Any]) -> dict[str, Any] | None:
-    """Rattache un résultat ESPN à l'ordre home/away du pronostic."""
+    """Rattache un résultat à l'ordre home/away du pronostic.
+
+    Égalité stricte d'abord, puis noms de famille (initiales et
+    prénoms varient d'une source à l'autre)."""
     winner_name = normalize_name(espn_result.get("winner_name") or "")
     home = normalize_name(record.get("home") or "")
     away = normalize_name(record.get("away") or "")
+    side = None
     if winner_name and winner_name == home:
         side = "home"
     elif winner_name and winner_name == away:
         side = "away"
     else:
+        w_set = _surname_set(espn_result.get("winner_name") or "")
+        if w_set and w_set == _surname_set(record.get("home") or ""):
+            side = "home"
+        elif w_set and w_set == _surname_set(record.get("away") or ""):
+            side = "away"
+    if side is None:
         return None
     result = dict(espn_result)
     result["winner"] = side
@@ -341,16 +370,21 @@ def parse_live_tennis_results(payload: Any) -> dict[str, dict[str, Any]]:
             or ""
         )
         winner_name = _live_tennis_player_name(winner_raw)
-        if not winner_name and isinstance(winner_raw, str):
+        if isinstance(winner_raw, str):
             w = winner_raw.strip().lower()
             if w in ("player1", "p1", "home", "first", "1"):
                 winner_name = p1
             elif w in ("player2", "p2", "away", "second", "2"):
                 winner_name = p2
         if not winner_name:
-            # Repli : sets gagnés par joueur quand ils sont fournis.
-            s1 = item.get("player1_sets") or item.get("p1_sets")
-            s2 = item.get("player2_sets") or item.get("p2_sets")
+            # Repli : sets gagnés par joueur quand ils sont fournis
+            # (0 est une valeur valide : ne pas passer par `or`).
+            s1 = item.get("player1_sets")
+            if s1 is None:
+                s1 = item.get("p1_sets")
+            s2 = item.get("player2_sets")
+            if s2 is None:
+                s2 = item.get("p2_sets")
             if isinstance(s1, int) and isinstance(s2, int) and s1 != s2:
                 winner_name = p1 if s1 > s2 else p2
         if not winner_name and not is_walkover:
@@ -506,6 +540,15 @@ def fetch_live_tennis_results(client: Any, tennis_key: str, date_iso: str) -> di
     return {}
 
 
+def _by_surname(results: dict[str, dict[str, Any]], skey: str) -> dict[str, Any] | None:
+    """Retrouve un résultat par clé noms de famille dans un dict pair_key."""
+    for k, v in results.items():
+        parts = k.split("::")
+        if len(parts) == 2 and surname_pair_key(parts[0], parts[1]) == skey:
+            return v
+    return None
+
+
 def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | None]:
     """Fournisseur de résultats réel (réseau). Import paresseux de httpx."""
     import httpx
@@ -547,21 +590,37 @@ def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | 
                         kickoff.strftime("%Y%m%d"),
                         (kickoff + timedelta(days=1)).strftime("%Y%m%d"),
                     ]
+                skey = surname_pair_key(
+                    str(record.get("home") or ""), str(record.get("away") or "")
+                )
                 for date_key in date_keys:
                     if date_key not in espn_cache:
                         espn_cache[date_key] = fetch_espn_tennis_results(client, date_key)
-                    found = espn_cache[date_key].get(key)
+                        print(
+                            f"[BMED settle] ESPN {date_key} : "
+                            f"{len(espn_cache[date_key])} résultat(s) terminé(s)."
+                        )
+                    found = espn_cache[date_key].get(key) or _by_surname(
+                        espn_cache[date_key], skey
+                    )
                     if found is not None:
                         return attach_tennis_winner(record, found)
                 if kickoff:
-                    date_iso = kickoff.strftime("%Y-%m-%d")
-                    if date_iso not in live_tennis_cache:
-                        live_tennis_cache[date_iso] = fetch_live_tennis_results(
-                            client, tennis_key, date_iso
+                    for delta in (0, 1):
+                        date_iso = (kickoff + timedelta(days=delta)).strftime("%Y-%m-%d")
+                        if date_iso not in live_tennis_cache:
+                            live_tennis_cache[date_iso] = fetch_live_tennis_results(
+                                client, tennis_key, date_iso
+                            )
+                            print(
+                                f"[BMED settle] live-tennis {date_iso} : "
+                                f"{len(live_tennis_cache[date_iso])} résultat(s) terminé(s)."
+                            )
+                        found = live_tennis_cache[date_iso].get(key) or _by_surname(
+                            live_tennis_cache[date_iso], skey
                         )
-                    found = live_tennis_cache[date_iso].get(key)
-                    if found is not None:
-                        return attach_tennis_winner(record, found)
+                        if found is not None:
+                            return attach_tennis_winner(record, found)
                 return None
         except Exception as exc:  # un échec API laisse le pronostic en attente
             print(f"[BMED settle] Résultat introuvable pour {record.get('match_id')} : {exc}")
