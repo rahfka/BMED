@@ -1058,6 +1058,124 @@ def _fetch_live_tennis_api_matches(client: httpx.Client, tennis_key: str) -> lis
         return []
 
 
+LIVETENNISAPI_BASE = "https://api.livetennisapi.com/api/public/v1"
+
+
+def _lt_surname_set(name: str) -> frozenset[str]:
+    """Noms de famille d'un joueur ou d'une équipe de double.
+
+    Même convention que le règlement (settle.py) : les sources
+    écrivent tantôt « D. Vega / K. Wehnelt », tantôt les noms
+    complets ; le nom de famille est le dénominateur commun stable.
+    """
+    surnames = set()
+    for part in str(name or "").replace("/", " / ").split("/"):
+        tokens = _strip_accents_and_punct(part).split()
+        if tokens:
+            surnames.add(tokens[-1])
+    return frozenset(surnames)
+
+
+def _lt_pair_key(name_a: str, name_b: str) -> str:
+    return "::".join(
+        sorted(["+".join(sorted(_lt_surname_set(name_a))), "+".join(sorted(_lt_surname_set(name_b)))])
+    )
+
+
+def _livetennisapi_id_map_from_payloads(payloads: list[Any]) -> dict[str, Any]:
+    """Construit ``clé paire de surnoms -> id livetennisapi`` (pur, testé).
+
+    Une paire de surnoms portée par deux ids différents est ambiguë :
+    elle est retirée plutôt que rattachée au hasard.
+    """
+    id_map: dict[str, Any] = {}
+    ambiguous: set[str] = set()
+    for payload in payloads:
+        items = []
+        if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+            items = payload["data"]
+        elif isinstance(payload, list):
+            items = payload
+        for match in items:
+            if not isinstance(match, dict):
+                continue
+            match_id = match.get("id")
+            players = match.get("players") or {}
+            p1 = players.get("p1") or {}
+            p2 = players.get("p2") or {}
+            n1 = str(p1.get("name") or "").strip() if isinstance(p1, dict) else ""
+            n2 = str(p2.get("name") or "").strip() if isinstance(p2, dict) else ""
+            if match_id is None or not n1 or not n2:
+                continue
+            key = _lt_pair_key(n1, n2)
+            if key in id_map and id_map[key] != match_id:
+                ambiguous.add(key)
+            else:
+                id_map[key] = match_id
+    for key in ambiguous:
+        id_map.pop(key, None)
+    return id_map
+
+
+def _fetch_livetennisapi_id_map(client: httpx.Client, api_key: str) -> dict[str, Any]:
+    """Ids livetennisapi des matchs du jour et du lendemain (gratuit).
+
+    Deux appels gratuits par run (``upcoming`` + ``live``) : l'id
+    capturé avant le match permet ensuite de lire son résultat par
+    le détail gratuit, sans dépenser le quota d'historique.
+    """
+    if not api_key:
+        return {}
+    today = _utc_now().date()
+    payloads: list[Any] = []
+    for status in ("upcoming", "live"):
+        try:
+            resp = client.get(
+                f"{LIVETENNISAPI_BASE}/matches",
+                params={
+                    "status": status,
+                    "from": today.isoformat(),
+                    "to": (today + timedelta(days=1)).isoformat(),
+                    "limit": 200,
+                },
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Accept": "application/json",
+                },
+                timeout=20.0,
+            )
+            if resp.status_code == 200 and isinstance(resp.json(), dict):
+                payloads.append(resp.json())
+            else:
+                print(
+                    f"[BMED] livetennisapi {status} statut {resp.status_code} : "
+                    "ids non capturés pour ce run."
+                )
+        except Exception as exc:
+            print(f"[BMED] Erreur livetennisapi ({status}) : {exc}")
+    id_map = _livetennisapi_id_map_from_payloads(payloads)
+    if id_map:
+        print(f"[BMED] livetennisapi : {len(id_map)} id(s) de match capturé(s).")
+    return id_map
+
+
+def _attach_livetennisapi_ids(
+    predictions: list[dict[str, Any]], id_map: dict[str, Any]
+) -> int:
+    """Rattache l'id livetennisapi aux pronostics tennis (pur, testé)."""
+    attached = 0
+    for pred in predictions:
+        if str(pred.get("sport") or "") != "tennis":
+            continue
+        p1 = str(pred.get("player1") or pred.get("home") or "")
+        p2 = str(pred.get("player2") or pred.get("away") or "")
+        match_id = id_map.get(_lt_pair_key(p1, p2))
+        if match_id is not None:
+            pred["livetennisapi_id"] = match_id
+            attached += 1
+    return attached
+
+
 def _fetch_tennis_matches(client: httpx.Client, tennis_key: str) -> list[dict[str, Any]]:
     combined: list[dict[str, Any]] = []
     seen_pairs: set[str] = set()
@@ -1145,7 +1263,20 @@ def build_predictions_payload() -> dict[str, Any]:
         )
 
         predictions.extend(_fetch_football_matches(client, football_key))
-        predictions.extend(_fetch_tennis_matches(client, tennis_key))
+        tennis_predictions = _fetch_tennis_matches(client, tennis_key)
+        livetennisapi_key = request_api_key_from_brainbot(
+            client,
+            key_name="LIVETENNISAPI_KEY",
+            env_fallbacks=["LIVETENNISAPI_KEY"],
+        )
+        if livetennisapi_key and tennis_predictions:
+            id_map = _fetch_livetennisapi_id_map(client, livetennisapi_key)
+            attached = _attach_livetennisapi_ids(tennis_predictions, id_map)
+            print(
+                f"[BMED] livetennisapi : id rattaché à {attached}/"
+                f"{len(tennis_predictions)} pronostic(s) tennis."
+            )
+        predictions.extend(tennis_predictions)
 
     if not predictions and ALLOW_TEST_FALLBACK:
         predictions = _fallback_sample_predictions()
