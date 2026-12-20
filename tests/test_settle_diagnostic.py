@@ -7,7 +7,7 @@ espacement, réessai 429 unique, journalisation de tout statut ≠ 200.
 livetennisapi : le 403 d'historique du premier appel n'avait pas de
 corps journalisé — impossible de distinguer taste épuisé et palier.
 Correctif : raison lue dans le corps, /usage lu avant dépense,
-pages de 500 (≤2 appels par occasion).
+pages de 200 (≤3 appels par occasion).
 """
 from datetime import date
 
@@ -134,7 +134,7 @@ def test_completed_journalise_usage_et_corps_403(capsys):
         f"{settle.LIVETENNISAPI_BASE}/usage": [
             _Resp(200, {"tier": "free", "today": {"calls": 3, "errors": 1, "remaining_day": 97}})
         ],
-        f"{settle.LIVETENNISAPI_BASE}/matches": [
+        f"{settle.LIVETENNISAPI_BASE}/history/matches": [
             _Resp(403, {"error": "upgrade_required", "free_history_taste": "used"})
         ],
     })
@@ -145,6 +145,18 @@ def test_completed_journalise_usage_et_corps_403(capsys):
     log = capsys.readouterr().out
     assert "palier free" in log
     assert "taste historique gratuit du mois épuisé" in log
-    # pages de 500 demandées (≤2 appels par occasion)
-    match_calls = [kw for url, kw in client.calls if url.endswith("/matches")]
-    assert match_calls and match_calls[0]["params"]["limit"] == 500
+    # pages de 200 demandées (≤3 appels par occasion)
+    match_calls = [kw for url, kw in client.calls if url.endswith("/history/matches")]
+    assert match_calls and match_calls[0]["params"]["limit"] == 200
+
+
+def test_history_endpoint_et_statut_implicite():
+    # /history/matches : lignes sans champ status traitées comme terminées.
+    payload = {"data": [{
+        "players": {"p1": {"name": "A. Un"}, "p2": {"name": "B. Deux"}},
+        "winner": 2,
+        "score": {"sets": [0, 2]},
+    }], "meta": {"has_more": False}}
+    client = _Client({f"{settle.LIVETENNISAPI_BASE}/history/matches": [_Resp(200, payload)]})
+    out = settle.fetch_livetennisapi_completed(client, "k", date(2026, 12, 16), date(2026, 12, 20))
+    assert out and list(out.values())[0]["winner_name"] == "B. Deux"
