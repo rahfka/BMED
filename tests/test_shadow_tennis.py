@@ -3,7 +3,12 @@
 import journal
 import metrics
 import tennis_rankings
-from bot import _compute_tennis_prediction, _rank_to_elo
+from bot import (
+    _attach_livetennisapi_ids,
+    _compute_tennis_prediction,
+    _livetennisapi_id_map_from_payloads,
+    _rank_to_elo,
+)
 
 WTA_ROWS = [
     {"player": {"fullName": "Elena Rybakina"}, "ranking": 1},
@@ -169,3 +174,38 @@ def test_journal_champs_shadow():
     assert record["shadow"]["rank_p2"] == 417
     # La v1 reste la pièce équilibrée.
     assert record["probs"]["p1"] == 0.5
+
+
+def _lt_payload(match_id, p1, p2):
+    return {"data": [{
+        "id": match_id,
+        "status": "upcoming",
+        "players": {"p1": {"name": p1}, "p2": {"name": p2}},
+    }]}
+
+
+def test_livetennisapi_id_map_surnoms():
+    id_map = _livetennisapi_id_map_from_payloads([
+        _lt_payload(101, "Daniel Vega / Kai Wehnelt", "Gabriel Debru / Kaito Miyoshi"),
+        _lt_payload(102, "Jannik Sinner", "Carlos Alcaraz"),
+    ])
+    preds = [
+        {"sport": "tennis", "player1": "D. Vega / K. Wehnelt", "player2": "G. Debru / K. Miyoshi"},
+        {"sport": "tennis", "player1": "C. Alcaraz", "player2": "J. Sinner"},
+        {"sport": "football", "home": "Bayern", "away": "Bremen"},
+    ]
+    attached = _attach_livetennisapi_ids(preds, id_map)
+    assert attached == 2
+    assert preds[0]["livetennisapi_id"] == 101
+    assert preds[1]["livetennisapi_id"] == 102
+    assert "livetennisapi_id" not in preds[2]
+
+
+def test_livetennisapi_id_map_ambigu_retire():
+    id_map = _livetennisapi_id_map_from_payloads([
+        _lt_payload(201, "A. Martin", "B. Lopez"),
+        _lt_payload(202, "C. Martin", "D. Lopez"),
+    ])
+    preds = [{"sport": "tennis", "player1": "A. Martin", "player2": "B. Lopez"}]
+    assert _attach_livetennisapi_ids(preds, id_map) == 0
+    assert "livetennisapi_id" not in preds[0]

@@ -93,6 +93,14 @@ class TestBuildRecord(unittest.TestCase):
         self.assertTrue(rec["is_evaluated"])
         self.assertEqual(rec["inputs"]["xg_home"], 2.37)
 
+    def test_tennis_record_livetennisapi_id(self):
+        pred = dict(TENNIS_PRED)
+        pred["livetennisapi_id"] = 424242
+        rec = build_journal_record(pred, generated_at=GEN, run_id="run-1", is_evaluated=True, prediction_id="p3")
+        self.assertEqual(rec["inputs"]["livetennisapi_id"], 424242)
+        rec_sans = build_journal_record(TENNIS_PRED, generated_at=GEN, run_id="run-1", is_evaluated=True, prediction_id="p4")
+        self.assertIsNone(rec_sans["inputs"]["livetennisapi_id"])
+
     def test_tennis_record_fields(self):
         rec = build_journal_record(TENNIS_PRED, generated_at=GEN, run_id="run-1", is_evaluated=True, prediction_id="p2")
         self.assertEqual(rec["home"], "J. Sinner")

@@ -319,6 +319,7 @@ def build_journal_record(
                     "sets_reliability": pred.get("sets_reliability"),
                     "source": pred.get("source") or "tennis",
                     "source_match_id": pred.get("source_match_id"),
+                    "livetennisapi_id": pred.get("livetennisapi_id"),
                 },
             }
         )
