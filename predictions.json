@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-20 19:41:21 UTC",
-  "timestamp": "2026-12-20 19:41:21 UTC",
+  "generated_at": "2026-12-20 20:00:33 UTC",
+  "timestamp": "2026-12-20 20:00:33 UTC",
   "count": 12,
   "predictions": [
     {
@@ -335,26 +335,26 @@
       "kickoff_utc": "2026-12-20T20:00:00+00:00",
       "start_time": "2026-12-20T20:00:00+00:00",
       "prediction": "2 (Real Madrid)",
-      "reliability": 59.3,
+      "reliability": 58.3,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.1816,
-        "draw": 0.2668,
-        "away": 0.5516,
+        "home": 0.181,
+        "draw": 0.2717,
+        "away": 0.5474,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 58.5,
+      "goals_reliability": 54.4,
       "details": {
-        "home_win": 17.5,
-        "draw": 29.2,
-        "away_win": 53.3,
-        "xg_home": 1.05,
-        "xg_away": 1.99,
-        "over_2_5": 58.5,
-        "under_2_5": 41.5
+        "home_win": 17.3,
+        "draw": 30.4,
+        "away_win": 52.3,
+        "xg_home": 0.98,
+        "xg_away": 1.88,
+        "over_2_5": 54.4,
+        "under_2_5": 45.6
       }
     },
     {
@@ -401,30 +401,30 @@
       "home": "Atalanta",
       "away": "Napoli",
       "match": "Atalanta vs Napoli",
-      "status": "TIMED",
+      "status": "IN_PLAY",
       "kickoff_utc": "2026-12-20T19:45:00+00:00",
       "start_time": "2026-12-20T19:45:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 48.5,
+      "reliability": 49.6,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3458,
-        "draw": 0.3241,
-        "away": 0.3301,
-        "pick": "1"
+        "home": 0.3298,
+        "draw": 0.3284,
+        "away": 0.3418,
+        "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 57.6,
+      "goals_reliability": 54.7,
       "details": {
-        "home_win": 28.9,
-        "draw": 43.5,
-        "away_win": 27.6,
-        "xg_home": 1.52,
-        "xg_away": 1.48,
-        "over_2_5": 57.6,
-        "under_2_5": 42.4
+        "home_win": 27.2,
+        "draw": 44.6,
+        "away_win": 28.2,
+        "xg_home": 1.42,
+        "xg_away": 1.45,
+        "over_2_5": 54.7,
+        "under_2_5": 45.3
       }
     }
   ]
