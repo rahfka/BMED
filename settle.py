@@ -898,7 +898,7 @@ def fetch_livetennisapi_completed(
     api_key: str,
     from_date: Any,
     to_date: Any,
-    max_pages: int = 2,
+    max_pages: int = 3,
 ) -> dict[str, dict[str, Any]]:
     """Liste des matchs terminés livetennisapi sur une fenêtre (historique).
 
@@ -906,9 +906,9 @@ def fetch_livetennisapi_completed(
     gratuit accorde 20 appels d'historique par mois calendaire
     (« taste », servi comme un appel entitled ; au-delà, 403
     ``upgrade_required`` avec ``free_history_taste: "used"``).
-    Pages de 500 (maximum documenté) pour dépenser ≤2 appels par
-    occasion. Un 403 laisse les pronostics en attente, corps
-    journalisé, sans erreur fatale.
+    Pages de 200 (maximum de /history/matches) pour dépenser
+    ≤3 appels par occasion. Un 403 laisse les pronostics en
+    attente, corps journalisé, sans erreur fatale.
     """
     if not api_key:
         return {}
@@ -926,13 +926,15 @@ def fetch_livetennisapi_completed(
     offset = 0
     for _page in range(max_pages):
         try:
+            # Le quota gratuit d'historique (20 appels/mois) ne s'applique
+            # qu'aux endpoints /history/* (doc livetennisapi) : /matches?
+            # status=completed répond 403 sans champ free_history_taste.
             resp = client.get(
-                f"{LIVETENNISAPI_BASE}/matches",
+                f"{LIVETENNISAPI_BASE}/history/matches",
                 params={
-                    "status": "completed",
                     "from": from_date.isoformat(),
                     "to": to_date.isoformat(),
-                    "limit": 500,
+                    "limit": 200,
                     "offset": offset,
                 },
                 headers={
@@ -961,11 +963,17 @@ def fetch_livetennisapi_completed(
             )
             break
         payload = resp.json()
+        # /history/matches ne liste que des matchs terminés : si une ligne
+        # ne porte pas de statut explicite, la traiter comme terminée.
+        if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+            for row in payload["data"]:
+                if isinstance(row, dict) and not row.get("status"):
+                    row["status"] = "completed"
         merged.update(parse_livetennisapi_results(payload))
         meta = payload.get("meta") or {}
         if not meta.get("has_more"):
             break
-        offset += 500
+        offset += 200
     print(
         f"[BMED settle] livetennisapi completed "
         f"{from_date.isoformat()}..{to_date.isoformat()} : "
