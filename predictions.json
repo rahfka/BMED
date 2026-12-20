@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-20 12:24:38 UTC",
-  "timestamp": "2026-12-20 12:24:38 UTC",
-  "count": 37,
+  "generated_at": "2026-12-20 12:52:28 UTC",
+  "timestamp": "2026-12-20 12:52:28 UTC",
+  "count": 36,
   "predictions": [
     {
       "sport": "tennis",
@@ -159,26 +159,26 @@
       "kickoff_utc": "2026-12-20T11:15:00+00:00",
       "start_time": "2026-12-20T11:15:00+00:00",
       "prediction": "1 (NEC)",
-      "reliability": 50.2,
+      "reliability": 53.1,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.4691,
-        "draw": 0.2702,
-        "away": 0.2607,
+        "home": 0.4846,
+        "draw": 0.2639,
+        "away": 0.2515,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 65.1,
+      "goals_reliability": 66.5,
       "details": {
-        "home_win": 45.0,
-        "draw": 30.0,
-        "away_win": 25.0,
-        "xg_home": 1.95,
+        "home_win": 47.1,
+        "draw": 28.5,
+        "away_win": 24.4,
+        "xg_home": 2.02,
         "xg_away": 1.41,
-        "over_2_5": 65.1,
-        "under_2_5": 34.9
+        "over_2_5": 66.5,
+        "under_2_5": 33.5
       }
     },
     {
@@ -323,41 +323,6 @@
     },
     {
       "sport": "tennis",
-      "match_id": "tennis:live-tennis-api:g-tabacco-vs-s-gulin:2026-12-20:guanzate-atp",
-      "source": "live-tennis-api",
-      "source_match_id": 3019,
-      "competition": "Guanzate ATP",
-      "player1": "S. Gulin",
-      "player2": "G. Tabacco",
-      "match": "S. Gulin vs G. Tabacco",
-      "kickoff_utc": "2026-12-20T10:00:00+00:00",
-      "start_time": "2026-12-20T10:00:00+00:00",
-      "prediction": "Victoire S. Gulin",
-      "reliability": 42.5,
-      "data_quality": "estimated_no_rank",
-      "sets_prediction": "3 sets",
-      "sets_reliability": 52.0,
-      "details": {
-        "elo_p1": 1520,
-        "elo_p2": 1520,
-        "prob_p1": 50.0,
-        "prob_p2": 50.0
-      },
-      "shadow": {
-        "model": "shadow_rank_v2",
-        "available": true,
-        "rank_p1": 297,
-        "rank_p2": 431,
-        "elo_p1": 1410,
-        "elo_p2": 1377,
-        "prob_p1": 54.7,
-        "prob_p2": 45.3,
-        "pick": "p1"
-      },
-      "livetennisapi_id": 234142
-    },
-    {
-      "sport": "tennis",
       "match_id": "tennis:live-tennis-api:j-ficovich-vs-m-alves:2026-12-20:la-paz-2-atp",
       "source": "live-tennis-api",
       "source_match_id": 3021,
@@ -400,8 +365,8 @@
       "player1": "A. Kucmova / A. Laboutkova",
       "player2": "M. Brooks / L. Salden",
       "match": "A. Kucmova / A. Laboutkova vs M. Brooks / L. Salden",
-      "kickoff_utc": "2026-12-20T14:30:00+00:00",
-      "start_time": "2026-12-20T14:30:00+00:00",
+      "kickoff_utc": "2026-12-20T13:00:00+00:00",
+      "start_time": "2026-12-20T13:00:00+00:00",
       "prediction": "Victoire A. Kucmova / A. Laboutkova",
       "reliability": 42.5,
       "data_quality": "estimated_no_rank",
@@ -1104,26 +1069,26 @@
       "kickoff_utc": "2026-12-20T11:30:00+00:00",
       "start_time": "2026-12-20T11:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 47.2,
+      "reliability": 44.7,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2924,
-        "draw": 0.3232,
-        "away": 0.3844,
+        "home": 0.2831,
+        "draw": 0.3176,
+        "away": 0.3993,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 50.6,
+      "goals_reliability": 52.1,
       "details": {
-        "home_win": 24.5,
-        "draw": 43.3,
-        "away_win": 32.2,
+        "home_win": 24.1,
+        "draw": 41.9,
+        "away_win": 34.0,
         "xg_home": 1.24,
-        "xg_away": 1.46,
-        "over_2_5": 50.6,
-        "under_2_5": 49.4
+        "xg_away": 1.52,
+        "over_2_5": 52.1,
+        "under_2_5": 47.9
       }
     },
     {
