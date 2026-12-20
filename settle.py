@@ -271,11 +271,19 @@ def _surname_set(name: str) -> frozenset[str]:
     """Noms de famille d'un joueur ou d'une équipe de double.
 
     Le journal écrit « D. Vega / K. Wehnelt », les API renvoient tantôt
-    des noms complets, tantôt des initiales : le nom de famille est le
-    dénominateur commun stable."""
+    des noms complets, tantôt des initiales, tantôt « Vega, D. » : le
+    nom de famille est le dénominateur commun stable. Les initiales
+    (jetons d'une lettre) sont écartées avant de prendre le dernier
+    jeton, et la forme « Nom, Prénom » prend le jeton avant la virgule.
+    """
     surnames = set()
     for part in str(name or "").replace("/", " / ").split("/"):
-        tokens = normalize_name(part).split()
+        if "," in part:
+            head = normalize_name(part.split(",", 1)[0]).split()
+            if head:
+                surnames.add(head[-1])
+            continue
+        tokens = [t for t in normalize_name(part).split() if len(t) > 1]
         if tokens:
             surnames.add(tokens[-1])
     return frozenset(surnames)
@@ -974,10 +982,12 @@ def fetch_livetennisapi_completed(
         if not meta.get("has_more"):
             break
         offset += 200
+    doubles = sum(1 for k in merged if "/" in k)
     print(
         f"[BMED settle] livetennisapi completed "
         f"{from_date.isoformat()}..{to_date.isoformat()} : "
-        f"{len(merged)} résultat(s) terminé(s), {calls} appel(s) historique."
+        f"{len(merged)} résultat(s) terminé(s), {calls} appel(s) historique "
+        f"(dont {doubles} double(s) identifié(s))."
     )
     return merged
 

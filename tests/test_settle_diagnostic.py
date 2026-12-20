@@ -160,3 +160,15 @@ def test_history_endpoint_et_statut_implicite():
     client = _Client({f"{settle.LIVETENNISAPI_BASE}/history/matches": [_Resp(200, payload)]})
     out = settle.fetch_livetennisapi_completed(client, "k", date(2026, 12, 16), date(2026, 12, 20))
     assert out and list(out.values())[0]["winner_name"] == "B. Deux"
+
+
+def test_surname_set_formes_doubles():
+    # Formes réelles : journal « D. Vega / K. Wehnelt », API « Vega, D. »…
+    assert settle._surname_set("D. Vega / K. Wehnelt") == {"vega", "wehnelt"}
+    assert settle._surname_set("Vega, D. / Wehnelt, K.") == {"vega", "wehnelt"}
+    assert settle._surname_set("Daniel Vega / Kai Wehnelt") == {"vega", "wehnelt"}
+    assert settle._surname_set("S Ozdemir") == {"ozdemir"}
+    assert settle._surname_set("de la Fuente") == {"fuente"}
+    assert settle.surname_pair_key(
+        "D. Vega / K. Wehnelt", "G. Debru / K. Miyoshi"
+    ) == settle.surname_pair_key("Vega, D. / Wehnelt, K.", "Debru, G. / Miyoshi, K.")
