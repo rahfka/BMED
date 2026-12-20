@@ -290,3 +290,130 @@ class TestAppariementSurnoms(unittest.TestCase):
         self.assertIsNone(
             settle.attach_tennis_winner(record, {"winner_name": "C. Garcia"})
         )
+
+
+def _lt_match(p1="Daniel Vega / Kai Wehnelt", p2="Gabriel Debru / Kaito Miyoshi",
+              status="completed", event_status="Finished", winner=2,
+              sets=(1, 2), outcome=None):
+    match = {
+        "id": 424242,
+        "status": status,
+        "event_status": event_status,
+        "winner": winner,
+        "players": {"p1": {"id": 11, "name": p1}, "p2": {"id": 12, "name": p2}},
+        "score": {"sets": list(sets), "games": [[6, 4, 10], [4, 6, 5]]},
+        "tournament": "M25 Guanzate",
+        "tier": "itf_m25",
+        "scheduled_time": "2026-12-16T09:00:00Z",
+    }
+    if outcome is not None:
+        match["outcome"] = outcome
+    return match
+
+
+class TestParseLivetennisapi(unittest.TestCase):
+    def test_match_itf_double_termine(self):
+        res = settle.parse_livetennisapi_match(_lt_match())
+        self.assertEqual(res["winner_name"], "Gabriel Debru / Kaito Miyoshi")
+        self.assertEqual(res["sets_played"], 3)
+        self.assertNotIn("void", res)
+        self.assertNotIn("sets_void", res)
+
+    def test_rattache_au_journal_par_surnoms(self):
+        record = {"home": "D. Vega / K. Wehnelt", "away": "G. Debru / K. Miyoshi"}
+        res = settle.attach_tennis_winner(
+            record, settle.parse_livetennisapi_match(_lt_match())
+        )
+        self.assertEqual(res["winner"], "away")
+
+    def test_vainqueur_deduit_des_sets(self):
+        res = settle.parse_livetennisapi_match(_lt_match(winner=None, sets=(2, 0)))
+        self.assertEqual(res["winner_name"], "Daniel Vega / Kai Wehnelt")
+        self.assertEqual(res["sets_played"], 2)
+
+    def test_walkover_void(self):
+        res = settle.parse_livetennisapi_match(
+            _lt_match(event_status="Walk Over", winner=1, sets=(0, 0))
+        )
+        self.assertTrue(res["void"])
+        self.assertIsNone(res["sets_played"])
+
+    def test_retired_sets_void(self):
+        res = settle.parse_livetennisapi_match(
+            _lt_match(event_status="Retired", winner=1, sets=(1, 0))
+        )
+        self.assertEqual(res["winner_name"], "Daniel Vega / Kai Wehnelt")
+        self.assertTrue(res["sets_void"])
+
+    def test_annule_void(self):
+        res = settle.parse_livetennisapi_match(
+            _lt_match(status="cancelled", event_status=None, winner=None, sets=(0, 0))
+        )
+        self.assertTrue(res["void"])
+
+    def test_non_termine_et_unresolved_ignores(self):
+        self.assertIsNone(settle.parse_livetennisapi_match(_lt_match(status="live")))
+        self.assertIsNone(
+            settle.parse_livetennisapi_match(
+                _lt_match(event_status="Unresolved", outcome="unresolved", winner=None)
+            )
+        )
+
+    def test_liste_resultats(self):
+        payload = {"data": [_lt_match(), _lt_match(status="upcoming", winner=None)],
+                   "meta": {"limit": 200, "offset": 0, "count": 2, "has_more": False}}
+        out = settle.parse_livetennisapi_results(payload)
+        self.assertEqual(len(out), 1)
+        res = out[settle.pair_key("Daniel Vega / Kai Wehnelt", "Gabriel Debru / Kaito Miyoshi")]
+        self.assertEqual(res["sets_played"], 3)
+
+
+class TestRationnementHistorique(unittest.TestCase):
+    def test_occasions_espaces(self):
+        from datetime import date
+
+        oldest = date(2026, 12, 18)
+        self.assertTrue(settle.livetennisapi_history_occasion(date(2026, 12, 20), oldest))
+        self.assertFalse(settle.livetennisapi_history_occasion(date(2026, 12, 21), oldest))
+        self.assertFalse(settle.livetennisapi_history_occasion(date(2026, 12, 22), oldest))
+
+    def test_rattrapage_backlog(self):
+        from datetime import date
+
+        oldest = date(2026, 12, 16)
+        self.assertTrue(settle.livetennisapi_history_occasion(date(2026, 12, 22), oldest))
+        self.assertFalse(settle.livetennisapi_history_occasion(date(2026, 12, 23), oldest))
+
+    def test_sans_attente_aucun_appel(self):
+        from datetime import date
+
+        self.assertFalse(settle.livetennisapi_history_occasion(date(2026, 12, 20), None))
+
+    def test_fenetre_backlog_dabord(self):
+        from datetime import date
+
+        start, end = settle.livetennisapi_history_window(date(2026, 12, 20), date(2026, 12, 16))
+        self.assertEqual((start, end), (date(2026, 12, 16), date(2026, 12, 20)))
+        start, end = settle.livetennisapi_history_window(date(2026, 12, 24), date(2026, 12, 16))
+        self.assertEqual(start, date(2026, 12, 16))
+        self.assertEqual(end, date(2026, 12, 22))
+
+    def test_plus_vieux_en_attente(self):
+        from datetime import date
+
+        records = [
+            {"sport": "tennis", "is_evaluated": True, "result": None,
+             "kickoff_utc": "2026-12-17T09:00:00+00:00"},
+            {"sport": "tennis", "is_evaluated": True, "result": None,
+             "kickoff_utc": "2026-12-16T09:00:00+00:00"},
+            {"sport": "tennis", "is_evaluated": True,
+             "result": {"winner": "home"}, "kickoff_utc": "2026-12-15T09:00:00+00:00"},
+            {"sport": "football", "is_evaluated": True, "result": None,
+             "kickoff_utc": "2026-12-14T09:00:00+00:00"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "predictions.jsonl"
+            path.write_text(
+                "\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8"
+            )
+            self.assertEqual(settle.oldest_pending_tennis_date(path), date(2026, 12, 16))
