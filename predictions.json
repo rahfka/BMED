@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-20 11:00:19 UTC",
-  "timestamp": "2026-12-20 11:00:19 UTC",
+  "generated_at": "2026-12-20 12:24:38 UTC",
+  "timestamp": "2026-12-20 12:24:38 UTC",
   "count": 37,
   "predictions": [
     {
@@ -155,30 +155,30 @@
       "home": "NEC",
       "away": "Den Haag",
       "match": "NEC vs Den Haag",
-      "status": "TIMED",
+      "status": "IN_PLAY",
       "kickoff_utc": "2026-12-20T11:15:00+00:00",
       "start_time": "2026-12-20T11:15:00+00:00",
       "prediction": "1 (NEC)",
-      "reliability": 49.5,
+      "reliability": 50.2,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.4616,
-        "draw": 0.2691,
-        "away": 0.2693,
+        "home": 0.4691,
+        "draw": 0.2702,
+        "away": 0.2607,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 68.0,
+      "goals_reliability": 65.1,
       "details": {
-        "home_win": 44.4,
-        "draw": 29.8,
-        "away_win": 25.8,
-        "xg_home": 2.01,
-        "xg_away": 1.5,
-        "over_2_5": 68.0,
-        "under_2_5": 32.0
+        "home_win": 45.0,
+        "draw": 30.0,
+        "away_win": 25.0,
+        "xg_home": 1.95,
+        "xg_away": 1.41,
+        "over_2_5": 65.1,
+        "under_2_5": 34.9
       }
     },
     {
@@ -1100,30 +1100,30 @@
       "home": "Fiorentina",
       "away": "Bologna",
       "match": "Fiorentina vs Bologna",
-      "status": "TIMED",
+      "status": "IN_PLAY",
       "kickoff_utc": "2026-12-20T11:30:00+00:00",
       "start_time": "2026-12-20T11:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 43.2,
+      "reliability": 47.2,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2791,
-        "draw": 0.3142,
-        "away": 0.4067,
+        "home": 0.2924,
+        "draw": 0.3232,
+        "away": 0.3844,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 53.3,
+      "goals_reliability": 50.6,
       "details": {
-        "home_win": 24.0,
-        "draw": 41.0,
-        "away_win": 35.0,
-        "xg_home": 1.25,
-        "xg_away": 1.56,
-        "over_2_5": 53.3,
-        "under_2_5": 46.7
+        "home_win": 24.5,
+        "draw": 43.3,
+        "away_win": 32.2,
+        "xg_home": 1.24,
+        "xg_away": 1.46,
+        "over_2_5": 50.6,
+        "under_2_5": 49.4
       }
     },
     {
