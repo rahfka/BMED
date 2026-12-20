@@ -3,80 +3,10 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-20 20:00:33 UTC",
-  "timestamp": "2026-12-20 20:00:33 UTC",
-  "count": 12,
+  "generated_at": "2026-12-20 22:58:11 UTC",
+  "timestamp": "2026-12-20 22:58:11 UTC",
+  "count": 6,
   "predictions": [
-    {
-      "sport": "football",
-      "match_id": "football-data:565893",
-      "source": "football-data.org",
-      "source_match_id": 565893,
-      "competition": "Bundesliga",
-      "home": "Schalke",
-      "away": "M'gladbach",
-      "match": "Schalke vs M'gladbach",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-20T18:30:00+00:00",
-      "start_time": "2026-12-20T18:30:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 38.1,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.3783,
-        "draw": 0.2981,
-        "away": 0.3236,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 62.0,
-      "details": {
-        "home_win": 33.9,
-        "draw": 37.0,
-        "away_win": 29.1,
-        "xg_home": 1.67,
-        "xg_away": 1.53,
-        "over_2_5": 62.0,
-        "under_2_5": 38.0
-      }
-    },
-    {
-      "sport": "football",
-      "match_id": "football-data:558795",
-      "source": "football-data.org",
-      "source_match_id": 558795,
-      "competition": "Eredivisie",
-      "home": "PSV",
-      "away": "Zwolle",
-      "match": "PSV vs Zwolle",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-20T19:00:00+00:00",
-      "start_time": "2026-12-20T19:00:00+00:00",
-      "prediction": "1 (PSV)",
-      "reliability": 74.1,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.6539,
-        "draw": 0.2288,
-        "away": 0.1173,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 72.1,
-      "details": {
-        "home_win": 68.1,
-        "draw": 19.7,
-        "away_win": 12.2,
-        "xg_home": 2.7,
-        "xg_away": 1.08,
-        "over_2_5": 72.1,
-        "under_2_5": 27.9
-      }
-    },
     {
       "sport": "football",
       "match_id": "football-data:560701",
@@ -110,76 +40,6 @@
         "xg_away": 1.73,
         "over_2_5": 68.4,
         "under_2_5": 31.6
-      }
-    },
-    {
-      "sport": "football",
-      "match_id": "football-data:567386",
-      "source": "football-data.org",
-      "source_match_id": 567386,
-      "competition": "Primeira Liga",
-      "home": "Amadora",
-      "away": "Marítimo",
-      "match": "Amadora vs Marítimo",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-20T18:00:00+00:00",
-      "start_time": "2026-12-20T18:00:00+00:00",
-      "prediction": "1 (Amadora)",
-      "reliability": 40.3,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.4378,
-        "draw": 0.2969,
-        "away": 0.2653,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 57.9,
-      "details": {
-        "home_win": 39.4,
-        "draw": 36.7,
-        "away_win": 23.9,
-        "xg_home": 1.72,
-        "xg_away": 1.29,
-        "over_2_5": 57.9,
-        "under_2_5": 42.1
-      }
-    },
-    {
-      "sport": "football",
-      "match_id": "football-data:567389",
-      "source": "football-data.org",
-      "source_match_id": 567389,
-      "competition": "Primeira Liga",
-      "home": "Santa Clara",
-      "away": "Vitória SC",
-      "match": "Santa Clara vs Vitória SC",
-      "status": "TIMED",
-      "kickoff_utc": "2026-12-20T20:30:00+00:00",
-      "start_time": "2026-12-20T20:30:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 52.5,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.4086,
-        "draw": 0.3399,
-        "away": 0.2515,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 64.7,
-      "details": {
-        "home_win": 32.5,
-        "draw": 47.5,
-        "away_win": 20.0,
-        "xg_home": 1.22,
-        "xg_away": 0.89,
-        "over_2_5": 35.3,
-        "under_2_5": 64.7
       }
     },
     {
@@ -324,41 +184,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:564796",
-      "source": "football-data.org",
-      "source_match_id": 564796,
-      "competition": "Primera Division",
-      "home": "Deportivo",
-      "away": "Real Madrid",
-      "match": "Deportivo vs Real Madrid",
-      "status": "TIMED",
-      "kickoff_utc": "2026-12-20T20:00:00+00:00",
-      "start_time": "2026-12-20T20:00:00+00:00",
-      "prediction": "2 (Real Madrid)",
-      "reliability": 58.3,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.181,
-        "draw": 0.2717,
-        "away": 0.5474,
-        "pick": "2"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 54.4,
-      "details": {
-        "home_win": 17.3,
-        "draw": 30.4,
-        "away_win": 52.3,
-        "xg_home": 0.98,
-        "xg_away": 1.88,
-        "over_2_5": 54.4,
-        "under_2_5": 45.6
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:564788",
       "source": "football-data.org",
       "source_match_id": 564788,
@@ -390,41 +215,6 @@
         "xg_away": 1.37,
         "over_2_5": 55.1,
         "under_2_5": 44.9
-      }
-    },
-    {
-      "sport": "football",
-      "match_id": "football-data:558483",
-      "source": "football-data.org",
-      "source_match_id": 558483,
-      "competition": "Serie A",
-      "home": "Atalanta",
-      "away": "Napoli",
-      "match": "Atalanta vs Napoli",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-20T19:45:00+00:00",
-      "start_time": "2026-12-20T19:45:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 49.6,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.3298,
-        "draw": 0.3284,
-        "away": 0.3418,
-        "pick": "2"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 54.7,
-      "details": {
-        "home_win": 27.2,
-        "draw": 44.6,
-        "away_win": 28.2,
-        "xg_home": 1.42,
-        "xg_away": 1.45,
-        "over_2_5": 54.7,
-        "under_2_5": 45.3
       }
     }
   ]
