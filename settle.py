@@ -55,6 +55,16 @@ from typing import Any, Callable
 from journal import DEFAULT_JOURNAL_PATH, normalize_name, parse_datetime
 
 FOOTBALL_MATCH_URL = "https://api.football-data.org/v4/matches/{match_id}"
+FOOTBALL_MATCHES_URL = "https://api.football-data.org/v4/matches"
+# Palier gratuit football-data : 10 requêtes/minute, fenêtre de dates
+# de 10 jours max sur /matches. Diagnostic du 20/12/2026 : le
+# règlement unitaire (1 appel par pronostic, ~55 appels en rafale
+# juste après l'étape bot qui consomme déjà ~7 appels) heurtait le
+# 429 dès le 5e match, silencieusement (statut ≠ 200 -> None sans
+# log). Le règlement passe donc par un appel de masse FINISHED.
+FOOTBALL_MIN_SPACING_SEC = 6.2
+FOOTBALL_BULK_MAX_DAYS = 10
+FOOTBALL_FALLBACK_MAX_CALLS = 12
 ESPN_TENNIS_URLS = [
     ("ATP", "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard"),
     ("WTA", "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard"),
@@ -544,13 +554,152 @@ def livetennisapi_history_window(today: Any, oldest_pending: Any) -> tuple[Any, 
 # Récupération réseau (jamais appelée par les tests)
 # ---------------------------------------------------------------------------
 
-def fetch_football_result(client: Any, football_key: str, source_match_id: Any) -> dict[str, Any] | None:
+def _football_reset_seconds(headers: Any) -> float:
+    """Secondes avant réinitialisation du quota football-data (pur).
+
+    En-têtes documentés : ``X-RequestCounter-Reset`` (secondes) et
+    ``Retry-After``. Valeur bornée pour ne jamais bloquer un run.
+    """
+    for name in ("X-RequestCounter-Reset", "Retry-After", "retry-after"):
+        try:
+            value = headers.get(name) if headers is not None else None
+        except Exception:
+            value = None
+        if value is None:
+            continue
+        try:
+            seconds = float(value)
+        except (TypeError, ValueError):
+            continue
+        if seconds > 0:
+            return min(seconds + 1.0, 75.0)
+    return 61.0
+
+
+def football_bulk_windows(date_from: Any, date_to: Any) -> list[tuple[Any, Any]]:
+    """Découpe [date_from, date_to] en fenêtres de ≤10 jours (pur)."""
+    if date_from is None or date_to is None or date_from > date_to:
+        return []
+    windows = []
+    start = date_from
+    while start <= date_to:
+        end = min(start + timedelta(days=FOOTBALL_BULK_MAX_DAYS - 1), date_to)
+        windows.append((start, end))
+        start = end + timedelta(days=1)
+    return windows
+
+
+def parse_football_bulk(payload: Any) -> dict[str, dict[str, Any]]:
+    """Résultats terminés d'une réponse /v4/matches, indexés par id (pur)."""
+    results: dict[str, dict[str, Any]] = {}
+    if not isinstance(payload, dict):
+        return results
+    for match in payload.get("matches") or []:
+        if not isinstance(match, dict) or match.get("id") is None:
+            continue
+        parsed = parse_football_data_match(match)
+        if parsed is not None:
+            results[str(match["id"])] = parsed
+    return results
+
+
+class FootballRateLimiter:
+    """Espacement + réessai 429 pour football-data (10 req/min gratuit).
+
+    ``sleep``/``clock`` injectables pour les tests. Chaque statut
+    non-200 est journalisé avec sa raison : plus aucun échec muet.
+    """
+
+    def __init__(self, sleep: Any = None, clock: Any = None) -> None:
+        import time as _time
+
+        self._sleep = sleep or _time.sleep
+        self._clock = clock or _time.monotonic
+        self._last_call = 0.0
+        self.calls = 0
+        self.rate_limited = 0
+        self.errors: dict[int, int] = {}
+
+    def _wait_turn(self) -> None:
+        now = self._clock()
+        wait = self._last_call + FOOTBALL_MIN_SPACING_SEC - now
+        if wait > 0:
+            self._sleep(wait)
+
+    def get(self, client: Any, url: str, **kwargs: Any) -> Any:
+        self._wait_turn()
+        self.calls += 1
+        resp = client.get(url, timeout=15.0, **kwargs)
+        self._last_call = self._clock()
+        if resp.status_code == 429:
+            self.rate_limited += 1
+            reset = _football_reset_seconds(getattr(resp, "headers", None))
+            print(
+                f"[BMED settle] football-data 429 (quota minute) : "
+                f"attente {reset:.0f} s puis réessai unique."
+            )
+            self._sleep(reset)
+            self.calls += 1
+            resp = client.get(url, timeout=15.0, **kwargs)
+            self._last_call = self._clock()
+        if resp.status_code != 200:
+            self.errors[resp.status_code] = self.errors.get(resp.status_code, 0) + 1
+            print(
+                f"[BMED settle] football-data statut {resp.status_code} "
+                f"sur {url.rsplit('/', 1)[-1]} : pronostic laissé en attente."
+            )
+        return resp
+
+    def summary(self) -> str:
+        return (
+            f"football-data : {self.calls} appel(s), "
+            f"{self.rate_limited} fois 429, erreurs {self.errors or 'aucune'}"
+        )
+
+
+def fetch_football_finished_bulk(
+    limiter: FootballRateLimiter,
+    client: Any,
+    football_key: str,
+    date_from: Any,
+    date_to: Any,
+) -> dict[str, dict[str, Any]]:
+    """Tous les résultats FINISHED de la fenêtre en 1 appel/10 jours."""
+    merged: dict[str, dict[str, Any]] = {}
+    if not football_key:
+        return merged
+    for win_from, win_to in football_bulk_windows(date_from, date_to):
+        resp = limiter.get(
+            client,
+            FOOTBALL_MATCHES_URL,
+            params={
+                "dateFrom": win_from.isoformat(),
+                "dateTo": win_to.isoformat(),
+                "status": "FINISHED",
+            },
+            headers={"X-Auth-Token": football_key},
+        )
+        if resp.status_code == 200 and isinstance(resp.json(), dict):
+            merged.update(parse_football_bulk(resp.json()))
+    print(
+        f"[BMED settle] football-data masse {date_from}..{date_to} : "
+        f"{len(merged)} résultat(s) terminé(s)."
+    )
+    return merged
+
+
+def fetch_football_result(
+    limiter: FootballRateLimiter,
+    client: Any,
+    football_key: str,
+    source_match_id: Any,
+) -> dict[str, Any] | None:
     if not football_key or source_match_id is None or str(source_match_id).strip() == "":
         return None
-    resp = client.get(
+    resp = limiter.get(
+        client,
         FOOTBALL_MATCH_URL.format(match_id=str(source_match_id).strip()),
         headers={"X-Auth-Token": football_key},
-        timeout=15.0,
     )
     if resp.status_code != 200:
         return None
@@ -702,22 +851,76 @@ def fetch_livetennisapi_match(
     return None
 
 
+def livetennisapi_403_reason(payload: Any) -> str:
+    """Raison lisible d'un 403 livetennisapi, depuis le corps (pur).
+
+    La doc distingue le « taste » gratuit épuisé (``free_history_taste:
+    "used"``) du simple palier insuffisant (``upgrade_required`` sans
+    ce champ). Le run du 20/12 12:00 a reçu un 403 dès le premier
+    appel d'historique sans que le corps soit journalisé : impossible
+    de trancher entre taste déjà consommé, e-mail non vérifié ou
+    palier. Ce corps est désormais toujours journalisé.
+    """
+    if not isinstance(payload, dict):
+        return "corps non JSON"
+    error = str(payload.get("error") or "?")
+    taste = payload.get("free_history_taste")
+    if taste == "used":
+        return f"{error} — taste historique gratuit du mois épuisé (reset le 1er du mois suivant)"
+    if taste:
+        return f"{error} — free_history_taste={taste}"
+    return f"{error} — aucun champ free_history_taste (palier ou compte à vérifier)"
+
+
+def fetch_livetennisapi_usage(client: Any, api_key: str) -> dict[str, Any] | None:
+    """Usage de la clé (GET /usage, hors quota) — diagnostic avant dépense."""
+    if not api_key:
+        return None
+    try:
+        resp = client.get(
+            f"{LIVETENNISAPI_BASE}/usage",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Accept": "application/json",
+            },
+            timeout=20.0,
+        )
+        if resp.status_code == 200 and isinstance(resp.json(), dict):
+            return resp.json()
+        print(f"[BMED settle] livetennisapi /usage : statut {resp.status_code}.")
+    except Exception as exc:
+        print(f"[BMED settle] livetennisapi /usage indisponible : {exc}")
+    return None
+
+
 def fetch_livetennisapi_completed(
     client: Any,
     api_key: str,
     from_date: Any,
     to_date: Any,
-    max_pages: int = 3,
+    max_pages: int = 2,
 ) -> dict[str, dict[str, Any]]:
     """Liste des matchs terminés livetennisapi sur une fenêtre (historique).
 
-    Chaque page dépensée est comptée et journalisée : le quota
-    gratuit est de 20 appels d'historique par mois. Un 403
-    ``upgrade_required`` (quota épuisé) laisse les pronostics en
-    attente, sans erreur fatale.
+    Chaque page dépensée est comptée et journalisée : le palier
+    gratuit accorde 20 appels d'historique par mois calendaire
+    (« taste », servi comme un appel entitled ; au-delà, 403
+    ``upgrade_required`` avec ``free_history_taste: "used"``).
+    Pages de 500 (maximum documenté) pour dépenser ≤2 appels par
+    occasion. Un 403 laisse les pronostics en attente, corps
+    journalisé, sans erreur fatale.
     """
     if not api_key:
         return {}
+    usage = fetch_livetennisapi_usage(client, api_key)
+    if usage is not None:
+        today = usage.get("today") or {}
+        print(
+            f"[BMED settle] livetennisapi usage : palier {usage.get('tier')}, "
+            f"{today.get('calls')} appel(s) aujourd'hui, "
+            f"{today.get('errors')} erreur(s), "
+            f"restant jour {today.get('remaining_day')}."
+        )
     merged: dict[str, dict[str, Any]] = {}
     calls = 0
     offset = 0
@@ -729,7 +932,7 @@ def fetch_livetennisapi_completed(
                     "status": "completed",
                     "from": from_date.isoformat(),
                     "to": to_date.isoformat(),
-                    "limit": 200,
+                    "limit": 500,
                     "offset": offset,
                 },
                 headers={
@@ -742,9 +945,13 @@ def fetch_livetennisapi_completed(
             break
         calls += 1
         if resp.status_code == 403:
+            try:
+                body = resp.json()
+            except Exception:
+                body = None
             print(
-                "[BMED settle] livetennisapi : quota d'historique gratuit "
-                "épuisé pour ce mois (403), pronostics laissés en attente."
+                "[BMED settle] livetennisapi 403 historique : "
+                f"{livetennisapi_403_reason(body)} ; pronostics laissés en attente."
             )
             break
         if resp.status_code != 200 or not isinstance(resp.json(), dict):
@@ -758,7 +965,7 @@ def fetch_livetennisapi_completed(
         meta = payload.get("meta") or {}
         if not meta.get("has_more"):
             break
-        offset += 200
+        offset += 500
     print(
         f"[BMED settle] livetennisapi completed "
         f"{from_date.isoformat()}..{to_date.isoformat()} : "
@@ -767,10 +974,10 @@ def fetch_livetennisapi_completed(
     return merged
 
 
-def oldest_pending_tennis_date(
-    journal_path: str | Path, now: datetime | None = None
+def oldest_pending_date(
+    journal_path: str | Path, sport: str, now: datetime | None = None
 ) -> Any:
-    """Date (UTC) du plus vieux pronostic tennis évalué non réglé, ou None."""
+    """Date (UTC) du plus vieux pronostic évalué non réglé du sport, ou None."""
     path = Path(journal_path)
     if not path.exists():
         return None
@@ -787,12 +994,19 @@ def oldest_pending_tennis_date(
             records.append(obj)
     oldest = None
     for record in pending_records(records, now=now):
-        if str(record.get("sport") or "") != "tennis":
+        if str(record.get("sport") or "") != sport:
             continue
         kickoff = parse_datetime(record.get("kickoff_utc"))
         if kickoff is not None and (oldest is None or kickoff < oldest):
             oldest = kickoff
     return oldest.date() if oldest is not None else None
+
+
+def oldest_pending_tennis_date(
+    journal_path: str | Path, now: datetime | None = None
+) -> Any:
+    """Date (UTC) du plus vieux pronostic tennis évalué non réglé, ou None."""
+    return oldest_pending_date(journal_path, "tennis", now=now)
 
 
 def _by_surname(results: dict[str, dict[str, Any]], skey: str) -> dict[str, Any] | None:
@@ -806,12 +1020,15 @@ def _by_surname(results: dict[str, dict[str, Any]], skey: str) -> dict[str, Any]
 
 def build_live_result_provider(
     oldest_pending_tennis: Any = None,
+    oldest_pending_football: Any = None,
 ) -> Callable[[dict[str, Any]], dict[str, Any] | None]:
     """Fournisseur de résultats réel (réseau). Import paresseux de httpx.
 
     ``oldest_pending_tennis`` (date du plus vieux pronostic tennis en
     attente) pilote le rationnement des appels d'historique
     livetennisapi ; sans lui, aucun appel d'historique n'est dépensé.
+    ``oldest_pending_football`` borne la fenêtre de l'appel de masse
+    football-data (défaut : 10 derniers jours).
     """
     import httpx
 
@@ -827,6 +1044,8 @@ def build_live_result_provider(
     live_tennis_cache: dict[str, dict[str, dict[str, Any]]] = {}
     livetennisapi_cache: dict[str, dict[str, dict[str, Any]]] = {}
     livetennisapi_detail_cache: dict[str, dict[str, Any] | None] = {}
+    football_limiter = FootballRateLimiter()
+    football_bulk: dict[str, Any] = {"loaded": False, "results": {}, "fallback_calls": 0}
     client_holder: dict[str, Any] = {}
 
     def get_client() -> Any:
@@ -842,7 +1061,37 @@ def build_live_result_provider(
             client = get_client()
             if sport == "football":
                 inputs = record.get("inputs") or {}
-                return fetch_football_result(client, football_key, inputs.get("source_match_id"))
+                source_id = inputs.get("source_match_id")
+                # Masse d'abord : 1 appel FINISHED couvre toute la
+                # fenêtre en attente (le unitaire heurtait le quota
+                # 10/min dès le 5e match, diagnostic du 20/12).
+                if not football_bulk["loaded"]:
+                    football_bulk["loaded"] = True
+                    today = datetime.now(timezone.utc).date()
+                    win_from = oldest_pending_football or (
+                        today - timedelta(days=FOOTBALL_BULK_MAX_DAYS - 1)
+                    )
+                    football_bulk["results"] = fetch_football_finished_bulk(
+                        football_limiter, client, football_key, win_from, today
+                    )
+                if source_id is not None and str(source_id).strip() in football_bulk["results"]:
+                    return football_bulk["results"][str(source_id).strip()]
+                # Repli unitaire borné (matchs void/absents de la
+                # masse) : espacé, compté, journalisé ; au-delà du
+                # budget, le pronostic reste candidat au run suivant.
+                if football_bulk["fallback_calls"] >= FOOTBALL_FALLBACK_MAX_CALLS:
+                    return None
+                football_bulk["fallback_calls"] += 1
+                result = fetch_football_result(
+                    football_limiter, client, football_key, source_id
+                )
+                if football_bulk["fallback_calls"] == FOOTBALL_FALLBACK_MAX_CALLS:
+                    print(
+                        "[BMED settle] football-data : budget de repli unitaire "
+                        f"épuisé ({FOOTBALL_FALLBACK_MAX_CALLS} appels), "
+                        "les matchs restants attendront le prochain run."
+                    )
+                return result
             if sport == "tennis":
                 kickoff = parse_datetime(record.get("kickoff_utc"))
                 key = pair_key(str(record.get("home") or ""), str(record.get("away") or ""))
@@ -936,7 +1185,8 @@ def main() -> None:
     summary = settle_journal_file(
         args.journal,
         result_provider=build_live_result_provider(
-            oldest_pending_tennis=oldest_pending_tennis_date(args.journal)
+            oldest_pending_tennis=oldest_pending_tennis_date(args.journal),
+            oldest_pending_football=oldest_pending_date(args.journal, "football"),
         ),
         dry_run=args.dry_run,
     )
