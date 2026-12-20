@@ -22,9 +22,13 @@ Sources de résultats :
 - Football : football-data.org ``/v4/matches/{id}`` (statut FINISHED),
   clé lue dans ``FOOTBALL_DATA_KEY`` / ``FOOTBALL_API_KEY``.
 - Tennis : scoreboards ESPN ATP/WTA (paramètre ``dates=YYYYMMDD``),
-  rapprochement par paire de joueurs normalisée + date ; repli
-  best-effort sur live-tennis-api.com si ``LIVE_TENNIS_API_KEY`` est
-  présent. Un match introuvable reste « en attente », jamais inventé.
+  rapprochement par paire de joueurs normalisée + date ; puis
+  livetennisapi.com si ``LIVETENNISAPI_KEY`` est présent (détail
+  gratuit par id capturé, liste des terminés rationnée à quelques
+  appels d'historique par mois : c'est la source challengers/ITF) ;
+  repli best-effort sur live-tennis-api.com si
+  ``LIVE_TENNIS_API_KEY`` est présent. Un match introuvable reste
+  « en attente », jamais inventé.
 
 Règles tennis : forfait (walkover) -> ``void`` ; abandon en cours de
 match (retired) -> le vainqueur compte pour le marché vainqueur,
@@ -56,6 +60,11 @@ ESPN_TENNIS_URLS = [
     ("WTA", "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard"),
 ]
 LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
+# livetennisapi.com (service distinct de live-tennis-api.com) : couvre
+# ATP/WTA/Challenger/ITF. Le détail d'un match est gratuit ; la liste
+# des matchs terminés relève de l'historique (20 appels gratuits par
+# mois sur une clé gratuite), d'où le rationnement ci-dessous.
+LIVETENNISAPI_BASE = "https://api.livetennisapi.com/api/public/v1"
 
 VOID_FOOTBALL_STATUSES = {"CANCELLED", "POSTPONED", "SUSPENDED"}
 
@@ -402,6 +411,135 @@ def parse_live_tennis_results(payload: Any) -> dict[str, dict[str, Any]]:
     return results
 
 
+def _livetennisapi_player_name(player: Any) -> str:
+    if isinstance(player, dict):
+        return str(player.get("name") or "").strip()
+    return str(player or "").strip()
+
+
+def parse_livetennisapi_match(match: Any) -> dict[str, Any] | None:
+    """Extrait le résultat d'un match livetennisapi.com, ou ``None``.
+
+    Même format de sortie que les autres parseurs tennis
+    (``winner_name``, ``sets_played``, ``void?``, ``sets_void?``).
+    Règles BMED : forfait (walkover) -> ``void`` ; abandon ou
+    disqualification -> vainqueur compté, marché sets ``void`` ;
+    match annulé -> ``void`` ; résultat « unresolved » -> ``None``
+    (la source peut encore publier le résultat définitif, le
+    pronostic reste en attente plutôt que d'être réglé sur du sable).
+    """
+    if not isinstance(match, dict):
+        return None
+    players = match.get("players") or {}
+    p1 = _livetennisapi_player_name(players.get("p1"))
+    p2 = _livetennisapi_player_name(players.get("p2"))
+    if not p1 or not p2:
+        return None
+    status = str(match.get("status") or "").strip().lower()
+    event_status = str(match.get("event_status") or "").strip()
+    outcome = str(match.get("outcome") or "").strip().lower()
+
+    winner_int = match.get("winner")
+    winner_name = p1 if winner_int == 1 else (p2 if winner_int == 2 else "")
+
+    score = match.get("score") or {}
+    sets = score.get("sets") if isinstance(score, dict) else None
+    sets_played: int | None = None
+    if (
+        isinstance(sets, list)
+        and len(sets) == 2
+        and all(isinstance(s, int) and not isinstance(s, bool) for s in sets)
+    ):
+        sets_played = int(sets[0]) + int(sets[1])
+        if not winner_name and sets[0] != sets[1]:
+            winner_name = p1 if sets[0] > sets[1] else p2
+
+    if status == "cancelled":
+        return {
+            "winner_name": winner_name,
+            "sets_played": None,
+            "status_detail": event_status,
+            "void": True,
+        }
+    if status != "completed":
+        return None
+    if outcome == "unresolved" or event_status == "Unresolved":
+        return None
+    if not winner_name:
+        return None
+
+    result: dict[str, Any] = {
+        "winner_name": winner_name,
+        "sets_played": sets_played,
+        "status_detail": event_status,
+    }
+    if event_status == "Walk Over" or outcome == "walkover":
+        result["void"] = True
+        result["sets_played"] = None
+    if event_status in ("Retired", "Defaulted", "Awarded") or outcome in (
+        "retired",
+        "default",
+    ):
+        result["sets_void"] = True
+    return result
+
+
+def parse_livetennisapi_results(payload: Any) -> dict[str, dict[str, Any]]:
+    """Extrait les résultats terminés d'une liste livetennisapi.com.
+
+    Retourne ``pair_key -> résultat`` comme les autres parseurs.
+    Les lignes non terminées ou sans vainqueur identifiable sont
+    ignorées (jamais inventées).
+    """
+    items: list[Any] = []
+    if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+        items = payload["data"]
+    elif isinstance(payload, list):
+        items = payload
+    results: dict[str, dict[str, Any]] = {}
+    for match in items:
+        parsed = parse_livetennisapi_match(match)
+        if parsed is None:
+            continue
+        players = (match.get("players") or {}) if isinstance(match, dict) else {}
+        p1 = _livetennisapi_player_name(players.get("p1"))
+        p2 = _livetennisapi_player_name(players.get("p2"))
+        if p1 and p2:
+            results[pair_key(p1, p2)] = parsed
+    return results
+
+
+def livetennisapi_history_occasion(today: Any, oldest_pending: Any) -> bool:
+    """Dit si un appel « historique » livetennisapi peut être dépensé.
+
+    Une clé gratuite dispose de 20 appels d'historique par mois : les
+    occasions sont espacées (un jour sur quatre, soit 7 à 8 par mois)
+    et un rattrapage de backlog (plus vieux pronostic en attente de
+    6 jours ou plus) autorise un jour sur deux. Sans pronostic tennis
+    en attente, aucun appel n'est dépensé.
+    """
+    if oldest_pending is None:
+        return False
+    if today.day % 4 == 0:
+        return True
+    if (today - oldest_pending).days >= 6 and today.day % 2 == 0:
+        return True
+    return False
+
+
+def livetennisapi_history_window(today: Any, oldest_pending: Any) -> tuple[Any, Any]:
+    """Fenêtre ``(from, to)`` d'un appel historique : le backlog d'abord.
+
+    Part du plus vieux pronostic en attente (borné à 10 jours en
+    arrière) et couvre au plus 7 jours, pour que les pages limitées
+    règlent les matchs les plus anciens avant les récents.
+    """
+    floor = today - timedelta(days=10)
+    start = max(oldest_pending, floor)
+    end = min(today, start + timedelta(days=6))
+    return start, end
+
+
 # ---------------------------------------------------------------------------
 # Récupération réseau (jamais appelée par les tests)
 # ---------------------------------------------------------------------------
@@ -540,6 +678,123 @@ def fetch_live_tennis_results(client: Any, tennis_key: str, date_iso: str) -> di
     return {}
 
 
+def fetch_livetennisapi_match(
+    client: Any, api_key: str, match_id: Any
+) -> dict[str, Any] | None:
+    """Détail d'un match livetennisapi (gratuit, hors quota historique)."""
+    if not api_key or match_id is None or str(match_id).strip() == "":
+        return None
+    try:
+        resp = client.get(
+            f"{LIVETENNISAPI_BASE}/matches/{str(match_id).strip()}",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Accept": "application/json",
+            },
+            timeout=20.0,
+        )
+        if resp.status_code == 200 and isinstance(resp.json(), dict):
+            payload = resp.json()
+            match = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+            return parse_livetennisapi_match(match)
+    except Exception:
+        return None
+    return None
+
+
+def fetch_livetennisapi_completed(
+    client: Any,
+    api_key: str,
+    from_date: Any,
+    to_date: Any,
+    max_pages: int = 3,
+) -> dict[str, dict[str, Any]]:
+    """Liste des matchs terminés livetennisapi sur une fenêtre (historique).
+
+    Chaque page dépensée est comptée et journalisée : le quota
+    gratuit est de 20 appels d'historique par mois. Un 403
+    ``upgrade_required`` (quota épuisé) laisse les pronostics en
+    attente, sans erreur fatale.
+    """
+    if not api_key:
+        return {}
+    merged: dict[str, dict[str, Any]] = {}
+    calls = 0
+    offset = 0
+    for _page in range(max_pages):
+        try:
+            resp = client.get(
+                f"{LIVETENNISAPI_BASE}/matches",
+                params={
+                    "status": "completed",
+                    "from": from_date.isoformat(),
+                    "to": to_date.isoformat(),
+                    "limit": 200,
+                    "offset": offset,
+                },
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Accept": "application/json",
+                },
+                timeout=20.0,
+            )
+        except Exception:
+            break
+        calls += 1
+        if resp.status_code == 403:
+            print(
+                "[BMED settle] livetennisapi : quota d'historique gratuit "
+                "épuisé pour ce mois (403), pronostics laissés en attente."
+            )
+            break
+        if resp.status_code != 200 or not isinstance(resp.json(), dict):
+            print(
+                f"[BMED settle] livetennisapi : statut {resp.status_code}, "
+                "liste historique ignorée pour ce run."
+            )
+            break
+        payload = resp.json()
+        merged.update(parse_livetennisapi_results(payload))
+        meta = payload.get("meta") or {}
+        if not meta.get("has_more"):
+            break
+        offset += 200
+    print(
+        f"[BMED settle] livetennisapi completed "
+        f"{from_date.isoformat()}..{to_date.isoformat()} : "
+        f"{len(merged)} résultat(s) terminé(s), {calls} appel(s) historique."
+    )
+    return merged
+
+
+def oldest_pending_tennis_date(
+    journal_path: str | Path, now: datetime | None = None
+) -> Any:
+    """Date (UTC) du plus vieux pronostic tennis évalué non réglé, ou None."""
+    path = Path(journal_path)
+    if not path.exists():
+        return None
+    records: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            records.append(obj)
+    oldest = None
+    for record in pending_records(records, now=now):
+        if str(record.get("sport") or "") != "tennis":
+            continue
+        kickoff = parse_datetime(record.get("kickoff_utc"))
+        if kickoff is not None and (oldest is None or kickoff < oldest):
+            oldest = kickoff
+    return oldest.date() if oldest is not None else None
+
+
 def _by_surname(results: dict[str, dict[str, Any]], skey: str) -> dict[str, Any] | None:
     """Retrouve un résultat par clé noms de famille dans un dict pair_key."""
     for k, v in results.items():
@@ -549,8 +804,15 @@ def _by_surname(results: dict[str, dict[str, Any]], skey: str) -> dict[str, Any]
     return None
 
 
-def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | None]:
-    """Fournisseur de résultats réel (réseau). Import paresseux de httpx."""
+def build_live_result_provider(
+    oldest_pending_tennis: Any = None,
+) -> Callable[[dict[str, Any]], dict[str, Any] | None]:
+    """Fournisseur de résultats réel (réseau). Import paresseux de httpx.
+
+    ``oldest_pending_tennis`` (date du plus vieux pronostic tennis en
+    attente) pilote le rationnement des appels d'historique
+    livetennisapi ; sans lui, aucun appel d'historique n'est dépensé.
+    """
     import httpx
 
     football_key = (os.getenv("FOOTBALL_DATA_KEY") or os.getenv("FOOTBALL_API_KEY") or "").strip()
@@ -560,8 +822,11 @@ def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | 
         or os.getenv("API_TENNIS_KEY")
         or ""
     ).strip()
+    livetennisapi_key = (os.getenv("LIVETENNISAPI_KEY") or "").strip()
     espn_cache: dict[str, dict[str, dict[str, Any]]] = {}
     live_tennis_cache: dict[str, dict[str, dict[str, Any]]] = {}
+    livetennisapi_cache: dict[str, dict[str, dict[str, Any]]] = {}
+    livetennisapi_detail_cache: dict[str, dict[str, Any] | None] = {}
     client_holder: dict[str, Any] = {}
 
     def get_client() -> Any:
@@ -605,6 +870,38 @@ def build_live_result_provider() -> Callable[[dict[str, Any]], dict[str, Any] | 
                     )
                     if found is not None:
                         return attach_tennis_winner(record, found)
+                # livetennisapi : détail gratuit par id capturé à la
+                # génération du pronostic, puis liste historique
+                # rationnée (challengers/ITF absents d'ESPN).
+                if livetennisapi_key and kickoff:
+                    inputs = record.get("inputs") or {}
+                    lt_id = inputs.get("livetennisapi_id")
+                    if lt_id is not None and str(lt_id).strip() != "":
+                        lt_key = str(lt_id).strip()
+                        if lt_key not in livetennisapi_detail_cache:
+                            livetennisapi_detail_cache[lt_key] = (
+                                fetch_livetennisapi_match(client, livetennisapi_key, lt_key)
+                            )
+                        found = livetennisapi_detail_cache[lt_key]
+                        if found is not None:
+                            return attach_tennis_winner(record, found)
+                    today = datetime.now(timezone.utc).date()
+                    if livetennisapi_history_occasion(today, oldest_pending_tennis):
+                        win_from, win_to = livetennisapi_history_window(
+                            today, oldest_pending_tennis
+                        )
+                        win_key = f"{win_from.isoformat()}..{win_to.isoformat()}"
+                        if win_key not in livetennisapi_cache:
+                            livetennisapi_cache[win_key] = (
+                                fetch_livetennisapi_completed(
+                                    client, livetennisapi_key, win_from, win_to
+                                )
+                            )
+                        found = livetennisapi_cache[win_key].get(key) or _by_surname(
+                            livetennisapi_cache[win_key], skey
+                        )
+                        if found is not None:
+                            return attach_tennis_winner(record, found)
                 if kickoff:
                     for delta in (0, 1):
                         date_iso = (kickoff + timedelta(days=delta)).strftime("%Y-%m-%d")
@@ -638,7 +935,9 @@ def main() -> None:
 
     summary = settle_journal_file(
         args.journal,
-        result_provider=build_live_result_provider(),
+        result_provider=build_live_result_provider(
+            oldest_pending_tennis=oldest_pending_tennis_date(args.journal)
+        ),
         dry_run=args.dry_run,
     )
     mode = " (simulation)" if args.dry_run else ""
