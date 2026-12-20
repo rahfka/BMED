@@ -75,6 +75,15 @@ LIVE_TENNIS_URL = "https://live-tennis-api.com/api/v2/matches"
 # des matchs terminés relève de l'historique (20 appels gratuits par
 # mois sur une clé gratuite), d'où le rationnement ci-dessous.
 LIVETENNISAPI_BASE = "https://api.livetennisapi.com/api/public/v1"
+# Budget « taste » gratuit : 20 appels d'historique par mois calendaire.
+# L'état des dépenses est persisté dans history/livetennisapi_state.json
+# (committé par le workflow) : sans mémoire entre runs, chaque run d'un
+# jour d'occasion redépensait 3 appels (constaté le 20/12/2026 : 9 appels
+# en 3 runs le même jour).
+LIVETENNISAPI_HISTORY_MONTHLY_BUDGET = 20
+HISTORY_STATE_PATH = (
+    Path(__file__).resolve().parent / "history" / "livetennisapi_state.json"
+)
 
 VOID_FOOTBALL_STATUSES = {"CANCELLED", "POSTPONED", "SUSPENDED"}
 
@@ -271,19 +280,11 @@ def _surname_set(name: str) -> frozenset[str]:
     """Noms de famille d'un joueur ou d'une équipe de double.
 
     Le journal écrit « D. Vega / K. Wehnelt », les API renvoient tantôt
-    des noms complets, tantôt des initiales, tantôt « Vega, D. » : le
-    nom de famille est le dénominateur commun stable. Les initiales
-    (jetons d'une lettre) sont écartées avant de prendre le dernier
-    jeton, et la forme « Nom, Prénom » prend le jeton avant la virgule.
-    """
+    des noms complets, tantôt des initiales : le nom de famille est le
+    dénominateur commun stable."""
     surnames = set()
     for part in str(name or "").replace("/", " / ").split("/"):
-        if "," in part:
-            head = normalize_name(part.split(",", 1)[0]).split()
-            if head:
-                surnames.add(head[-1])
-            continue
-        tokens = [t for t in normalize_name(part).split() if len(t) > 1]
+        tokens = normalize_name(part).split()
         if tokens:
             surnames.add(tokens[-1])
     return frozenset(surnames)
@@ -527,7 +528,67 @@ def parse_livetennisapi_results(payload: Any) -> dict[str, dict[str, Any]]:
     return results
 
 
-def livetennisapi_history_occasion(today: Any, oldest_pending: Any) -> bool:
+def load_livetennisapi_history_state(
+    path: str | Path = HISTORY_STATE_PATH,
+) -> dict[str, Any]:
+    """État persisté des dépenses d'historique (mois, appels, dernier jour).
+
+    Fichier absent ou illisible -> état vide (aucune dépense connue) :
+    le premier run écrira l'état après sa dépense.
+    """
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return {"month": None, "calls_spent": 0, "last_spend_date": None}
+    if not isinstance(data, dict):
+        return {"month": None, "calls_spent": 0, "last_spend_date": None}
+    try:
+        calls_spent = int(data.get("calls_spent") or 0)
+    except (TypeError, ValueError):
+        calls_spent = 0
+    return {
+        "month": data.get("month"),
+        "calls_spent": max(0, calls_spent),
+        "last_spend_date": data.get("last_spend_date"),
+    }
+
+
+def save_livetennisapi_history_state(
+    state: dict[str, Any], path: str | Path = HISTORY_STATE_PATH
+) -> None:
+    """Écrit l'état des dépenses (le workflow le committe avec le journal)."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def livetennisapi_history_budget_remaining(state: dict[str, Any], today: Any) -> int:
+    """Appels d'historique restants ce mois-ci selon l'état persisté."""
+    if state.get("month") != today.strftime("%Y-%m"):
+        return LIVETENNISAPI_HISTORY_MONTHLY_BUDGET
+    return max(
+        0, LIVETENNISAPI_HISTORY_MONTHLY_BUDGET - int(state.get("calls_spent") or 0)
+    )
+
+
+def record_livetennisapi_history_spend(
+    state: dict[str, Any], today: Any, calls: int
+) -> dict[str, Any]:
+    """Nouvel état après une dépense de ``calls`` appels le jour ``today``."""
+    month = today.strftime("%Y-%m")
+    spent = int(state.get("calls_spent") or 0) if state.get("month") == month else 0
+    return {
+        "month": month,
+        "calls_spent": spent + max(0, int(calls)),
+        "last_spend_date": today.isoformat(),
+    }
+
+
+def livetennisapi_history_occasion(
+    today: Any, oldest_pending: Any, state: dict[str, Any] | None = None
+) -> bool:
     """Dit si un appel « historique » livetennisapi peut être dépensé.
 
     Une clé gratuite dispose de 20 appels d'historique par mois : les
@@ -535,9 +596,18 @@ def livetennisapi_history_occasion(today: Any, oldest_pending: Any) -> bool:
     et un rattrapage de backlog (plus vieux pronostic en attente de
     6 jours ou plus) autorise un jour sur deux. Sans pronostic tennis
     en attente, aucun appel n'est dépensé.
+
+    Quand l'état persisté est fourni, deux garde-fous s'ajoutent :
+    une seule dépense par jour (les runs jumeaux dispatch + schedule
+    ne redépensent pas) et le plafond mensuel de 20 appels.
     """
     if oldest_pending is None:
         return False
+    if state is not None:
+        if state.get("last_spend_date") == today.isoformat():
+            return False
+        if livetennisapi_history_budget_remaining(state, today) <= 0:
+            return False
     if today.day % 4 == 0:
         return True
     if (today - oldest_pending).days >= 6 and today.day % 2 == 0:
@@ -901,15 +971,17 @@ def fetch_livetennisapi_usage(client: Any, api_key: str) -> dict[str, Any] | Non
     return None
 
 
-def fetch_livetennisapi_completed(
+def fetch_livetennisapi_completed_counted(
     client: Any,
     api_key: str,
     from_date: Any,
     to_date: Any,
     max_pages: int = 3,
-) -> dict[str, dict[str, Any]]:
+) -> tuple[dict[str, dict[str, Any]], int]:
     """Liste des matchs terminés livetennisapi sur une fenêtre (historique).
 
+    Retourne aussi le nombre d'appels d'historique réellement
+    dépensés, pour alimenter l'état persisté du budget mensuel.
     Chaque page dépensée est comptée et journalisée : le palier
     gratuit accorde 20 appels d'historique par mois calendaire
     (« taste », servi comme un appel entitled ; au-delà, 403
@@ -919,7 +991,7 @@ def fetch_livetennisapi_completed(
     attente, corps journalisé, sans erreur fatale.
     """
     if not api_key:
-        return {}
+        return {}, 0
     usage = fetch_livetennisapi_usage(client, api_key)
     if usage is not None:
         today = usage.get("today") or {}
@@ -982,12 +1054,24 @@ def fetch_livetennisapi_completed(
         if not meta.get("has_more"):
             break
         offset += 200
-    doubles = sum(1 for k in merged if "/" in k)
     print(
         f"[BMED settle] livetennisapi completed "
         f"{from_date.isoformat()}..{to_date.isoformat()} : "
-        f"{len(merged)} résultat(s) terminé(s), {calls} appel(s) historique "
-        f"(dont {doubles} double(s) identifié(s))."
+        f"{len(merged)} résultat(s) terminé(s), {calls} appel(s) historique."
+    )
+    return merged, calls
+
+
+def fetch_livetennisapi_completed(
+    client: Any,
+    api_key: str,
+    from_date: Any,
+    to_date: Any,
+    max_pages: int = 3,
+) -> dict[str, dict[str, Any]]:
+    """Variante historique sans comptage (voir la variante comptée)."""
+    merged, _calls = fetch_livetennisapi_completed_counted(
+        client, api_key, from_date, to_date, max_pages=max_pages
     )
     return merged
 
@@ -1062,6 +1146,7 @@ def build_live_result_provider(
     live_tennis_cache: dict[str, dict[str, dict[str, Any]]] = {}
     livetennisapi_cache: dict[str, dict[str, dict[str, Any]]] = {}
     livetennisapi_detail_cache: dict[str, dict[str, Any] | None] = {}
+    history_state: dict[str, Any] | None = None
     football_limiter = FootballRateLimiter()
     football_bulk: dict[str, Any] = {"loaded": False, "results": {}, "fallback_calls": 0}
     client_holder: dict[str, Any] = {}
@@ -1074,6 +1159,7 @@ def build_live_result_provider(
         return client_holder["client"]
 
     def provider(record: dict[str, Any]) -> dict[str, Any] | None:
+        nonlocal history_state
         sport = str(record.get("sport") or "")
         try:
             client = get_client()
@@ -1153,16 +1239,42 @@ def build_live_result_provider(
                         if found is not None:
                             return attach_tennis_winner(record, found)
                     today = datetime.now(timezone.utc).date()
-                    if livetennisapi_history_occasion(today, oldest_pending_tennis):
+                    if history_state is None:
+                        history_state = load_livetennisapi_history_state()
+                    if livetennisapi_history_occasion(
+                        today, oldest_pending_tennis, history_state
+                    ):
                         win_from, win_to = livetennisapi_history_window(
                             today, oldest_pending_tennis
                         )
                         win_key = f"{win_from.isoformat()}..{win_to.isoformat()}"
                         if win_key not in livetennisapi_cache:
-                            livetennisapi_cache[win_key] = (
-                                fetch_livetennisapi_completed(
-                                    client, livetennisapi_key, win_from, win_to
+                            budget = livetennisapi_history_budget_remaining(
+                                history_state, today
+                            )
+                            merged, spent = fetch_livetennisapi_completed_counted(
+                                client,
+                                livetennisapi_key,
+                                win_from,
+                                win_to,
+                                max_pages=min(3, budget),
+                            )
+                            livetennisapi_cache[win_key] = merged
+                            history_state = record_livetennisapi_history_spend(
+                                history_state, today, spent
+                            )
+                            try:
+                                save_livetennisapi_history_state(history_state)
+                            except Exception as exc:
+                                print(
+                                    "[BMED settle] état historique non "
+                                    f"enregistré : {exc}"
                                 )
+                            print(
+                                "[BMED settle] budget historique livetennisapi : "
+                                f"{history_state['calls_spent']}/"
+                                f"{LIVETENNISAPI_HISTORY_MONTHLY_BUDGET} appel(s) "
+                                f"dépensé(s) en {history_state['month']}."
                             )
                         found = livetennisapi_cache[win_key].get(key) or _by_surname(
                             livetennisapi_cache[win_key], skey
