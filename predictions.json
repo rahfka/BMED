@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-22 17:47:47 UTC",
-  "timestamp": "2026-12-22 17:47:47 UTC",
+  "generated_at": "2026-12-22 20:00:29 UTC",
+  "timestamp": "2026-12-22 20:00:29 UTC",
   "count": 2,
   "predictions": [
     {
@@ -16,30 +16,30 @@
       "home": "Braga",
       "away": "Acad. Viseu",
       "match": "Braga vs Acad. Viseu",
-      "status": "TIMED",
+      "status": "IN_PLAY",
       "kickoff_utc": "2026-12-22T18:45:00+00:00",
       "start_time": "2026-12-22T18:45:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 49.8,
+      "reliability": 49.5,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3679,
+        "home": 0.382,
         "draw": 0.3293,
-        "away": 0.3028,
+        "away": 0.2887,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 53.6,
+      "goals_reliability": 56.2,
       "details": {
-        "home_win": 30.3,
+        "home_win": 31.4,
         "draw": 44.8,
-        "away_win": 24.9,
-        "xg_home": 1.34,
-        "xg_away": 1.19,
-        "over_2_5": 46.4,
-        "under_2_5": 53.6
+        "away_win": 23.8,
+        "xg_home": 1.32,
+        "xg_away": 1.11,
+        "over_2_5": 43.8,
+        "under_2_5": 56.2
       }
     },
     {
