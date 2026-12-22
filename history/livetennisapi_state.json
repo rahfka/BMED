@@ -1,1 +1,5 @@
-{"calls_spent":15,"last_spend_date":"2026-12-20","month":"2026-12"}
+{
+  "month": "2026-12",
+  "calls_spent": 18,
+  "last_spend_date": "2026-12-22"
+}
