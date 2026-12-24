@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-23 23:54:52 UTC",
-  "timestamp": "2026-12-23 23:54:52 UTC",
-  "count": 19,
+  "generated_at": "2026-12-24 11:00:30 UTC",
+  "timestamp": "2026-12-24 11:00:30 UTC",
+  "count": 23,
   "predictions": [
     {
       "sport": "football",
@@ -670,6 +670,146 @@
         "xg_away": 1.62,
         "over_2_5": 59.4,
         "under_2_5": 40.6
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:560706",
+      "source": "football-data.org",
+      "source_match_id": 560706,
+      "competition": "Premier League",
+      "home": "Coventry City",
+      "away": "Chelsea",
+      "match": "Coventry City vs Chelsea",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-27T14:00:00+00:00",
+      "start_time": "2026-12-27T14:00:00+00:00",
+      "prediction": "2 (Chelsea)",
+      "reliability": 44.0,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.261,
+        "draw": 0.2878,
+        "away": 0.4512,
+        "pick": "2"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 64.4,
+      "details": {
+        "home_win": 24.0,
+        "draw": 34.5,
+        "away_win": 41.5,
+        "xg_home": 1.41,
+        "xg_away": 1.91,
+        "over_2_5": 64.4,
+        "under_2_5": 35.6
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:560703",
+      "source": "football-data.org",
+      "source_match_id": 560703,
+      "competition": "Premier League",
+      "home": "Man United",
+      "away": "Nottingham",
+      "match": "Man United vs Nottingham",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-27T16:30:00+00:00",
+      "start_time": "2026-12-27T16:30:00+00:00",
+      "prediction": "N (Match nul)",
+      "reliability": 46.6,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3008,
+        "draw": 0.321,
+        "away": 0.3782,
+        "pick": "2"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 53.7,
+      "details": {
+        "home_win": 25.4,
+        "draw": 42.8,
+        "away_win": 31.8,
+        "xg_home": 1.32,
+        "xg_away": 1.51,
+        "over_2_5": 53.7,
+        "under_2_5": 46.3
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:560704",
+      "source": "football-data.org",
+      "source_match_id": 560704,
+      "competition": "Premier League",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "match": "Crystal Palace vs Arsenal",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-27T19:00:00+00:00",
+      "start_time": "2026-12-27T19:00:00+00:00",
+      "prediction": "2 (Arsenal)",
+      "reliability": 55.6,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2085,
+        "draw": 0.2722,
+        "away": 0.5193,
+        "pick": "2"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 60.0,
+      "details": {
+        "home_win": 19.9,
+        "draw": 30.5,
+        "away_win": 49.6,
+        "xg_home": 1.16,
+        "xg_away": 1.95,
+        "over_2_5": 60.0,
+        "under_2_5": 40.0
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:567395",
+      "source": "football-data.org",
+      "source_match_id": 567395,
+      "competition": "Primeira Liga",
+      "home": "Santa Clara",
+      "away": "Amadora",
+      "match": "Santa Clara vs Amadora",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-27T15:30:00+00:00",
+      "start_time": "2026-12-27T15:30:00+00:00",
+      "prediction": "N (Match nul)",
+      "reliability": 39.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4359,
+        "draw": 0.3063,
+        "away": 0.2579,
+        "pick": "1"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 50.6,
+      "details": {
+        "home_win": 38.3,
+        "draw": 39.1,
+        "away_win": 22.6,
+        "xg_home": 1.56,
+        "xg_away": 1.14,
+        "over_2_5": 50.6,
+        "under_2_5": 49.4
       }
     }
   ]
