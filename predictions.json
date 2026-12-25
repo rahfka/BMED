@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-24 23:51:36 UTC",
-  "timestamp": "2026-12-24 23:51:36 UTC",
-  "count": 23,
+  "generated_at": "2026-12-25 16:01:02 UTC",
+  "timestamp": "2026-12-25 16:01:02 UTC",
+  "count": 26,
   "predictions": [
     {
       "sport": "football",
@@ -810,6 +810,111 @@
         "xg_away": 1.14,
         "over_2_5": 50.6,
         "under_2_5": 49.4
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:567399",
+      "source": "football-data.org",
+      "source_match_id": 567399,
+      "competition": "Primeira Liga",
+      "home": "Marítimo",
+      "away": "Braga",
+      "match": "Marítimo vs Braga",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-28T18:00:00+00:00",
+      "start_time": "2026-12-28T18:00:00+00:00",
+      "prediction": "2 (Braga)",
+      "reliability": 44.1,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2388,
+        "draw": 0.2955,
+        "away": 0.4657,
+        "pick": "2"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 52.1,
+      "details": {
+        "home_win": 21.6,
+        "draw": 36.4,
+        "away_win": 42.0,
+        "xg_home": 1.11,
+        "xg_away": 1.65,
+        "over_2_5": 52.1,
+        "under_2_5": 47.9
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:567398",
+      "source": "football-data.org",
+      "source_match_id": 567398,
+      "competition": "Primeira Liga",
+      "home": "Gil Vicente",
+      "away": "Arouca",
+      "match": "Gil Vicente vs Arouca",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-28T18:45:00+00:00",
+      "start_time": "2026-12-28T18:45:00+00:00",
+      "prediction": "N (Match nul)",
+      "reliability": 59.8,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.3007,
+        "draw": 0.3692,
+        "away": 0.3301,
+        "pick": "N"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Moins de 2.5 buts",
+      "goals_reliability": 69.8,
+      "details": {
+        "home_win": 21.5,
+        "draw": 54.8,
+        "away_win": 23.7,
+        "xg_home": 0.93,
+        "xg_away": 0.99,
+        "over_2_5": 30.2,
+        "under_2_5": 69.8
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:567394",
+      "source": "football-data.org",
+      "source_match_id": 567394,
+      "competition": "Primeira Liga",
+      "home": "Porto",
+      "away": "CD Nacional",
+      "match": "Porto vs CD Nacional",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-28T20:45:00+00:00",
+      "start_time": "2026-12-28T20:45:00+00:00",
+      "prediction": "1 (Porto)",
+      "reliability": 66.1,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.6115,
+        "draw": 0.2582,
+        "away": 0.1303,
+        "pick": "1"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 57.1,
+      "details": {
+        "home_win": 60.1,
+        "draw": 27.1,
+        "away_win": 12.8,
+        "xg_home": 2.12,
+        "xg_away": 0.86,
+        "over_2_5": 57.1,
+        "under_2_5": 42.9
       }
     }
   ]
