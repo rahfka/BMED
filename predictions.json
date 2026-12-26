@@ -3,80 +3,10 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-26 11:00:34 UTC",
-  "timestamp": "2026-12-26 11:00:34 UTC",
+  "generated_at": "2026-12-26 16:00:38 UTC",
+  "timestamp": "2026-12-26 16:00:38 UTC",
   "count": 40,
   "predictions": [
-    {
-      "sport": "football",
-      "match_id": "football-data:562025",
-      "source": "football-data.org",
-      "source_match_id": 562025,
-      "competition": "Championship",
-      "home": "Bolton",
-      "away": "Burnley",
-      "match": "Bolton vs Burnley",
-      "status": "SCHEDULED",
-      "kickoff_utc": "2026-12-26T12:30:00+00:00",
-      "start_time": "2026-12-26T12:30:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 37.1,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.395,
-        "draw": 0.2968,
-        "away": 0.3082,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 65.4,
-      "details": {
-        "home_win": 35.6,
-        "draw": 36.7,
-        "away_win": 27.7,
-        "xg_home": 1.8,
-        "xg_away": 1.57,
-        "over_2_5": 65.4,
-        "under_2_5": 34.6
-      }
-    },
-    {
-      "sport": "football",
-      "match_id": "football-data:562026",
-      "source": "football-data.org",
-      "source_match_id": 562026,
-      "competition": "Championship",
-      "home": "Sheffield Utd",
-      "away": "Middlesbrough",
-      "match": "Sheffield Utd vs Middlesbrough",
-      "status": "SCHEDULED",
-      "kickoff_utc": "2026-12-26T12:30:00+00:00",
-      "start_time": "2026-12-26T12:30:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 42.6,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.3062,
-        "draw": 0.3106,
-        "away": 0.3832,
-        "pick": "2"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 56.1,
-      "details": {
-        "home_win": 26.6,
-        "draw": 40.1,
-        "away_win": 33.3,
-        "xg_home": 1.37,
-        "xg_away": 1.56,
-        "over_2_5": 56.1,
-        "under_2_5": 43.9
-      }
-    },
     {
       "sport": "football",
       "match_id": "football-data:562028",
@@ -510,26 +440,26 @@
       "kickoff_utc": "2026-12-29T19:45:00+00:00",
       "start_time": "2026-12-29T19:45:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 43.2,
+      "reliability": 43.6,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3722,
-        "draw": 0.3114,
-        "away": 0.3164,
+        "home": 0.3699,
+        "draw": 0.3122,
+        "away": 0.3179,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 57.6,
+      "goals_reliability": 57.4,
       "details": {
-        "home_win": 32.2,
-        "draw": 40.3,
-        "away_win": 27.5,
-        "xg_home": 1.57,
+        "home_win": 32.0,
+        "draw": 40.6,
+        "away_win": 27.4,
+        "xg_home": 1.56,
         "xg_away": 1.43,
-        "over_2_5": 57.6,
-        "under_2_5": 42.4
+        "over_2_5": 57.4,
+        "under_2_5": 42.6
       }
     },
     {
@@ -545,26 +475,26 @@
       "kickoff_utc": "2026-12-29T19:45:00+00:00",
       "start_time": "2026-12-29T19:45:00+00:00",
       "prediction": "2 (Sheffield Utd)",
-      "reliability": 43.1,
+      "reliability": 43.4,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2414,
-        "draw": 0.2973,
-        "away": 0.4612,
+        "home": 0.2385,
+        "draw": 0.2974,
+        "away": 0.464,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 50.6,
+      "goals_reliability": 51.4,
       "details": {
-        "home_win": 21.7,
-        "draw": 36.8,
-        "away_win": 41.5,
-        "xg_home": 1.07,
-        "xg_away": 1.58,
-        "over_2_5": 49.4,
-        "under_2_5": 50.6
+        "home_win": 21.4,
+        "draw": 36.9,
+        "away_win": 41.7,
+        "xg_home": 1.05,
+        "xg_away": 1.57,
+        "over_2_5": 48.6,
+        "under_2_5": 51.4
       }
     },
     {
@@ -580,26 +510,26 @@
       "kickoff_utc": "2026-12-29T19:45:00+00:00",
       "start_time": "2026-12-29T19:45:00+00:00",
       "prediction": "1 (Middlesbrough)",
-      "reliability": 49.4,
+      "reliability": 45.5,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.4743,
-        "draw": 0.2766,
-        "away": 0.2491,
+        "home": 0.456,
+        "draw": 0.2837,
+        "away": 0.2603,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 63.2,
+      "goals_reliability": 61.9,
       "details": {
-        "home_win": 44.8,
-        "draw": 31.6,
-        "away_win": 23.6,
-        "xg_home": 1.92,
-        "xg_away": 1.34,
-        "over_2_5": 63.2,
-        "under_2_5": 36.8
+        "home_win": 42.4,
+        "draw": 33.4,
+        "away_win": 24.2,
+        "xg_home": 1.85,
+        "xg_away": 1.35,
+        "over_2_5": 61.9,
+        "under_2_5": 38.1
       }
     },
     {
@@ -814,37 +744,37 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:560702",
+      "match_id": "football-data:562041",
       "source": "football-data.org",
-      "source_match_id": 560702,
-      "competition": "Premier League",
-      "home": "Aston Villa",
-      "away": "Leeds United",
-      "match": "Aston Villa vs Leeds United",
-      "status": "TIMED",
-      "kickoff_utc": "2026-12-26T12:30:00+00:00",
-      "start_time": "2026-12-26T12:30:00+00:00",
+      "source_match_id": 562041,
+      "competition": "Championship",
+      "home": "Southampton",
+      "away": "West Ham",
+      "match": "Southampton vs West Ham",
+      "status": "SCHEDULED",
+      "kickoff_utc": "2026-12-29T20:15:00+00:00",
+      "start_time": "2026-12-29T20:15:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 51.3,
+      "reliability": 43.5,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3304,
-        "draw": 0.335,
-        "away": 0.3346,
-        "pick": "N"
+        "home": 0.343,
+        "draw": 0.3101,
+        "away": 0.3468,
+        "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 50.4,
+      "goals_reliability": 63.8,
       "details": {
-        "home_win": 26.7,
-        "draw": 46.3,
-        "away_win": 27.0,
-        "xg_home": 1.34,
-        "xg_away": 1.35,
-        "over_2_5": 50.4,
-        "under_2_5": 49.6
+        "home_win": 29.8,
+        "draw": 40.0,
+        "away_win": 30.2,
+        "xg_home": 1.64,
+        "xg_away": 1.65,
+        "over_2_5": 63.8,
+        "under_2_5": 36.2
       }
     },
     {
@@ -860,26 +790,26 @@
       "kickoff_utc": "2026-12-26T15:00:00+00:00",
       "start_time": "2026-12-26T15:00:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 50.0,
+      "reliability": 52.7,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3899,
-        "draw": 0.3312,
-        "away": 0.2789,
+        "home": 0.3678,
+        "draw": 0.3407,
+        "away": 0.2915,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 56.7,
+      "goals_reliability": 58.8,
       "details": {
-        "home_win": 31.9,
-        "draw": 45.3,
-        "away_win": 22.8,
-        "xg_home": 1.33,
+        "home_win": 29.2,
+        "draw": 47.7,
+        "away_win": 23.1,
+        "xg_home": 1.25,
         "xg_away": 1.08,
-        "over_2_5": 43.3,
-        "under_2_5": 56.7
+        "over_2_5": 41.2,
+        "under_2_5": 58.8
       }
     },
     {
@@ -895,26 +825,26 @@
       "kickoff_utc": "2026-12-26T15:00:00+00:00",
       "start_time": "2026-12-26T15:00:00+00:00",
       "prediction": "2 (Brighton Hove)",
-      "reliability": 56.0,
+      "reliability": 55.6,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.173,
-        "draw": 0.2849,
-        "away": 0.5421,
+        "home": 0.168,
+        "draw": 0.2877,
+        "away": 0.5444,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 54.2,
+      "goals_reliability": 56.7,
       "details": {
-        "home_win": 16.0,
-        "draw": 33.7,
-        "away_win": 50.3,
-        "xg_home": 0.83,
-        "xg_away": 1.68,
-        "over_2_5": 45.8,
-        "under_2_5": 54.2
+        "home_win": 15.5,
+        "draw": 34.4,
+        "away_win": 50.1,
+        "xg_home": 0.78,
+        "xg_away": 1.63,
+        "over_2_5": 43.3,
+        "under_2_5": 56.7
       }
     },
     {
@@ -930,26 +860,26 @@
       "kickoff_utc": "2026-12-26T15:00:00+00:00",
       "start_time": "2026-12-26T15:00:00+00:00",
       "prediction": "2 (Brentford)",
-      "reliability": 55.5,
+      "reliability": 54.0,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2049,
-        "draw": 0.2743,
-        "away": 0.5207,
+        "home": 0.2052,
+        "draw": 0.2794,
+        "away": 0.5154,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 57.8,
+      "goals_reliability": 53.7,
       "details": {
-        "home_win": 19.5,
-        "draw": 31.1,
-        "away_win": 49.4,
-        "xg_home": 1.11,
-        "xg_away": 1.9,
-        "over_2_5": 57.8,
-        "under_2_5": 42.2
+        "home_win": 19.3,
+        "draw": 32.4,
+        "away_win": 48.3,
+        "xg_home": 1.04,
+        "xg_away": 1.79,
+        "over_2_5": 53.7,
+        "under_2_5": 46.3
       }
     },
     {
@@ -965,26 +895,26 @@
       "kickoff_utc": "2026-12-26T15:00:00+00:00",
       "start_time": "2026-12-26T15:00:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 53.7,
+      "reliability": 54.1,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3342,
-        "draw": 0.3448,
-        "away": 0.321,
+        "home": 0.3447,
+        "draw": 0.3464,
+        "away": 0.3089,
         "pick": "N"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 57.2,
+      "goals_reliability": 59.1,
       "details": {
-        "home_win": 26.2,
-        "draw": 48.7,
-        "away_win": 25.1,
-        "xg_home": 1.21,
-        "xg_away": 1.18,
-        "over_2_5": 42.8,
-        "under_2_5": 57.2
+        "home_win": 26.8,
+        "draw": 49.1,
+        "away_win": 24.1,
+        "xg_home": 1.2,
+        "xg_away": 1.12,
+        "over_2_5": 40.9,
+        "under_2_5": 59.1
       }
     },
     {
@@ -1175,24 +1105,24 @@
       "kickoff_utc": "2026-12-29T19:30:00+00:00",
       "start_time": "2026-12-29T19:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 55.3,
+      "reliability": 55.8,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3109,
-        "draw": 0.3511,
-        "away": 0.338,
+        "home": 0.328,
+        "draw": 0.3531,
+        "away": 0.3189,
         "pick": "N"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
       "goals_reliability": 60.7,
       "details": {
-        "home_win": 23.8,
-        "draw": 50.3,
-        "away_win": 25.9,
-        "xg_home": 1.1,
-        "xg_away": 1.16,
+        "home_win": 25.0,
+        "draw": 50.8,
+        "away_win": 24.2,
+        "xg_home": 1.14,
+        "xg_away": 1.12,
         "over_2_5": 39.3,
         "under_2_5": 60.7
       }
@@ -1210,26 +1140,61 @@
       "kickoff_utc": "2026-12-29T19:30:00+00:00",
       "start_time": "2026-12-29T19:30:00+00:00",
       "prediction": "2 (Brighton Hove)",
-      "reliability": 44.4,
+      "reliability": 42.0,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2115,
-        "draw": 0.3037,
-        "away": 0.4848,
+        "home": 0.2134,
+        "draw": 0.3099,
+        "away": 0.4767,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 56.7,
+      "goals_reliability": 58.6,
       "details": {
-        "home_win": 18.7,
-        "draw": 38.4,
-        "away_win": 42.9,
-        "xg_home": 0.9,
-        "xg_away": 1.51,
-        "over_2_5": 43.3,
-        "under_2_5": 56.7
+        "home_win": 18.6,
+        "draw": 40.0,
+        "away_win": 41.4,
+        "xg_home": 0.88,
+        "xg_away": 1.46,
+        "over_2_5": 41.4,
+        "under_2_5": 58.6
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:560720",
+      "source": "football-data.org",
+      "source_match_id": 560720,
+      "competition": "Premier League",
+      "home": "Everton",
+      "away": "Man City",
+      "match": "Everton vs Man City",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-29T20:15:00+00:00",
+      "start_time": "2026-12-29T20:15:00+00:00",
+      "prediction": "2 (Man City)",
+      "reliability": 41.1,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2491,
+        "draw": 0.3003,
+        "away": 0.4505,
+        "pick": "2"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 54.2,
+      "details": {
+        "home_win": 22.2,
+        "draw": 37.6,
+        "away_win": 40.2,
+        "xg_home": 1.18,
+        "xg_away": 1.67,
+        "over_2_5": 54.2,
+        "under_2_5": 45.8
       }
     },
     {
@@ -1405,6 +1370,41 @@
         "xg_away": 1.51,
         "over_2_5": 48.4,
         "under_2_5": 51.6
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:567397",
+      "source": "football-data.org",
+      "source_match_id": 567397,
+      "competition": "Primeira Liga",
+      "home": "SL Benfica",
+      "away": "Sporting CP",
+      "match": "SL Benfica vs Sporting CP",
+      "status": "TIMED",
+      "kickoff_utc": "2026-12-29T20:45:00+00:00",
+      "start_time": "2026-12-29T20:45:00+00:00",
+      "prediction": "1 (SL Benfica)",
+      "reliability": 49.3,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.4652,
+        "draw": 0.272,
+        "away": 0.2629,
+        "pick": "1"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 71.6,
+      "details": {
+        "home_win": 44.4,
+        "draw": 30.5,
+        "away_win": 25.1,
+        "xg_home": 2.14,
+        "xg_away": 1.58,
+        "over_2_5": 71.6,
+        "under_2_5": 28.4
       }
     }
   ]
