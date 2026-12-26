@@ -284,6 +284,9 @@ def _surname_set(name: str) -> frozenset[str]:
     dénominateur commun stable."""
     surnames = set()
     for part in str(name or "").replace("/", " / ").split("/"):
+        # Forme API « Vega, D. » : le nom précède la virgule.
+        if "," in part:
+            part = part.split(",", 1)[0]
         tokens = normalize_name(part).split()
         if tokens:
             surnames.add(tokens[-1])
@@ -618,12 +621,11 @@ def livetennisapi_history_occasion(
 def livetennisapi_history_window(today: Any, oldest_pending: Any) -> tuple[Any, Any]:
     """Fenêtre ``(from, to)`` d'un appel historique : le backlog d'abord.
 
-    Part du plus vieux pronostic en attente (borné à 10 jours en
-    arrière) et couvre au plus 7 jours, pour que les pages limitées
-    règlent les matchs les plus anciens avant les récents.
+    Part du plus vieux pronostic en attente, sans borne de 10 jours
+    qui perdait le backlog, et couvre au plus 7 jours par appel pour
+    régler les matchs les plus anciens avant les récents.
     """
-    floor = today - timedelta(days=10)
-    start = max(oldest_pending, floor)
+    start = oldest_pending
     end = min(today, start + timedelta(days=6))
     return start, end
 
