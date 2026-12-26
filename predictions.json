@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-26 19:48:22 UTC",
-  "timestamp": "2026-12-26 19:48:22 UTC",
+  "generated_at": "2026-12-26 20:00:47 UTC",
+  "timestamp": "2026-12-26 20:00:47 UTC",
   "count": 25,
   "predictions": [
     {
@@ -440,26 +440,26 @@
       "kickoff_utc": "2026-12-26T20:00:00+00:00",
       "start_time": "2026-12-26T20:00:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 44.7,
+      "reliability": 46.8,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3111,
-        "draw": 0.3155,
-        "away": 0.3734,
+        "home": 0.3095,
+        "draw": 0.3209,
+        "away": 0.3696,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 59.4,
+      "goals_reliability": 55.6,
       "details": {
-        "home_win": 26.6,
-        "draw": 41.4,
-        "away_win": 32.0,
-        "xg_home": 1.46,
-        "xg_away": 1.62,
-        "over_2_5": 59.4,
-        "under_2_5": 40.6
+        "home_win": 26.1,
+        "draw": 42.7,
+        "away_win": 31.2,
+        "xg_home": 1.38,
+        "xg_away": 1.53,
+        "over_2_5": 55.6,
+        "under_2_5": 44.4
       }
     },
     {
@@ -650,26 +650,26 @@
       "kickoff_utc": "2026-12-29T20:15:00+00:00",
       "start_time": "2026-12-29T20:15:00+00:00",
       "prediction": "2 (Man City)",
-      "reliability": 42.2,
+      "reliability": 40.2,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2464,
-        "draw": 0.2983,
-        "away": 0.4553,
+        "home": 0.2486,
+        "draw": 0.3031,
+        "away": 0.4483,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 54.7,
+      "goals_reliability": 52.5,
       "details": {
-        "home_win": 22.1,
-        "draw": 37.1,
-        "away_win": 40.8,
-        "xg_home": 1.18,
-        "xg_away": 1.69,
-        "over_2_5": 54.7,
-        "under_2_5": 45.3
+        "home_win": 22.0,
+        "draw": 38.3,
+        "away_win": 39.7,
+        "xg_home": 1.15,
+        "xg_away": 1.63,
+        "over_2_5": 52.5,
+        "under_2_5": 47.5
       }
     },
     {
