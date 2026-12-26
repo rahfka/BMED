@@ -172,3 +172,9 @@ def test_surname_set_formes_doubles():
     assert settle.surname_pair_key(
         "D. Vega / K. Wehnelt", "G. Debru / K. Miyoshi"
     ) == settle.surname_pair_key("Vega, D. / Wehnelt, K.", "Debru, G. / Miyoshi, K.")
+
+def test_history_window_ne_perd_pas_backlog():
+    from datetime import date
+    start, end = settle.livetennisapi_history_window(date(2026,12,26), date(2026,12,16))
+    assert start == date(2026,12,16)
+    assert end == date(2026,12,22)

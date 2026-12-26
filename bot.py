@@ -785,85 +785,87 @@ def _fetch_espn_tennis_matches(client: httpx.Client) -> list[dict[str, Any]]:
     seen_matches: set[str] = set()
 
     for tour_label, url in ESPN_TENNIS_URLS:
-        try:
-            resp = client.get(url, headers={"Accept": "application/json"}, timeout=15.0)
-            if resp.status_code != 200:
-                print(f"[BMED] ESPN Tennis {tour_label} statut {resp.status_code}")
-                continue
-
-            data = resp.json() if isinstance(resp.json(), dict) else {}
-            events = data.get("events") or []
-
-            for ev in events:
-                if not isinstance(ev, dict):
+        for day_offset in range(4):
+            try:
+                day = (_utc_now() + timedelta(days=day_offset)).strftime("%Y%m%d")
+                resp = client.get(url, params={"dates": day}, headers={"Accept": "application/json"}, timeout=15.0)
+                if resp.status_code != 200:
+                    print(f"[BMED] ESPN Tennis {tour_label} statut {resp.status_code}")
                     continue
-                ev_name = str(ev.get("name") or tour_label).strip()
-                ev_date = str(ev.get("date") or "")
-                groupings = ev.get("groupings") or []
-                competitions: list[dict[str, Any]] = []
-                for grp in groupings:
-                    if isinstance(grp, dict) and isinstance(grp.get("competitions"), list):
-                        competitions.extend([c for c in grp["competitions"] if isinstance(c, dict)])
-                if isinstance(ev.get("competitions"), list):
-                    competitions.extend([c for c in ev["competitions"] if isinstance(c, dict)])
 
-                for comp in competitions:
-                    status_state = str(
-                        ((comp.get("status") or {}).get("type") or {}).get("state") or ""
-                    ).lower()
-                    if status_state == "post":
+                data = resp.json() if isinstance(resp.json(), dict) else {}
+                events = data.get("events") or []
+
+                for ev in events:
+                    if not isinstance(ev, dict):
                         continue
+                    ev_name = str(ev.get("name") or tour_label).strip()
+                    ev_date = str(ev.get("date") or "")
+                    groupings = ev.get("groupings") or []
+                    competitions: list[dict[str, Any]] = []
+                    for grp in groupings:
+                        if isinstance(grp, dict) and isinstance(grp.get("competitions"), list):
+                            competitions.extend([c for c in grp["competitions"] if isinstance(c, dict)])
+                    if isinstance(ev.get("competitions"), list):
+                        competitions.extend([c for c in ev["competitions"] if isinstance(c, dict)])
 
-                    competitors = comp.get("competitors") or []
-                    if len(competitors) < 2:
-                        continue
+                    for comp in competitions:
+                        status_state = str(
+                            ((comp.get("status") or {}).get("type") or {}).get("state") or ""
+                        ).lower()
+                        if status_state == "post":
+                            continue
 
-                    c0 = competitors[0]
-                    c1 = competitors[1]
-                    p1 = str(
-                        ((c0.get("athlete") or {}).get("displayName"))
-                        or ((c0.get("team") or {}).get("displayName"))
-                        or ""
-                    ).strip()
-                    p2 = str(
-                        ((c1.get("athlete") or {}).get("displayName"))
-                        or ((c1.get("team") or {}).get("displayName"))
-                        or ""
-                    ).strip()
-                    if not _is_valid_participant_name(p1) or not _is_valid_participant_name(p2):
-                        continue
+                        competitors = comp.get("competitors") or []
+                        if len(competitors) < 2:
+                            continue
 
-                    comp_date = str(comp.get("date") or ev_date or "")
-                    if not _is_upcoming_or_live(comp_date, grace_hours=2.5):
-                        continue
+                        c0 = competitors[0]
+                        c1 = competitors[1]
+                        p1 = str(
+                            ((c0.get("athlete") or {}).get("displayName"))
+                            or ((c0.get("team") or {}).get("displayName"))
+                            or ""
+                        ).strip()
+                        p2 = str(
+                            ((c1.get("athlete") or {}).get("displayName"))
+                            or ((c1.get("team") or {}).get("displayName"))
+                            or ""
+                        ).strip()
+                        if not _is_valid_participant_name(p1) or not _is_valid_participant_name(p2):
+                            continue
 
-                    match_key = f"{p1.lower()}::{p2.lower()}"
-                    if match_key in seen_matches:
-                        continue
-                    seen_matches.add(match_key)
+                        comp_date = str(comp.get("date") or ev_date or "")
+                        if not _is_upcoming_or_live(comp_date, grace_hours=2.5):
+                            continue
 
-                    rank1 = (c0.get("curatedRank") or {}).get("current") or c0.get("rank")
-                    rank2 = (c1.get("curatedRank") or {}).get("current") or c1.get("rank")
-                    elo1 = _rank_to_elo(rank1)
-                    elo2 = _rank_to_elo(rank2)
+                        match_key = f"{p1.lower()}::{p2.lower()}"
+                        if match_key in seen_matches:
+                            continue
+                        seen_matches.add(match_key)
 
-                    parsed.append(
-                        _compute_tennis_prediction(
-                            player1=p1,
-                            player2=p2,
-                            tournament=f"{tour_label} · {ev_name}",
-                            kickoff_utc=comp_date,
-                            elo_p1_raw=elo1,
-                            elo_p2_raw=elo2,
-                            source=f"espn-{tour_label.lower()}",
-                            source_match_id=comp.get("id"),
+                        rank1 = (c0.get("curatedRank") or {}).get("current") or c0.get("rank")
+                        rank2 = (c1.get("curatedRank") or {}).get("current") or c1.get("rank")
+                        elo1 = _rank_to_elo(rank1)
+                        elo2 = _rank_to_elo(rank2)
+
+                        parsed.append(
+                            _compute_tennis_prediction(
+                                player1=p1,
+                                player2=p2,
+                                tournament=f"{tour_label} · {ev_name}",
+                                kickoff_utc=comp_date,
+                                elo_p1_raw=elo1,
+                                elo_p2_raw=elo2,
+                                source=f"espn-{tour_label.lower()}",
+                                source_match_id=comp.get("id"),
+                            )
                         )
-                    )
-                    if len(parsed) >= 30:
-                        print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via ESPN.")
-                        return parsed
-        except Exception as exc:
-            print(f"[BMED] Erreur ESPN Tennis {tour_label} : {exc}")
+                        if len(parsed) >= 30:
+                            print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via ESPN.")
+                            return parsed
+            except Exception as exc:
+                print(f"[BMED] Erreur ESPN Tennis {tour_label} : {exc}")
 
     if parsed:
         print(f"[BMED] {len(parsed)} match(s) de tennis récupéré(s) via ESPN.")
@@ -1070,6 +1072,8 @@ def _lt_surname_set(name: str) -> frozenset[str]:
     """
     surnames = set()
     for part in str(name or "").replace("/", " / ").split("/"):
+        if "," in part:
+            part = part.split(",", 1)[0]
         tokens = _strip_accents_and_punct(part).split()
         if tokens:
             surnames.add(tokens[-1])
