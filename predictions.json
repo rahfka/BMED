@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-27 17:13:14 UTC",
-  "timestamp": "2026-12-27 17:13:14 UTC",
-  "count": 31,
+  "generated_at": "2026-12-27 20:15:58 UTC",
+  "timestamp": "2026-12-27 20:15:58 UTC",
+  "count": 29,
   "predictions": [
     {
       "sport": "football",
@@ -429,41 +429,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:560703",
-      "source": "football-data.org",
-      "source_match_id": 560703,
-      "competition": "Premier League",
-      "home": "Man United",
-      "away": "Nottingham",
-      "match": "Man United vs Nottingham",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-27T16:30:00+00:00",
-      "start_time": "2026-12-27T16:30:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 48.9,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.2987,
-        "draw": 0.3269,
-        "away": 0.3744,
-        "pick": "2"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 50.4,
-      "details": {
-        "home_win": 24.7,
-        "draw": 44.2,
-        "away_win": 31.1,
-        "xg_home": 1.24,
-        "xg_away": 1.42,
-        "over_2_5": 49.6,
-        "under_2_5": 50.4
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:560704",
       "source": "football-data.org",
       "source_match_id": 560704,
@@ -471,30 +436,30 @@
       "home": "Crystal Palace",
       "away": "Arsenal",
       "match": "Crystal Palace vs Arsenal",
-      "status": "TIMED",
+      "status": "IN_PLAY",
       "kickoff_utc": "2026-12-27T19:00:00+00:00",
       "start_time": "2026-12-27T19:00:00+00:00",
       "prediction": "2 (Arsenal)",
-      "reliability": 55.6,
+      "reliability": 54.4,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2085,
-        "draw": 0.2722,
-        "away": 0.5193,
+        "home": 0.209,
+        "draw": 0.277,
+        "away": 0.5139,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 60.0,
+      "goals_reliability": 56.0,
       "details": {
-        "home_win": 19.9,
-        "draw": 30.5,
-        "away_win": 49.6,
-        "xg_home": 1.16,
-        "xg_away": 1.95,
-        "over_2_5": 60.0,
-        "under_2_5": 40.0
+        "home_win": 19.7,
+        "draw": 31.8,
+        "away_win": 48.5,
+        "xg_home": 1.09,
+        "xg_away": 1.84,
+        "over_2_5": 56.0,
+        "under_2_5": 44.0
       }
     },
     {
@@ -650,26 +615,26 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "start_time": "2026-12-30T19:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 39.6,
+      "reliability": 41.0,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2828,
-        "draw": 0.305,
-        "away": 0.4122,
+        "home": 0.2818,
+        "draw": 0.3086,
+        "away": 0.4096,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 59.6,
+      "goals_reliability": 57.2,
       "details": {
-        "home_win": 24.9,
-        "draw": 38.8,
-        "away_win": 36.3,
-        "xg_home": 1.38,
-        "xg_away": 1.71,
-        "over_2_5": 59.6,
-        "under_2_5": 40.4
+        "home_win": 24.6,
+        "draw": 39.7,
+        "away_win": 35.7,
+        "xg_home": 1.33,
+        "xg_away": 1.65,
+        "over_2_5": 57.2,
+        "under_2_5": 42.8
       }
     },
     {
@@ -685,26 +650,26 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "start_time": "2026-12-30T19:30:00+00:00",
       "prediction": "2 (Arsenal)",
-      "reliability": 50.9,
+      "reliability": 49.4,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.1962,
-        "draw": 0.2909,
-        "away": 0.5129,
+        "home": 0.1959,
+        "draw": 0.2952,
+        "away": 0.5089,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 54.4,
+      "goals_reliability": 56.5,
       "details": {
-        "home_win": 17.9,
-        "draw": 35.2,
-        "away_win": 46.9,
-        "xg_home": 0.89,
-        "xg_away": 1.61,
-        "over_2_5": 45.6,
-        "under_2_5": 54.4
+        "home_win": 17.7,
+        "draw": 36.3,
+        "away_win": 46.0,
+        "xg_home": 0.86,
+        "xg_away": 1.56,
+        "over_2_5": 43.5,
+        "under_2_5": 56.5
       }
     },
     {
@@ -720,26 +685,26 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "start_time": "2026-12-30T19:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 50.5,
+      "reliability": 50.1,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.3258,
-        "draw": 0.3319,
-        "away": 0.3422,
-        "pick": "2"
+        "home": 0.341,
+        "draw": 0.3302,
+        "away": 0.3288,
+        "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 51.6,
+      "goals_reliability": 53.3,
       "details": {
-        "home_win": 26.6,
-        "draw": 45.5,
-        "away_win": 27.9,
-        "xg_home": 1.35,
+        "home_win": 28.0,
+        "draw": 45.1,
+        "away_win": 26.9,
+        "xg_home": 1.42,
         "xg_away": 1.39,
-        "over_2_5": 51.6,
-        "under_2_5": 48.4
+        "over_2_5": 53.3,
+        "under_2_5": 46.7
       }
     },
     {
@@ -755,26 +720,26 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "start_time": "2026-12-30T19:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 47.0,
+      "reliability": 44.7,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.4032,
-        "draw": 0.3241,
-        "away": 0.2727,
+        "home": 0.416,
+        "draw": 0.319,
+        "away": 0.265,
         "pick": "1"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 53.9,
+      "goals_reliability": 52.6,
       "details": {
-        "home_win": 33.7,
-        "draw": 43.5,
-        "away_win": 22.8,
-        "xg_home": 1.41,
+        "home_win": 35.3,
+        "draw": 42.2,
+        "away_win": 22.5,
+        "xg_home": 1.46,
         "xg_away": 1.11,
-        "over_2_5": 46.1,
-        "under_2_5": 53.9
+        "over_2_5": 47.4,
+        "under_2_5": 52.6
       }
     },
     {
@@ -845,41 +810,6 @@
         "xg_away": 1.91,
         "over_2_5": 64.0,
         "under_2_5": 36.0
-      }
-    },
-    {
-      "sport": "football",
-      "match_id": "football-data:567395",
-      "source": "football-data.org",
-      "source_match_id": 567395,
-      "competition": "Primeira Liga",
-      "home": "Santa Clara",
-      "away": "Amadora",
-      "match": "Santa Clara vs Amadora",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-27T15:30:00+00:00",
-      "start_time": "2026-12-27T15:30:00+00:00",
-      "prediction": "1 (Santa Clara)",
-      "reliability": 45.8,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.4761,
-        "draw": 0.2934,
-        "away": 0.2305,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 51.1,
-      "details": {
-        "home_win": 43.2,
-        "draw": 35.9,
-        "away_win": 20.9,
-        "xg_home": 1.65,
-        "xg_away": 1.07,
-        "over_2_5": 51.1,
-        "under_2_5": 48.9
       }
     },
     {
