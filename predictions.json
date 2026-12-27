@@ -3,9 +3,9 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-27 20:15:58 UTC",
-  "timestamp": "2026-12-27 20:15:58 UTC",
-  "count": 29,
+  "generated_at": "2026-12-27 23:24:37 UTC",
+  "timestamp": "2026-12-27 23:24:37 UTC",
+  "count": 28,
   "predictions": [
     {
       "sport": "football",
@@ -429,41 +429,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:560704",
-      "source": "football-data.org",
-      "source_match_id": 560704,
-      "competition": "Premier League",
-      "home": "Crystal Palace",
-      "away": "Arsenal",
-      "match": "Crystal Palace vs Arsenal",
-      "status": "IN_PLAY",
-      "kickoff_utc": "2026-12-27T19:00:00+00:00",
-      "start_time": "2026-12-27T19:00:00+00:00",
-      "prediction": "2 (Arsenal)",
-      "reliability": 54.4,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.209,
-        "draw": 0.277,
-        "away": 0.5139,
-        "pick": "2"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 56.0,
-      "details": {
-        "home_win": 19.7,
-        "draw": 31.8,
-        "away_win": 48.5,
-        "xg_home": 1.09,
-        "xg_away": 1.84,
-        "over_2_5": 56.0,
-        "under_2_5": 44.0
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:560716",
       "source": "football-data.org",
       "source_match_id": 560716,
@@ -615,26 +580,26 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "start_time": "2026-12-30T19:30:00+00:00",
       "prediction": "N (Match nul)",
-      "reliability": 41.0,
+      "reliability": 40.8,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.2818,
-        "draw": 0.3086,
-        "away": 0.4096,
+        "home": 0.2847,
+        "draw": 0.3079,
+        "away": 0.4074,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 57.2,
+      "goals_reliability": 58.3,
       "details": {
-        "home_win": 24.6,
-        "draw": 39.7,
-        "away_win": 35.7,
-        "xg_home": 1.33,
-        "xg_away": 1.65,
-        "over_2_5": 57.2,
-        "under_2_5": 42.8
+        "home_win": 24.9,
+        "draw": 39.5,
+        "away_win": 35.6,
+        "xg_home": 1.36,
+        "xg_away": 1.67,
+        "over_2_5": 58.3,
+        "under_2_5": 41.7
       }
     },
     {
@@ -650,26 +615,26 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "start_time": "2026-12-30T19:30:00+00:00",
       "prediction": "2 (Arsenal)",
-      "reliability": 49.4,
+      "reliability": 49.7,
       "shadow_foot": {
         "model": "shadow_draw_v1",
         "available": true,
-        "home": 0.1959,
-        "draw": 0.2952,
-        "away": 0.5089,
+        "home": 0.1987,
+        "draw": 0.2934,
+        "away": 0.5079,
         "pick": "2"
       },
       "data_quality": "standings_stats",
       "goals_prediction": "Moins de 2.5 buts",
-      "goals_reliability": 56.5,
+      "goals_reliability": 54.9,
       "details": {
-        "home_win": 17.7,
-        "draw": 36.3,
-        "away_win": 46.0,
-        "xg_home": 0.86,
-        "xg_away": 1.56,
-        "over_2_5": 43.5,
-        "under_2_5": 56.5
+        "home_win": 18.0,
+        "draw": 35.8,
+        "away_win": 46.2,
+        "xg_home": 0.89,
+        "xg_away": 1.59,
+        "over_2_5": 45.1,
+        "under_2_5": 54.9
       }
     },
     {
