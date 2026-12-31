@@ -3,8 +3,8 @@
   "bot": "bmed",
   "status": "ok",
   "used_fallback": false,
-  "generated_at": "2026-12-31 18:20:14 UTC",
-  "timestamp": "2026-12-31 18:20:14 UTC",
+  "generated_at": "2026-12-31 21:39:08 UTC",
+  "timestamp": "2026-12-31 21:39:08 UTC",
   "count": 52,
   "predictions": [
     {
@@ -1337,41 +1337,6 @@
     },
     {
       "sport": "football",
-      "match_id": "football-data:560728",
-      "source": "football-data.org",
-      "source_match_id": 560728,
-      "competition": "Premier League",
-      "home": "Chelsea",
-      "away": "Newcastle",
-      "match": "Chelsea vs Newcastle",
-      "status": "TIMED",
-      "kickoff_utc": "2027-01-03T14:00:00+00:00",
-      "start_time": "2027-01-03T14:00:00+00:00",
-      "prediction": "N (Match nul)",
-      "reliability": 40.4,
-      "shadow_foot": {
-        "model": "shadow_draw_v1",
-        "available": true,
-        "home": 0.3906,
-        "draw": 0.3055,
-        "away": 0.3039,
-        "pick": "1"
-      },
-      "data_quality": "standings_stats",
-      "goals_prediction": "Plus de 2.5 buts",
-      "goals_reliability": 64.2,
-      "details": {
-        "home_win": 34.4,
-        "draw": 38.9,
-        "away_win": 26.7,
-        "xg_home": 1.77,
-        "xg_away": 1.54,
-        "over_2_5": 64.2,
-        "under_2_5": 35.8
-      }
-    },
-    {
-      "sport": "football",
       "match_id": "football-data:567409",
       "source": "football-data.org",
       "source_match_id": 567409,
@@ -1823,6 +1788,41 @@
         "xg_away": 0.87,
         "over_2_5": 50.8,
         "under_2_5": 49.2
+      }
+    },
+    {
+      "sport": "football",
+      "match_id": "football-data:558469",
+      "source": "football-data.org",
+      "source_match_id": 558469,
+      "competition": "Serie A",
+      "home": "Udinese",
+      "away": "Atalanta",
+      "match": "Udinese vs Atalanta",
+      "status": "TIMED",
+      "kickoff_utc": "2027-01-03T14:00:00+00:00",
+      "start_time": "2027-01-03T14:00:00+00:00",
+      "prediction": "2 (Atalanta)",
+      "reliability": 41.0,
+      "shadow_foot": {
+        "model": "shadow_draw_v1",
+        "available": true,
+        "home": 0.2723,
+        "draw": 0.2924,
+        "away": 0.4353,
+        "pick": "2"
+      },
+      "data_quality": "standings_stats",
+      "goals_prediction": "Plus de 2.5 buts",
+      "goals_reliability": 64.6,
+      "details": {
+        "home_win": 24.8,
+        "draw": 35.6,
+        "away_win": 39.6,
+        "xg_home": 1.45,
+        "xg_away": 1.88,
+        "over_2_5": 64.6,
+        "under_2_5": 35.4
       }
     }
   ]
